@@ -1,6 +1,6 @@
 ---
 title: "p8105_final_proj"
-output: html_document
+output: github_document
 date: "2026-12-02"
 ---
 
@@ -13,8 +13,7 @@ library(tidyverse)
 
 
 ```{r}
-
-rodent_311_df = read_csv("data/311_Service_Requests_from_2020_to_Present_20261202.csv")
+rodent_df = read_csv("data/rodent_2024.csv.gz")
 
 ```
 
