@@ -1,19 +1,23 @@
 ---
 title: "p8105_final_proj"
-output: github_document
+author: "di2251, msj2167, sr4354, & abj2136"
 date: "2026-12-02"
+output: github_document
 ---
-
-# loading libraries
-```{r include = FALSE}
-
+```{r setup, include = FALSE}
 library(tidyverse)
-
 ```
 
 
-```{r}
+```{r data_import}
 rodent_df = read_csv("data/rodent_2024.csv.gz")
 
+median_rent = 
+  read_csv("data/median_rent.csv", na = c("", "NA", ".")) |>
+  janitor::clean_names() 
+
+rental_index = 
+  read_csv("data/rental_index.csv", na = c("", "NA", ".")) |>
+  janitor::clean_names()
 ```
 
