@@ -6,6 +6,7 @@ output: github_document
 ---
 ```{r setup, include = FALSE}
 library(tidyverse)
+library(sf)
 ```
 
 
@@ -19,5 +20,11 @@ median_rent =
 rental_index = 
   read_csv("data/rental_index.csv", na = c("", "NA", ".")) |>
   janitor::clean_names()
+
+nta_sf = 
+  st_read("data/nynta2020.shp") |>
+  janitor::clean_names()
 ```
+
+
 
