@@ -19,5 +19,26 @@ median_rent =
 rental_index = 
   read_csv("data/rental_index.csv", na = c("", "NA", ".")) |>
   janitor::clean_names()
+
+glimpse(median_rent)
+glimpse(rental_index)
+```
+
+```{r data_filter}
+medRent_df = median_rent |>
+  pivot_longer(
+    cols = starts_with("x"),
+    names_to = "month",
+    names_prefix = "x",
+    values_to = "median_rent"
+  ) |> 
+  mutate(
+    month = ym(str_replace(month, "_", "-"))
+  ) |>
+  filter(month >= ym ("2024-01"))
+  
+rentIndex_df = rental_index |>
+  mutate(month = ym(month)) |>
+  filter(month >= ym("2024-01"))
 ```
 
