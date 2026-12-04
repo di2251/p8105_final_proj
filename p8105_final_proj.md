@@ -274,3 +274,192 @@ nta_names |>
 Staten Island, plus 7 in the Bronx, 7 in Brooklyn, 4 in Queens, and 2 in
 Manhattan. Because no Staten Island NTA could be matched, Staten Island
 is excluded from the rent comparison
+
+# Summarizing rodent complaints by neighborhood
+
+After cleaning and spatial assignment, 72,258 complaints remain across
+the 197 residential NTAs. Each complaint is summarized by neighbourhood
+in three ways, one for each type of analysis.
+
+The code below:
+
+1.  Adds month_date variable: the month and year of each complaint
+    (e.g. March 17, 2025 → March 1, 2025), so complaints can be grouped
+    by month.
+2.  Counts complaints and distinct buildings (BBLs) for each NTA and
+    each of the four complaint categories over the whole study period.
+    Categories with no complaints in an NTA are recorded as 0 rather
+    than left missing.
+3.  Counts complaints and distinct buildings for each NTA across all
+    four categories. A building is counted once even if it had
+    complaints in several categories, so this is calculated separately
+    rather than by adding up the category totals. 4.Counts complaints
+    and distinct buildings for each NTA in each of the 34 study months.
+    Months with no complaints are recorded as 0. Used for the seasonal
+    and borough trend analyses.
+
+``` r
+rodent_nta =
+  rodent_nta |> 
+  mutate(month_date = floor_date(as_date(created_date), "month"))
+
+# complaints by category for the whole period
+rats_period_cat =
+  rodent_nta |> 
+  group_by(nta2020, nta_name, boro_name, descriptor) |> 
+  summarize(
+    n_complaints = n(),
+    n_buildings = n_distinct(bbl, na.rm = TRUE),
+    .groups = "drop"
+  ) |> 
+  complete(
+    nesting(nta2020, nta_name, boro_name),
+    descriptor,
+    fill = list(n_complaints = 0, n_buildings = 0)
+  )
+
+# total complaints for the whole period
+
+rats_period =
+  rodent_nta |> 
+  group_by(nta2020, nta_name, boro_name) |> 
+  summarize(
+    n_complaints = n(),
+    n_buildings = n_distinct(bbl, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# total complaints monthly
+
+rats_monthly =
+  rodent_nta |> 
+  group_by(nta2020, nta_name, boro_name, month_date) |> 
+  summarize(
+    n_complaints = n(),
+    n_buildings = n_distinct(bbl, na.rm = TRUE),
+    .groups = "drop"
+  ) |> 
+  complete(
+    nesting(nta2020, nta_name, boro_name),
+    month_date = seq(study_start, floor_date(study_end, "month"), by = "month"),
+    fill = list(n_complaints = 0, n_buildings = 0)
+  )
+```
+
+# Summarizing rent by neighborhood
+
+Each NTA’s rent is calculated from the StreetEasy neighborhoods linked
+to it in the lookup. The code below:
+
+1.  For each NTA, averages the study-period rents of its linked
+    StreetEasy neighbourhoods. It also records how many StreetEasy
+    neighbourhoods contributed and how they were matched (exact,
+    substring, or variant).
+2.  For each NTA and month, averages the monthly median asking rents of
+    its linked StreetEasy neighbourhoods. Months where none of the
+    linked neighbourhoods have data are left missing instead of being
+    set to zero.
+
+``` r
+# Whole period average rents per NTA
+
+rent_nta_period =
+  se_nta_lookup |> 
+  inner_join(
+    rent_summary |>  select(area_name, borough, mean_median_rent),
+    by = c("area_name", "borough")
+  ) |> 
+  group_by(nta2020) |> 
+  summarize(
+    avg_asking_rent = mean(mean_median_rent),
+    n_se_neighborhoods = n_distinct(area_name),
+    match_types = str_c(sort(unique(match_type)), collapse = ", "),
+    .groups = "drop"
+  )
+
+# Monthly average rents per NTA
+
+rent_nta_monthly =
+  rent_long |> 
+  inner_join(
+    se_nta_lookup,
+    by = c("area_name", "borough"),
+    relationship = "many-to-many"
+  ) |> 
+  group_by(nta2020, month_date = month) |> 
+  summarize(
+    avg_asking_rent = if (all(is.na(median_rent))) NA_real_ else mean(median_rent, na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+
+quick checks
+
+``` r
+# NTA-months with no rent
+
+no_rent = sum(is.na(rent_nta_monthly$avg_asking_rent)) 
+
+# NTAs averaging 2+ StreetEasy neighbourhoods
+
+count(rent_nta_period, n_se_neighborhoods) |> 
+  knitr::kable(
+    col.names = c("StreetEasy neighbourhoods per NTA", "Number of NTAs"),
+    caption = "Number of StreetEasy neighbourhoods averaged to calculate each NTA's rent"
+  )
+```
+
+| StreetEasy neighbourhoods per NTA | Number of NTAs |
+|----------------------------------:|---------------:|
+|                                 1 |            138 |
+|                                 2 |             17 |
+|                                 3 |              5 |
+|                                 4 |              1 |
+
+Number of StreetEasy neighbourhoods averaged to calculate each NTA’s
+rent
+
+There are 46 NTA-months with no rent data, which will stay as missing
+rather than 0. There are 138 NTAs that use rent data from a single
+StreetEasy neighborhood, while 17 NTAs average 2 neighborhoods, 5 NTAs
+average 3 neighborhoods, and 1 NTA averages 4.
+
+# Calculating population by neighborhood
+
+We need population by neighborhood to calculate complaints per 1,000
+residents, so that neighborhoods with more people aren’t treated as
+having worse rodent problems just because they have more residents to
+report them. Population comes from the 2020–2024 American Community
+Survey, which reports data by census tract. Because NTAs are built from
+whole census tracts, tract populations can be added up to get each NTA’s
+population.
+
+What this code does: 1. Reads NYC Planning’s 2020 Census Tracts file,
+which lists the NTA each census tract belongs to. 2. Reads the ACS
+2020–2024 census data, which gives the population of each census tract.
+3. Links the two by census tract code and adds up the population of all
+tracts within each NTA.
+
+``` r
+ct_nta =
+  st_read("data/nyct2020wi_26d/nyct2020wi.shp", quiet = TRUE) |>
+  janitor::clean_names() |> 
+  st_drop_geometry() |> 
+  transmute(geoid = as.character(geoid), nta2020)
+
+acs_tract =
+  st_read("data/acs_tract_2024.geojson", quiet = TRUE) |> 
+  st_drop_geometry() |> 
+  transmute(geoid = GEOID, population = populationE)
+
+pop_nta =
+  acs_tract |> 
+  inner_join(ct_nta, by = "geoid") |> 
+  group_by(nta2020) |> 
+  summarize(
+    population = sum(population, na.rm = TRUE),
+    n_tracts = n(),
+    .groups = "drop"
+  ) |> 
+  semi_join(nta_names, by = "nta2020")
+```
