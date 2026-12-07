@@ -9,6 +9,7 @@ library(tidyverse)
 library(sf)
 ```
 
+# Data acquisition, cleaning, and preparation:
 
 ```{r data_import}
 rodent_df = read_csv("data/rodent_2024.csv.gz")
@@ -22,20 +23,21 @@ nta_sf =
   janitor::clean_names()
 ```
 
-# DOWNLOAD CENSUS DATA 
+## Download census data
 
 ```{r acs_download, eval = FALSE}
 # Download ACS 2020–2024 tract data (ONLY needs one person to use a key and save the datafile)
 # eval = FALSE: does not run when knitting as the data is already saved we do not need to run this chunk
 # This chunk is for documenting our analysis 
+
 library(tidycensus)
 
 acs_tract = get_acs(
   geography = "tract",
   variables = c(
-    median_rent = "B25064_001",   # median gross rent ($), used for the optional rent check
-    renter_hh   = "B25003_003",   # renter-occupied households
-    population  = "B01003_001"    # total population (per-capita rates)
+    median_rent = "B25064_001",     # median gross rent ($), used for the optional rent check
+    renter_hh   = "B25003_003",     # renter-occupied households
+    population  = "B01003_001"      # total population (per-capita rates)
   ),
   state = "NY",
   county = c("Bronx", "Kings", "New York", "Queens", "Richmond"),
@@ -47,7 +49,7 @@ acs_tract = get_acs(
 st_write(acs_tract, "data/acs_tract_2024.geojson", delete_dsn = TRUE)
 ```
 
-# Cleaning the 311 Rodent Data 
+## Cleaning the 311 Rodent Data 
 
 The code below:
 
@@ -58,7 +60,6 @@ The code below:
 5. Removes 58 complaints without coordinates, since they can't be mapped or assigned to a neighbourhood.
 6. Keeps the four complaint categories used in the analysis and drops the single "Rodent Bite" record.
 7. Restricts the data to January 2024–October 2026, the months shared by the 311 and StreetEasy data.
-
 
 ```{r}
 study_start = ymd("2024-01-01")
@@ -92,16 +93,16 @@ rodent_clean =
   )
 ```
 
-# Cleaning the StreetEasy rent data
+## Cleaning the StreetEasy rent data
 
 The code below:
-1. Keeps neighbourhood-level rows only. The file also contains 5 borough rows and 1 citywide row.
+
+1. Keeps neighborhood-level rows only. The file also contains 5 borough rows and 1 citywide row.
 2. Reshapes the data from wide (one column per month) to long (one row per neighbourhood per month).
 3. Converts the month labels to dates.
 4. Restricts the data to the same study period as the 311 data (January 2024–October 2026).
-5. Summarizes each neighbourhood's rent as the average of its monthly median asking rents, and records how many months had data.
-6. Flags neighbourhoods with at least 12 months of data as reliable. Averages based on fewer months are unstable, and 4 neighbourhoods fall below this cutoff.
-
+5. Summarizes each neighborhood's rent as the average of its monthly median asking rents, and records how many months had data.
+6. Flags neighborhoods with at least 12 months of data as reliable. Averages based on fewer months are unstable, and 4 neighborhoods fall below this cutoff.
 
 ```{r}
 rent_long = 
@@ -127,9 +128,10 @@ rent_summary =
   mutate(reliable_rent = n_months >= 12)
 ```
 
-# Assigning complaints to neighbourhoods
+## Assigning complaints to neighborhoods
 
 The code below:
+
 1. Converts each complaint into a map point using its longitude and latitude (standard GPS coordinates, CRS 4326).
 2. Transforms the points to the NTA shapefile's coordinate system (NY State Plane, in feet), so points and polygons line up.
 3. Assigns each complaint to the NTA polygon it falls inside, attaching the NTA code, name, borough, and type.
@@ -149,17 +151,17 @@ rodent_nta =
   filter(nta_type == "0")
 ```
 
-# Linking StreetEasy neighbourhoods to NTAs
+## Linking StreetEasy neighborhoods to NTAs
 
-StreetEasy neighbourhoods and NTAs were drawn by different organizations and don't share boundaries, so each StreetEasy neighbourhood is linked to NTAs by name. 
+StreetEasy neighborhoods and NTAs were drawn by different organizations and don't share boundaries, so each StreetEasy neighborhood is linked to NTAs by name. 
 
 The code below:
-1. Lists the 197 residential NTAs and the 172 StreetEasy neighbourhoods with reliable rent data.
-2. Exact matches: links StreetEasy neighbourhoods whose name and borough are identical to an NTA's.
-3. Substring matches: for the remaining neighbourhoods, links each one to any NTA in the same borough whose name contains the StreetEasy name (e.g. "Astoria" → "Astoria (North)-Ditmars-Steinway").
-4. Name variants: adds 7 neighbourhoods by hand where the names refer to the same place but are spelled differently (e.g. "Seagate" vs "Sea Gate"). Marble Hill is listed by StreetEasy in Manhattan, but its NTA is in the Bronx.
-5. Over-match rule: within each NTA, drops a StreetEasy name if a more specific StreetEasy name linked to the same NTA contains it (e.g. "Midtown" is dropped where "Midtown South" also links). Neighbourhoods that legitimately share an NTA, like Carroll Gardens, Cobble Hill, Gowanus, and Red Hook, are all kept.
 
+1. Lists the 197 residential NTAs and the 172 StreetEasy neighborhoods with reliable rent data.
+2. Exact matches: links StreetEasy neighborhoods whose name and borough are identical to an NTA's.
+3. Substring matches: for the remaining neighborhoods, links each one to any NTA in the same borough whose name contains the StreetEasy name (e.g. "Astoria" → "Astoria (North)-Ditmars-Steinway").
+4. Name variants: adds 7 neighborhoods by hand where the names refer to the same place but are spelled differently (e.g. "Seagate" vs "Sea Gate"). Marble Hill is listed by StreetEasy in Manhattan, but its NTA is in the Bronx.
+5. Over-match rule: within each NTA, drops a StreetEasy name if a more specific StreetEasy name linked to the same NTA contains it (e.g. "Midtown" is dropped where "Midtown South" also links). Neighborhoods that legitimately share an NTA, like Carroll Gardens, Cobble Hill, Gowanus, and Red Hook, are all kept.
 
 ```{r}
 nta_names = 
@@ -220,7 +222,7 @@ se_nta_lookup =
   ungroup()
 ```
 
-# Looking into which NTA's have no rent 
+## Looking into which NTA's have no rent 
 
 ```{r}
 nta_names |>
@@ -228,11 +230,11 @@ nta_names |>
   count(boro_name)
 ```
 
-36 residential NTAs have no matching StreetEasy neighbourhood: all 16 on Staten Island, plus 7 in the Bronx, 7 in Brooklyn, 4 in Queens, and 2 in Manhattan. Because no Staten Island NTA could be matched, Staten Island is excluded from the rent comparison
+36 residential NTAs have no matching StreetEasy neighborhood: all 16 on Staten Island, plus 7 in the Bronx, 7 in Brooklyn, 4 in Queens, and 2 in Manhattan. Because no Staten Island NTA could be matched, Staten Island is excluded from the rent comparison
 
-# Summarizing rodent complaints by neighborhood
+## Summarizing rodent complaints by neighborhood
 
-After cleaning and spatial assignment, 72,258 complaints remain across the 197 residential NTAs. Each complaint is summarized by neighbourhood in three ways, one for each type of analysis.
+After cleaning and spatial assignment, 72,258 complaints remain across the 197 residential NTAs. Each complaint is summarized by neighborhood in three ways, one for each type of analysis.
 
 The code below:
 
@@ -242,12 +244,12 @@ The code below:
 4.Counts complaints and distinct buildings for each NTA in each of the 34 study months. Months with no complaints are recorded as 0. Used for the seasonal and borough trend analyses.
 
 ```{r}
-
 rodent_nta =
   rodent_nta |> 
   mutate(month_date = floor_date(as_date(created_date), "month"))
 
 # complaints by category for the whole period
+
 rats_period_cat =
   rodent_nta |> 
   group_by(nta2020, nta_name, boro_name, descriptor) |> 
@@ -288,23 +290,20 @@ rats_monthly =
     month_date = seq(study_start, floor_date(study_end, "month"), by = "month"),
     fill = list(n_complaints = 0, n_buildings = 0)
   )
-
 ```
 
-
-# Summarizing rent by neighborhood
+## Summarizing rent by neighborhood
 
 Each NTA's rent is calculated from the StreetEasy neighborhoods linked to it in the lookup.
 The code below:
 
-1. For each NTA, averages the study-period rents of its linked StreetEasy neighbourhoods. 
-It also records how many StreetEasy neighbourhoods contributed and how they were matched 
+1. For each NTA, averages the study-period rents of its linked StreetEasy neighborhoods. 
+It also records how many StreetEasy neighborhoods contributed and how they were matched 
 (exact, substring, or variant).
-2. For each NTA and month, averages the monthly median asking rents of its linked StreetEasy neighbourhoods. 
-Months where none of the linked neighbourhoods have data are left missing instead of being set to zero.
+2. For each NTA and month, averages the monthly median asking rents of its linked StreetEasy neighborhoods. 
+Months where none of the linked neighborhoods have data are left missing instead of being set to zero.
 
 ```{r}
-
 # Whole period average rents per NTA
 
 rent_nta_period =
@@ -335,10 +334,10 @@ rent_nta_monthly =
     avg_asking_rent = if (all(is.na(median_rent))) NA_real_ else mean(median_rent, na.rm = TRUE),
     .groups = "drop"
   )
-
 ```
 
 quick checks
+
 ```{r}
 # NTA-months with no rent
 
@@ -352,13 +351,13 @@ count(rent_nta_period, n_se_neighborhoods) |>
     caption = "Number of StreetEasy neighbourhoods averaged to calculate each NTA's rent"
   )
 ```
+
 There are `r no_rent` NTA-months with no rent data, which will stay as missing 
 rather than 0. There are 138 NTAs that use rent data from a single StreetEasy neighborhood,
 while 17 NTAs average 2 neighborhoods, 5 NTAs average 3 neighborhoods, and 1 NTA
 averages 4.
 
-
-# Calculating population by neighborhood 
+## Calculating population by neighborhood 
 
 We need population by neighborhood to calculate complaints per 1,000 residents, so that neighborhoods with
 more people aren't treated as having worse rodent problems just because they have more residents to report them. 
@@ -366,13 +365,12 @@ Population comes from the 2020–2024 American Community Survey, which reports d
 Because NTAs are built from whole census tracts, tract populations can be added up to get each NTA's population.
 
 What this code does:
+
 1. Reads NYC Planning's 2020 Census Tracts file, which lists the NTA each census tract belongs to.
 2. Reads the ACS 2020–2024 census data, which gives the population of each census tract.
 3. Links the two by census tract code and adds up the population of all tracts within each NTA.
 
-
 ```{r}
-
 ct_nta =
   st_read("data/nyct2020wi_26d/nyct2020wi.shp", quiet = TRUE) |>
   janitor::clean_names() |> 
@@ -394,8 +392,6 @@ pop_nta =
     .groups = "drop"
   ) |> 
   semi_join(nta_names, by = "nta2020")
-
-
 ```
 
 
