@@ -577,3 +577,43 @@ master_period =
     small_pop           = population < 1000
   )
 ```
+
+### Monthly dataset (one row per NTA per month)
+
+The code below:
+
+1.  Creates every combination of NTA and study month (197 x 34 rows), so
+    no month is missing for any NTA.
+2.  Attaches the neighborhood name and borough.
+3.  Counts complaints and distinct buildings for each NTA and month, and
+    sets months with no complaints to 0.
+4.  Adds the monthly average asking rent. Months with no rent data stay
+    missing instead of being set to 0.
+5.  Adds population and calculates the monthly complaints per 1,000
+    residents. Population is a single value per NTA, so it does not
+    change over the study period.
+6.  Extracts year and month for the heatmap.
+
+``` r
+master_monthly = 
+  expand_grid(nta2020 = nta_info$nta2020, month_date = study_months) |>
+  left_join(nta_info |> select(nta2020, nta_name, boro_name), by = "nta2020") |>
+  left_join(
+    rodent_nta |>
+      group_by(nta2020, month_date) |>
+      summarize(
+        n_complaints = n(),
+        n_buildings = n_distinct(bbl, na.rm = TRUE),
+        .groups = "drop"
+      ), 
+    by = c("nta2020", "month_date")
+  ) |>
+  replace_na(list(n_complaints = 0, n_buildings = 0)) |>
+  left_join(rent_nta_monthly, by = c("nta2020", "month_date")) |>
+  left_join(pop_nta |> select(nta2020, population), by = "nta2020") |>
+  mutate(
+    year  = year(month_date),
+    month = month(month_date, label = TRUE), 
+    complaints_per_1000 = n_complaints / population * 1000
+  )
+```
