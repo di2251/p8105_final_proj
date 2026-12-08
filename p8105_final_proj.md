@@ -171,15 +171,19 @@ The code below:
 2.  Transforms the points to the NTA shapefile’s coordinate system (NY
     State Plane, in feet), so points and polygons line up.
 3.  Assigns each complaint to the NTA polygon it falls inside, attaching
-    the NTA code, name, borough, and type.
+    the NTA code, name, borough, and type. All complaints are kept at
+    this stage so we can count how many are lost.
 4.  Drops the point geometry, keeping the NTA information as regular
     columns.
-5.  Keeps complaints in residential NTAs only. Parks, cemeteries, and
-    airports have no rent to compare against, and they account for 28
-    complaints.
+5.  Counts complaints that matched no polygon, and complaints in
+    non-residential NTAs (parks, cemeteries, airports).
+6.  Keeps complaints in residential NTAs only, because non-residential
+    areas have no rent to compare against.
 
 ``` r
-rodent_nta = 
+# Assign each complaint to an NTA, keeping ALL complaints for now
+# so we can count how many are lost at each stage.
+rodent_nta_all = 
   rodent_clean |>
   st_as_sf(coords = c("longitude", "latitude"), crs = 4326, remove = FALSE) |>
   st_transform(st_crs(nta_sf)) |>
@@ -187,9 +191,43 @@ rodent_nta =
     nta_sf |> select(nta2020, nta_name, boro_name, nta_type),
     join = st_within
   ) |>
-  st_drop_geometry() |>
+  st_drop_geometry()
+
+# Check: the join should not add or remove any complaints.
+# (If this fails, some points fell inside more than one polygon.)
+stopifnot(nrow(rodent_nta_all) == nrow(rodent_clean))
+
+# Count how many complaints fall into each category.
+rodent_nta_all |>
+  mutate(
+    status = case_when(
+      is.na(nta2020)  ~ "No polygon match",
+      nta_type != "0" ~ "Non-residential NTA (park, cemetery, airport)",
+      TRUE            ~ "Residential NTA (kept)"
+    )
+  ) |>
+  count(status)
+```
+
+    ## # A tibble: 2 × 2
+    ##   status                                            n
+    ##   <chr>                                         <int>
+    ## 1 Non-residential NTA (park, cemetery, airport)    28
+    ## 2 Residential NTA (kept)                        72258
+
+``` r
+# Keep only complaints in residential NTAs. This is the dataset
+# the rest of the analysis uses.
+rodent_nta = 
+  rodent_nta_all |>
   filter(nta_type == "0")
 ```
+
+All 72,286 complaints with valid coordinates fell inside an NTA polygon,
+so none were lost to the spatial join. Of these, 28 fell in
+non-residential NTAs (parks, cemeteries, and airports) and were excluded
+because these areas have no rent data to compare against. The remaining
+72,258 complaints in residential NTAs make up the analysis dataset.
 
 ## Linking StreetEasy neighborhoods to NTAs
 
@@ -273,6 +311,76 @@ se_nta_lookup =
     })
   ) |>
   ungroup()
+```
+
+``` r
+# Which StreetEasy neighborhoods were matched to MORE than one NTA?
+# Those NTAs all receive the same rent value, so they are not
+# independent data points in the rent vs. rodent comparison.
+se_nta_lookup |>
+  count(area_name, borough, name = "n_ntas") |>
+  filter(n_ntas > 1) |>
+  arrange(desc(n_ntas))
+```
+
+    ## # A tibble: 20 × 3
+    ##    area_name           borough   n_ntas
+    ##    <chr>               <chr>      <int>
+    ##  1 Astoria             Queens         4
+    ##  2 East Flatbush       Brooklyn       4
+    ##  3 East New York       Brooklyn       3
+    ##  4 Flushing            Queens         3
+    ##  5 Gravesend           Brooklyn       3
+    ##  6 Rockaway All        Queens         3
+    ##  7 Sunset Park         Brooklyn       3
+    ##  8 Upper East Side     Manhattan      3
+    ##  9 Upper West Side     Manhattan      3
+    ## 10 Bedford-Stuyvesant  Brooklyn       2
+    ## 11 Bushwick            Brooklyn       2
+    ## 12 Central Harlem      Manhattan      2
+    ## 13 Crown Heights       Brooklyn       2
+    ## 14 East Harlem         Manhattan      2
+    ## 15 Fordham             Bronx          2
+    ## 16 Kingsbridge         Bronx          2
+    ## 17 Soundview           Bronx          2
+    ## 18 Springfield Gardens Queens         2
+    ## 19 University Heights  Bronx          2
+    ## 20 Washington Heights  Manhattan      2
+
+``` r
+# How many NTAs are affected in total?
+se_nta_lookup |>
+  group_by(area_name, borough) |>
+  filter(n() > 1) |>
+  ungroup() |>
+  summarize(n_ntas_sharing_rent = n_distinct(nta2020))
+```
+
+    ## # A tibble: 1 × 1
+    ##   n_ntas_sharing_rent
+    ##                 <int>
+    ## 1                  50
+
+StreetEasy neighborhoods are sometimes larger than NTAs, so 20
+StreetEasy neighborhoods (e.g., Astoria, East Flatbush, Upper East Side)
+were matched to more than one NTA. As a result, 50 of the 161 NTAs with
+rent data share an identical rent value with at least one other NTA.
+These NTAs have different complaint rates but the same x-value in the
+rent comparison, so they are not fully independent observations. We keep
+them in the main analysis, since dropping them would remove nearly a
+third of the data, and we repeat the analysis without them as a
+sensitivity check to confirm that the results do not depend on them.
+
+``` r
+# Flag NTAs whose rent is shared with at least one other NTA
+# (used later as a sensitivity check)
+shared_rent_ntas = 
+  se_nta_lookup |>
+  group_by(area_name, borough) |>
+  filter(n() > 1) |>
+  ungroup() |>
+  distinct(nta2020) |>
+  mutate(shared_rent = TRUE)
 ```
 
 ## Looking into which NTA’s have no rent
@@ -527,7 +635,7 @@ The code below:
 nta_info = 
   nta_sf |>
   filter(nta_type == "0") |>
-  mutate(area_sq_mi = as.numeric(st_area(geometry)) / 2787400) |> 
+  mutate(area_sq_mi = as.numeric(st_area(geometry)) / 27878400) |> 
   st_drop_geometry() |>
   select(nta2020, nta_name, boro_name, area_sq_mi)
 
@@ -869,3 +977,23 @@ master_annual  = read_csv("data/clean/master_annual.csv")
     ## 
     ## ℹ Use `spec()` to retrieve the full column specification for this data.
     ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+
+``` r
+# Check the loaded CSV has the corrected area conversion.
+# The densest NTAs should have roughly 100,000+ residents per sq mi.
+master_period |>
+  arrange(desc(pop_density)) |>
+  select(nta_name, boro_name, population, area_sq_mi, pop_density) |>
+  as_tibble() |>
+  print(n = 5)
+```
+
+    ## # A tibble: 197 × 5
+    ##   nta_name                           boro_name population area_sq_mi pop_density
+    ##   <chr>                              <chr>          <dbl>      <dbl>       <dbl>
+    ## 1 Upper East Side-Yorkville          Manhattan      78549      0.489     160486.
+    ## 2 Upper West Side-Lincoln Square     Manhattan      69909      0.567     123372.
+    ## 3 Fordham Heights                    Bronx          30863      0.265     116602.
+    ## 4 Upper West Side (Central)          Manhattan     101153      0.911     110976.
+    ## 5 Stuyvesant Town-Peter Cooper Vill… Manhattan      22040      0.200     110202.
+    ## # ℹ 192 more rows
