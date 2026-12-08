@@ -83,7 +83,7 @@ The code below:
 4.  Converts complaint dates from text to date-times and extracts year
     and month.
 5.  Removes 58 complaints without coordinates, since they can’t be
-    mapped or assigned to a neighbourhood.
+    mapped or assigned to a neighborhood.
 6.  Keeps the four complaint categories used in the analysis and drops
     the single “Rodent Bite” record.
 7.  Restricts the data to January 2024–October 2026, the months shared
@@ -95,27 +95,27 @@ study_end   = ymd("2026-10-31")
 
 rodent_clean = 
   rodent_df |>
-  janitor::clean_names() |>
-  rename(
+  janitor::clean_names() |>                                # standardize col names
+  rename(                                                  # rename relabeled 311 col
     complaint_type = problem_formerly_complaint_type,
     descriptor = problem_detail_formerly_descriptor
   ) |>
-  select(where(~ !all(is.na(.x)))) |>
-  mutate(
-    created_date = mdy_hms(created_date),
-    year = year(created_date),
+  select(where(~ !all(is.na(.x)))) |>                      # drop empty col
+  mutate(                                                  
+    created_date = mdy_hms(created_date),                  # text to date-time conversion
+    year = year(created_date),                             # extract year and month
     month = month(created_date, label = TRUE)
   ) |>
-  filter(!is.na(latitude), !is.na(longitude)) |>
+  filter(!is.na(latitude), !is.na(longitude)) |>           # remove complaints with no coords
   filter(
-    descriptor %in% c(
+    descriptor %in% c(                                     # keep selected complaint categories
       "Rat Sighting",
       "Signs of Rodents",
       "Condition Attracting Rodents",
       "Mouse Sighting"
     )
   ) |>
-  filter(
+  filter(                                                  # Jan 2024 - Oct 2026 filter
     as_date(created_date) >= study_start,
     as_date(created_date) <= study_end
   )
@@ -128,7 +128,7 @@ The code below:
 1.  Keeps neighborhood-level rows only. The file also contains 5 borough
     rows and 1 citywide row.
 2.  Reshapes the data from wide (one column per month) to long (one row
-    per neighbourhood per month).
+    per neighborhood per month).
 3.  Converts the month labels to dates.
 4.  Restricts the data to the same study period as the 311 data (January
     2024–October 2026).
@@ -141,25 +141,25 @@ The code below:
 ``` r
 rent_long = 
   median_rent |>
-  filter(area_type == "neighborhood") |>
-  pivot_longer(
+  filter(area_type == "neighborhood") |>                  # keep neighborhood-level rows only
+  pivot_longer(                                           # 1 row per neighborhood per month
     cols = starts_with("x"),
     names_to = "month",
     names_prefix = "x",
     values_to = "median_rent"
   ) |>
-  mutate(month = ym(str_replace(month, "_", "-"))) |>
-  filter(month >= study_start, month <= study_end)
+  mutate(month = ym(str_replace(month, "_", "-"))) |>     # month label to date
+  filter(month >= study_start, month <= study_end)        # restrict dates to Jan 2024 - Oct 2026
 
-rent_summary = 
+rent_summary =                                            
   rent_long |>
   group_by(area_name, borough) |>
   summarize(
-    mean_median_rent = mean(median_rent, na.rm = TRUE),
-    n_months = sum(!is.na(median_rent)),
+    mean_median_rent = mean(median_rent, na.rm = TRUE),   # calculate monthly median asking rents
+    n_months = sum(!is.na(median_rent)),                  # calculate how many months had data
     .groups = "drop"
   ) |>
-  mutate(reliable_rent = n_months >= 12)
+  mutate(reliable_rent = n_months >= 12)                  # flag reliable data 
 ```
 
 ## Assigning complaints to neighborhoods
@@ -323,7 +323,7 @@ rodent_nta =
   rodent_nta |> 
   mutate(month_date = floor_date(as_date(created_date), "month"))
 
-# complaints by category for the whole period
+# Complaints by category for the whole period
 
 rats_period_cat =
   rodent_nta |> 
@@ -339,7 +339,7 @@ rats_period_cat =
     fill = list(n_complaints = 0, n_buildings = 0)
   )
 
-# total complaints for the whole period
+# Total complaints for the whole period
 
 rats_period =
   rodent_nta |> 
@@ -350,7 +350,7 @@ rats_period =
     .groups = "drop"
   )
 
-# total complaints monthly
+# Total complaints monthly
 
 rats_monthly =
   rodent_nta |> 
@@ -496,12 +496,12 @@ The summaries above each cover only part of what we need: complaints by
 neighborhood, rent by neighborhood, and population by neighborhood. This
 section consolidates this information into three datasets:
 
-1.  **Period dataset:** One row per NTA for the whole study period.
-    (Used for maps and rent vs. rodent scatterplot)
-2.  **Monthly dataset:** One row per NTA per month. (Used for seasonal
+1.  **Period dataset:** one row per NTA for the whole study period. (for
+    maps and rent vs. rodent scatterplot)
+2.  **Monthly dataset:** one row per NTA per month. (for seasonal
     heatmap)
-3.  **Annual dataset:** One row per NTA per year. (Used to calculate
-    borough trends)
+3.  **Annual dataset:** one row per NTA per year (to calculate borough
+    trends)
 
 Building all three datasets requires us to start from the full list of
 197 residential NTAs instead of from the complaint summaries. This is
@@ -617,3 +617,255 @@ master_monthly =
     complaints_per_1000 = n_complaints / population * 1000
   )
 ```
+
+### Annual dataset (one row per NTA per year)
+
+The annual dataset cannot be made by adding up the monthly one. A
+building with complaints in several months would be counted several
+times, so distinct buildings are recounted for each year directly from
+the complaint data. 2026 only has 10 months (January to October), so
+each year’s rate is also converted to a per-month rate that can be
+compared fairly across years.
+
+The code below:
+
+1.  Counts complaints and distinct buildings for each NTA and year.
+2.  Averages each NTA’s monthly rent within each year and records how
+    many months had rent data. If a year has no rent data at all, the
+    rent stays missing.
+3.  Creates every combination of NTA and year (197 x 3 rows) and joins
+    in the complaint, rent, and population information. NTA-years with
+    no complaints are set to 0.
+4.  Records how many months of data each year has (12 for 2024 and 2025,
+    10 for 2026) and flags 2026 as a partial year.
+5.  Calculates the annual complaints per 1,000 residents, and a monthly
+    version (annual rate divided by number of months) so that 2026 can
+    be compared with full years.
+
+``` r
+rodent_annual = 
+  rodent_nta |>
+  mutate(year = year(month_date)) |>
+  group_by(nta2020, year) |>
+  summarize(
+    n_complaints = n(),
+    n_buildings = n_distinct(bbl, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+rent_annual = 
+  rent_nta_monthly |>
+  mutate(year = year(month_date)) |>
+  group_by(nta2020, year) |>
+  summarize(
+    avg_asking_rent = if (all(is.na(avg_asking_rent))) NA_real_
+                      else mean(avg_asking_rent, na.rm = TRUE),
+    n_rent_months   = sum(!is.na(avg_asking_rent)),
+    .groups = "drop"
+  )
+
+master_annual = 
+  expand_grid(nta2020 = nta_info$nta2020, year = unique(year(study_months))) |>
+  left_join(nta_info |> select(nta2020, nta_name, boro_name), by = "nta2020") |>
+  left_join(rodent_annual, by = c("nta2020", "year")) |>
+  replace_na(list(n_complaints = 0, n_buildings = 0)) |>
+  left_join(rent_annual, by = c("nta2020", "year")) |>
+  left_join(pop_nta |> select(nta2020, population), by = "nta2020") |>
+  mutate(
+    n_months_in_year = if_else(year == year(study_end), month(study_end), 12L),
+    partial_year = n_months_in_year < 12,
+    complaints_per_1000 = n_complaints / population * 1000,
+    monthly_rate_per_1000 = complaints_per_1000 / n_months_in_year
+  )
+```
+
+## Additional variables for visualizations
+
+### Borough-level annual rates
+
+The code below:
+
+1.  Adds up complaints and population across all NTAs in each borough
+    and year.
+2.  Calculates each borough’s rate from those totals (total complaints ÷
+    total population x 1,000). This is better than averaging the NTA
+    rates, which would give a small NTA the same weight as a large one.
+3.  Calculates the monthly version of the rate so the partial year 2026
+    can be compared with 2024 and 2025.
+
+This dataset is used for the borough trend plot.
+
+``` r
+borough_annual = 
+  master_annual |>
+  group_by(boro_name, year, n_months_in_year) |>
+  summarize(
+    n_complaints = sum(n_complaints),
+    population   = sum(population, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(
+    complaints_per_1000   = n_complaints / population * 1000,
+    monthly_rate_per_1000 = complaints_per_1000 / n_months_in_year
+  )
+```
+
+### Adding geometry for the maps
+
+The code below:
+
+1.  Takes the polygons for the 197 residential NTAs.
+2.  Attaches the period dataset to them, so each polygon carries its
+    complaint rate, rent, and population. This is the dataset used to
+    draw the maps.
+
+``` r
+master_sf = 
+  nta_sf |>
+  filter(nta_type == "0") |>
+  select(nta2020) |>
+  left_join(master_period |> select(-nta_name, -boro_name), by = "nta2020")
+```
+
+### Selecting NTAs for the rent comparison
+
+The rent vs. rodent analysis can only use NTAs that have both rent and
+population data. This leaves out Staten Island and the other NTAs with
+no matching StreetEasy neighborhood. The maps and descriptive plots
+still use all 197 NTAs.
+
+``` r
+analysis_period = 
+  master_period |>
+  filter(has_rent, !is.na(population), population > 0)
+```
+
+Checks:
+
+``` r
+stopifnot(                                               # Stops document from knitting if any of these are false:
+  nrow(master_period)  == 197,                           # Period dataset has 197 rows, 1 per residential NTA. 
+  nrow(master_monthly) == 197 * length(study_months),    # Monthly dataset has 197 x 34 rows (no missing NTA-month)
+  nrow(master_annual)  == 197 * 3,                       # Annual dataset has 197 x 3 rows (no missing NTA-year)
+  sum(master_period$n_complaints) == nrow(rodent_nta),   # Complaint total in period data = # of complaints in clean data
+  sum(master_annual$n_complaints) == nrow(rodent_nta)    # Complaint total in annual data = # of complaints in clean data
+)
+
+sum(master_period$population, na.rm = TRUE)              # Check total population should be around 8.3-8.3 million
+```
+
+    ## [1] 8475754
+
+``` r
+count(master_period, boro_name, has_rent) |>             # Check which NTAs have rent data by borough
+  as_tibble() |>
+  print(n = Inf)
+```
+
+    ## # A tibble: 9 × 3
+    ##   boro_name     has_rent     n
+    ##   <chr>         <lgl>    <int>
+    ## 1 Bronx         FALSE        7
+    ## 2 Bronx         TRUE        30
+    ## 3 Brooklyn      FALSE        7
+    ## 4 Brooklyn      TRUE        46
+    ## 5 Manhattan     FALSE        2
+    ## 6 Manhattan     TRUE        30
+    ## 7 Queens        FALSE        4
+    ## 8 Queens        TRUE        55
+    ## 9 Staten Island FALSE       16
+
+``` r
+master_period |>                                         # Check which NTAs have mising, zero, or very small populations
+  filter(is.na(population) | population == 0 | small_pop) |>
+  select(nta_name, boro_name, population, n_complaints) |>
+  as_tibble() |>
+  print(n = Inf)
+```
+
+    ## # A tibble: 0 × 4
+    ## # ℹ 4 variables: nta_name <chr>, boro_name <chr>, population <dbl>,
+    ## #   n_complaints <int>
+
+``` r
+master_period |>                                         # Check 10 NTAs with highest complaint rates
+  slice_max(complaints_per_1000, n = 10) |>
+  select(nta_name, boro_name, n_complaints, population, complaints_per_1000)
+```
+
+    ##                                 nta_name boro_name n_complaints population
+    ## 1                    East Harlem (North) Manhattan         3825      63246
+    ## 2                             Highbridge     Bronx         1014      30812
+    ## 3                         Harlem (South) Manhattan         1318      48446
+    ## 4  Flatbush (West)-Ditmas Park-Parkville  Brooklyn          861      39803
+    ## 5                        Bushwick (West)  Brooklyn         1120      52698
+    ## 6                  Crown Heights (North)  Brooklyn         1797      85819
+    ## 7                      Astoria (Central)    Queens          998      48044
+    ## 8              Bedford-Stuyvesant (East)  Brooklyn         1836      92769
+    ## 9                               Flatbush  Brooklyn         1295      65759
+    ## 10                          Clinton Hill  Brooklyn          572      29205
+    ##    complaints_per_1000
+    ## 1             60.47813
+    ## 2             32.90926
+    ## 3             27.20555
+    ## 4             21.63154
+    ## 5             21.25318
+    ## 6             20.93942
+    ## 7             20.77263
+    ## 8             19.79109
+    ## 9             19.69312
+    ## 10            19.58569
+
+``` r
+# eval = FALSE: does not run when knitting as the data is already saved we do not need to run this chunk
+# Master datasets are saved in `/data/clean`. No need for everyone to rerun. Load CSV file instead. 
+# Included code to load csv files. 
+
+dir.create("data/clean", showWarnings = FALSE, recursive = TRUE)
+
+write_csv(master_period, "data/clean/master_period.csv")
+write_csv(master_monthly, "data/clean/master_monthly.csv")
+write_csv(master_annual, "data/clean/master_annual.csv")
+```
+
+``` r
+master_period  = read_csv("data/clean/master_period.csv")
+```
+
+    ## Rows: 197 Columns: 17
+    ## ── Column specification ────────────────────────────────────────────────────────
+    ## Delimiter: ","
+    ## chr  (4): nta2020, nta_name, boro_name, match_types
+    ## dbl (11): area_sq_mi, n_complaints, n_buildings, population, n_tracts, avg_a...
+    ## lgl  (2): has_rent, small_pop
+    ## 
+    ## ℹ Use `spec()` to retrieve the full column specification for this data.
+    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+
+``` r
+master_monthly = read_csv("data/clean/master_monthly.csv")
+```
+
+    ## Rows: 6698 Columns: 11
+    ## ── Column specification ────────────────────────────────────────────────────────
+    ## Delimiter: ","
+    ## chr  (4): nta2020, nta_name, boro_name, month
+    ## dbl  (6): n_complaints, n_buildings, avg_asking_rent, population, year, comp...
+    ## date (1): month_date
+    ## 
+    ## ℹ Use `spec()` to retrieve the full column specification for this data.
+    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+
+``` r
+master_annual  = read_csv("data/clean/master_annual.csv")
+```
+
+    ## Rows: 591 Columns: 13
+    ## ── Column specification ────────────────────────────────────────────────────────
+    ## Delimiter: ","
+    ## chr (3): nta2020, nta_name, boro_name
+    ## dbl (9): year, n_complaints, n_buildings, avg_asking_rent, n_rent_months, po...
+    ## lgl (1): partial_year
+    ## 
+    ## ℹ Use `spec()` to retrieve the full column specification for this data.
+    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
