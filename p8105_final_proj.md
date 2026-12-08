@@ -7,19 +7,7 @@ di2251, msj2167, sr4354, & abj2136
 
 ``` r
 rodent_df = read_csv("data/rodent_2024.csv.gz")
-```
-
-    ## Rows: 73878 Columns: 44
-    ## ── Column specification ────────────────────────────────────────────────────────
-    ## Delimiter: ","
-    ## chr (29): Created Date, Closed Date, Agency, Agency Name, Problem (formerly ...
-    ## dbl  (7): Unique Key, Incident Zip, BBL, X Coordinate (State Plane), Y Coord...
-    ## lgl  (8): Due Date, Vehicle Type, Taxi Company Borough, Taxi Pick Up Locatio...
-    ## 
-    ## ℹ Use `spec()` to retrieve the full column specification for this data.
-    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
-
-``` r
+     
      # Filters included when downloading data:
      # (a) restricted created dates to Jan 2024 - Dec 2026
      # (b) restricted location types to 1-2 family dwelling, 1-2 family mixed-use building, 3+ family apt. building, 3+ family mixed-use building
@@ -28,18 +16,7 @@ rodent_df = read_csv("data/rodent_2024.csv.gz")
 median_rent = 
   read_csv("data/median_rent.csv", na = c("", "NA", ".")) |>
   janitor::clean_names()
-```
 
-    ## Rows: 182 Columns: 205
-    ## ── Column specification ────────────────────────────────────────────────────────
-    ## Delimiter: ","
-    ## chr   (3): areaName, Borough, areaType
-    ## dbl (202): 2010-01, 2010-02, 2010-03, 2010-04, 2010-05, 2010-06, 2010-07, 20...
-    ## 
-    ## ℹ Use `spec()` to retrieve the full column specification for this data.
-    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
-
-``` r
 nta_sf = 
   st_read("data/nynta2020.shp", quiet = TRUE) |>
   janitor::clean_names()
@@ -365,11 +342,17 @@ StreetEasy neighborhoods are sometimes larger than NTAs, so 20
 StreetEasy neighborhoods (e.g., Astoria, East Flatbush, Upper East Side)
 were matched to more than one NTA. As a result, 50 of the 161 NTAs with
 rent data share an identical rent value with at least one other NTA.
-These NTAs have different complaint rates but the same x-value in the
-rent comparison, so they are not fully independent observations. We keep
-them in the main analysis, since dropping them would remove nearly a
-third of the data, and we repeat the analysis without them as a
-sensitivity check to confirm that the results do not depend on them.
+(The 161 is the 197 residential NTAs minus the 36 with no StreetEasy
+match.) These NTAs have different complaint rates but the same rent
+value, so they are not fully independent observations in the rent
+comparison. For example, East Harlem (North) and East Harlem (South)
+share the same StreetEasy rent (\$3,036) and have nearly equal
+populations, yet their complaint rates differ roughly eightfold (60.5
+vs. 7.7 per 1,000 residents). We keep these NTAs in the main analysis,
+since dropping them would remove nearly a third of the data. As a
+sensitivity check, we repeated the rent analysis without them (n = 111);
+the rent association remained indistinguishable from zero (Spearman rho
+= -0.01, p = 0.91; log rent coefficient = -0.6, p = 0.79).
 
 ``` r
 # Flag NTAs whose rent is shared with at least one other NTA
@@ -421,10 +404,10 @@ The code below:
 3.  Counts complaints and distinct buildings for each NTA across all
     four categories. A building is counted once even if it had
     complaints in several categories, so this is calculated separately
-    rather than by adding up the category totals. 4.Counts complaints
-    and distinct buildings for each NTA in each of the 34 study months.
-    Months with no complaints are recorded as 0. Used for the seasonal
-    and borough trend analyses.
+    rather than by adding up the category totals.
+4.  Counts complaints and distinct buildings for each NTA in each of the
+    34 study months. Months with no complaints are recorded as 0. Used
+    for the seasonal and borough trend analyses.
 
 ``` r
 rodent_nta =
@@ -657,8 +640,8 @@ The code below:
 5.  Adds two flags instead of removing rows: `has_rent` (the NTA has
     rent data, which excludes Staten Island and a few others) and
     `small_pop` (fewer than 1,000 residents, where rates can be
-    unstable). We decided whether to exclude these later, after looking
-    at them.
+    unstable).No NTA fell below 1,000 residents, so no NTAs were
+    excluded for small population.
 
 ``` r
 master_period = 
@@ -859,7 +842,7 @@ stopifnot(                                               # Stops document from k
   sum(master_annual$n_complaints) == nrow(rodent_nta)    # Complaint total in annual data = # of complaints in clean data
 )
 
-sum(master_period$population, na.rm = TRUE)              # Check total population should be around 8.3-8.3 million
+sum(master_period$population, na.rm = TRUE)              # Check total population should be around 8.3-8.5 million
 ```
 
     ## [1] 8475754
@@ -938,45 +921,9 @@ write_csv(master_annual, "data/clean/master_annual.csv")
 
 ``` r
 master_period  = read_csv("data/clean/master_period.csv")
-```
-
-    ## Rows: 197 Columns: 17
-    ## ── Column specification ────────────────────────────────────────────────────────
-    ## Delimiter: ","
-    ## chr  (4): nta2020, nta_name, boro_name, match_types
-    ## dbl (11): area_sq_mi, n_complaints, n_buildings, population, n_tracts, avg_a...
-    ## lgl  (2): has_rent, small_pop
-    ## 
-    ## ℹ Use `spec()` to retrieve the full column specification for this data.
-    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
-
-``` r
 master_monthly = read_csv("data/clean/master_monthly.csv")
-```
-
-    ## Rows: 6698 Columns: 11
-    ## ── Column specification ────────────────────────────────────────────────────────
-    ## Delimiter: ","
-    ## chr  (4): nta2020, nta_name, boro_name, month
-    ## dbl  (6): n_complaints, n_buildings, avg_asking_rent, population, year, comp...
-    ## date (1): month_date
-    ## 
-    ## ℹ Use `spec()` to retrieve the full column specification for this data.
-    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
-
-``` r
 master_annual  = read_csv("data/clean/master_annual.csv")
 ```
-
-    ## Rows: 591 Columns: 13
-    ## ── Column specification ────────────────────────────────────────────────────────
-    ## Delimiter: ","
-    ## chr (3): nta2020, nta_name, boro_name
-    ## dbl (9): year, n_complaints, n_buildings, avg_asking_rent, n_rent_months, po...
-    ## lgl (1): partial_year
-    ## 
-    ## ℹ Use `spec()` to retrieve the full column specification for this data.
-    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
 
 ``` r
 # Check the loaded CSV has the corrected area conversion.
@@ -997,3 +944,232 @@ master_period |>
     ## 4 Upper West Side (Central)          Manhattan     101153      0.911     110976.
     ## 5 Stuyvesant Town-Peter Cooper Vill… Manhattan      22040      0.200     110202.
     ## # ℹ 192 more rows
+
+``` r
+# Data for the rent vs. rodent plot:
+# NTAs with rent data and at least 1,000 residents.
+# (In practice no NTA with rent data falls below 1,000, so all 161 are kept.)
+scatter_data = 
+  master_period |>
+  filter(has_rent, !is.na(population), population >= 1000)
+
+ggplot(scatter_data, aes(x = avg_asking_rent, y = complaints_per_1000)) +
+  geom_point(aes(color = boro_name), alpha = 0.7) +   # color points by borough
+  geom_smooth(method = "lm", color = "black") +       # one overall trend line with confidence band
+  scale_x_continuous(labels = scales::dollar) +
+  labs(
+    title = "Rodent complaint rates vs. median asking rent, by NTA",
+    x = "Average median asking rent (Jan 2024 - Oct 2026)",
+    y = "Rodent complaints per 1,000 residents",
+    color = "Borough"
+  ) +
+  geom_text(
+    data = scatter_data |>
+      filter(complaints_per_1000 > 30 | avg_asking_rent > 8000) |>
+      mutate(label_hjust = if_else(avg_asking_rent > 8000, 1, 0.5)),  # right-align the label for the far-right point
+    aes(label = nta_name, hjust = label_hjust),
+    size = 3, vjust = -0.8
+  ) +
+  theme_minimal()
+```
+
+![](p8105_final_proj_files/figure-gfm/viz4_scatter-1.png)<!-- --> Each
+point is one NTA (n = 161). Reported rodent complaint rates show no
+clear relationship with average asking rent (Spearman rho = 0.10, p =
+0.19). Rates vary widely at every rent level. The three labeled NTAs
+(East Harlem (North), Highbridge, Tribeca-Civic Center) have the most
+extreme values; results were similar without them. Vertical stacks of
+points are NTAs that share one StreetEasy rent value.
+
+``` r
+# Spearman correlation (rank-based, so it doesn't assume a straight-line relationship).
+# exact = FALSE because several NTAs share the same rent value (tied ranks).
+cor.test(
+  scatter_data$avg_asking_rent,
+  scatter_data$complaints_per_1000,
+  method = "spearman",
+  exact = FALSE
+)
+```
+
+    ## 
+    ##  Spearman's rank correlation rho
+    ## 
+    ## data:  scatter_data$avg_asking_rent and scatter_data$complaints_per_1000
+    ## S = 623641, p-value = 0.192
+    ## alternative hypothesis: true rho is not equal to 0
+    ## sample estimates:
+    ##       rho 
+    ## 0.1033452
+
+``` r
+# Sensitivity check: does the Spearman result change without the three most extreme NTAs?
+scatter_trimmed = 
+  scatter_data |>
+  filter(complaints_per_1000 <= 30, avg_asking_rent <= 8000)
+
+cor.test(
+  scatter_trimmed$avg_asking_rent,
+  scatter_trimmed$complaints_per_1000,
+  method = "spearman",
+  exact = FALSE
+)
+```
+
+    ## 
+    ##  Spearman's rank correlation rho
+    ## 
+    ## data:  scatter_trimmed$avg_asking_rent and scatter_trimmed$complaints_per_1000
+    ## S = 567170, p-value = 0.08561
+    ## alternative hypothesis: true rho is not equal to 0
+    ## sample estimates:
+    ##       rho 
+    ## 0.1371998
+
+``` r
+# Linear model: complaint rate vs. rent, adjusting for borough and density.
+# log() is used for rent and density because both are right-skewed.
+# The Bronx is the reference borough, so borough coefficients compare each borough to the Bronx.
+
+model_lm = lm(
+  complaints_per_1000 ~ log(avg_asking_rent) + boro_name + log(pop_density),
+  data = scatter_data
+)
+
+summary(model_lm)
+```
+
+    ## 
+    ## Call:
+    ## lm(formula = complaints_per_1000 ~ log(avg_asking_rent) + boro_name + 
+    ##     log(pop_density), data = scatter_data)
+    ## 
+    ## Residuals:
+    ##     Min      1Q  Median      3Q     Max 
+    ## -10.146  -3.668  -1.061   2.192  49.192 
+    ## 
+    ## Coefficients:
+    ##                      Estimate Std. Error t value Pr(>|t|)   
+    ## (Intercept)             1.594     26.682   0.060   0.9524   
+    ## log(avg_asking_rent)   -3.776      2.786  -1.356   0.1772   
+    ## boro_nameBrooklyn       1.471      1.684   0.874   0.3837   
+    ## boro_nameManhattan      1.271      2.440   0.521   0.6033   
+    ## boro_nameQueens        -2.050      1.621  -1.265   0.2078   
+    ## log(pop_density)        3.480      1.170   2.975   0.0034 **
+    ## ---
+    ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+    ## 
+    ## Residual standard error: 6.509 on 155 degrees of freedom
+    ## Multiple R-squared:  0.1777, Adjusted R-squared:  0.1511 
+    ## F-statistic: 6.698 on 5 and 155 DF,  p-value: 1.119e-05
+
+``` r
+# Same model without the three most extreme NTAs, as a sensitivity check.
+model_lm_trimmed = lm(
+  complaints_per_1000 ~ log(avg_asking_rent) + boro_name + log(pop_density),
+  data = scatter_trimmed
+)
+
+summary(model_lm_trimmed)
+```
+
+    ## 
+    ## Call:
+    ## lm(formula = complaints_per_1000 ~ log(avg_asking_rent) + boro_name + 
+    ##     log(pop_density), data = scatter_trimmed)
+    ## 
+    ## Residuals:
+    ##     Min      1Q  Median      3Q     Max 
+    ## -9.4778 -3.2995 -0.7468  2.3457 17.7920 
+    ## 
+    ## Coefficients:
+    ##                      Estimate Std. Error t value Pr(>|t|)    
+    ## (Intercept)          -36.1490    20.3184  -1.779   0.0772 .  
+    ## log(avg_asking_rent)   0.7144     2.1696   0.329   0.7424    
+    ## boro_nameBrooklyn      1.0971     1.2570   0.873   0.3841    
+    ## boro_nameManhattan    -2.0988     1.8412  -1.140   0.2561    
+    ## boro_nameQueens       -1.6761     1.1989  -1.398   0.1641    
+    ## log(pop_density)       3.6587     0.8617   4.246 3.78e-05 ***
+    ## ---
+    ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+    ## 
+    ## Residual standard error: 4.772 on 152 degrees of freedom
+    ## Multiple R-squared:  0.2447, Adjusted R-squared:  0.2199 
+    ## F-statistic:  9.85 on 5 and 152 DF,  p-value: 3.572e-08
+
+``` r
+# Sensitivity check: drop the 50 NTAs that share a rent value with another NTA.
+scatter_unshared = 
+  scatter_data |>
+  left_join(shared_rent_ntas, by = "nta2020") |>
+  filter(is.na(shared_rent))
+
+nrow(scatter_unshared)   # should be 111 (161 - 50)
+```
+
+    ## [1] 111
+
+``` r
+cor.test(
+  scatter_unshared$avg_asking_rent,
+  scatter_unshared$complaints_per_1000,
+  method = "spearman",
+  exact = FALSE
+)
+```
+
+    ## 
+    ##  Spearman's rank correlation rho
+    ## 
+    ## data:  scatter_unshared$avg_asking_rent and scatter_unshared$complaints_per_1000
+    ## S = 230306, p-value = 0.9132
+    ## alternative hypothesis: true rho is not equal to 0
+    ## sample estimates:
+    ##         rho 
+    ## -0.01046859
+
+``` r
+summary(lm(
+  complaints_per_1000 ~ log(avg_asking_rent) + boro_name + log(pop_density),
+  data = scatter_unshared
+))
+```
+
+    ## 
+    ## Call:
+    ## lm(formula = complaints_per_1000 ~ log(avg_asking_rent) + boro_name + 
+    ##     log(pop_density), data = scatter_unshared)
+    ## 
+    ## Residuals:
+    ##     Min      1Q  Median      3Q     Max 
+    ## -9.1680 -2.7156 -0.7953  1.4056 21.7669 
+    ## 
+    ## Coefficients:
+    ##                        Estimate Std. Error t value Pr(>|t|)   
+    ## (Intercept)          -15.699334  22.735975  -0.691  0.49140   
+    ## log(avg_asking_rent)  -0.619326   2.366588  -0.262  0.79407   
+    ## boro_nameBrooklyn     -0.005702   1.520394  -0.004  0.99701   
+    ## boro_nameManhattan    -4.062371   2.282481  -1.780  0.07800 . 
+    ## boro_nameQueens       -3.707801   1.328091  -2.792  0.00623 **
+    ## log(pop_density)       2.850502   1.009239   2.824  0.00567 **
+    ## ---
+    ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+    ## 
+    ## Residual standard error: 4.813 on 105 degrees of freedom
+    ## Multiple R-squared:  0.2483, Adjusted R-squared:  0.2126 
+    ## F-statistic: 6.938 on 5 and 105 DF,  p-value: 1.235e-05
+
+``` r
+# Do the two East Harlem NTAs share a rent value, and how do their complaint rates compare?
+scatter_data |>
+  filter(str_detect(nta_name, "East Harlem")) |>
+  select(nta_name, avg_asking_rent, n_complaints, population, complaints_per_1000) |>
+  as.data.frame()
+```
+
+    ##              nta_name avg_asking_rent n_complaints population
+    ## 1 East Harlem (South)        3035.853          477      61875
+    ## 2 East Harlem (North)        3035.853         3825      63246
+    ##   complaints_per_1000
+    ## 1            7.709091
+    ## 2           60.478133

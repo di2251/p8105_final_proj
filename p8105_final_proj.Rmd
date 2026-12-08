@@ -5,6 +5,7 @@ date: "2026-12-02"
 output: github_document
 ---
 ```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE)
 library(tidyverse)
 library(sf)
 ```
@@ -269,7 +270,7 @@ se_nta_lookup |>
   summarize(n_ntas_sharing_rent = n_distinct(nta2020))
 ```
 
-StreetEasy neighborhoods are sometimes larger than NTAs, so 20 StreetEasy neighborhoods (e.g., Astoria, East Flatbush, Upper East Side) were matched to more than one NTA. As a result, 50 of the 161 NTAs with rent data share an identical rent value with at least one other NTA. These NTAs have different complaint rates but the same x-value in the rent comparison, so they are not fully independent observations. We keep them in the main analysis, since dropping them would remove nearly a third of the data, and we repeat the analysis without them as a sensitivity check to confirm that the results do not depend on them.
+StreetEasy neighborhoods are sometimes larger than NTAs, so 20 StreetEasy neighborhoods (e.g., Astoria, East Flatbush, Upper East Side) were matched to more than one NTA. As a result, 50 of the 161 NTAs with rent data share an identical rent value with at least one other NTA. (The 161 is the 197 residential NTAs minus the 36 with no StreetEasy match.) These NTAs have different complaint rates but the same rent value, so they are not fully independent observations in the rent comparison. For example, East Harlem (North) and East Harlem (South) share the same StreetEasy rent ($3,036) and have nearly equal populations, yet their complaint rates differ roughly eightfold (60.5 vs. 7.7 per 1,000 residents). We keep these NTAs in the main analysis, since dropping them would remove nearly a third of the data. As a sensitivity check, we repeated the rent analysis without them (n = 111); the rent association remained indistinguishable from zero (Spearman rho = -0.01, p = 0.91; log rent coefficient = -0.6, p = 0.79).
 
 ```{r}
 # Flag NTAs whose rent is shared with at least one other NTA
@@ -303,7 +304,7 @@ The code below:
 1. Adds month_date variable: the month and year of each complaint (e.g. March 17, 2025 → March 1, 2025), so complaints can be grouped by month.
 2. Counts complaints and distinct buildings (BBLs) for each NTA and each of the four complaint categories over the whole study period. Categories with no complaints in an NTA are recorded as 0 rather than left missing.
 3. Counts complaints and distinct buildings for each NTA across all four categories. A building is counted once even if it had complaints in several categories, so this is calculated separately rather than by adding up the category totals. 
-4.Counts complaints and distinct buildings for each NTA in each of the 34 study months. Months with no complaints are recorded as 0. Used for the seasonal and borough trend analyses.
+4. Counts complaints and distinct buildings for each NTA in each of the 34 study months. Months with no complaints are recorded as 0. Used for the seasonal and borough trend analyses.
 
 ```{r}
 rodent_nta =
@@ -485,7 +486,7 @@ The code below:
 2. Joins these counts onto the full list of 197 NTAs and sets NTAs with no complaints to 0.
 3. Adds population and average asking rent from the earlier summaries. 
 4. Calculates complaints per 1,000 residents, buildings with complaints per 1,000 residents, and population density (residents per square mile).
-5. Adds two flags instead of removing rows: `has_rent` (the NTA has rent data, which excludes Staten Island and a few others) and `small_pop` (fewer than 1,000 residents, where rates can be unstable). We decided whether to exclude these later, after looking at them. 
+5. Adds two flags instead of removing rows: `has_rent` (the NTA has rent data, which excludes Staten Island and a few others) and `small_pop` (fewer than 1,000 residents, where rates can be unstable).No NTA fell below 1,000 residents, so no NTAs were excluded for small population.
 
 ```{r}
 master_period = 
@@ -661,7 +662,7 @@ stopifnot(                                               # Stops document from k
   sum(master_annual$n_complaints) == nrow(rodent_nta)    # Complaint total in annual data = # of complaints in clean data
 )
 
-sum(master_period$population, na.rm = TRUE)              # Check total population should be around 8.3-8.3 million
+sum(master_period$population, na.rm = TRUE)              # Check total population should be around 8.3-8.5 million
 
 count(master_period, boro_name, has_rent) |>             # Check which NTAs have rent data by borough
   as_tibble() |>
@@ -704,6 +705,112 @@ master_period |>
   select(nta_name, boro_name, population, area_sq_mi, pop_density) |>
   as_tibble() |>
   print(n = 5)
+```
+
+```{r viz4_scatter, message=FALSE}
+# Data for the rent vs. rodent plot:
+# NTAs with rent data and at least 1,000 residents.
+# (In practice no NTA with rent data falls below 1,000, so all 161 are kept.)
+scatter_data = 
+  master_period |>
+  filter(has_rent, !is.na(population), population >= 1000)
+
+ggplot(scatter_data, aes(x = avg_asking_rent, y = complaints_per_1000)) +
+  geom_point(aes(color = boro_name), alpha = 0.7) +   # color points by borough
+  geom_smooth(method = "lm", color = "black") +       # one overall trend line with confidence band
+  scale_x_continuous(labels = scales::dollar) +
+  labs(
+    title = "Rodent complaint rates vs. median asking rent, by NTA",
+    x = "Average median asking rent (Jan 2024 - Oct 2026)",
+    y = "Rodent complaints per 1,000 residents",
+    color = "Borough"
+  ) +
+  geom_text(
+    data = scatter_data |>
+      filter(complaints_per_1000 > 30 | avg_asking_rent > 8000) |>
+      mutate(label_hjust = if_else(avg_asking_rent > 8000, 1, 0.5)),  # right-align the label for the far-right point
+    aes(label = nta_name, hjust = label_hjust),
+    size = 3, vjust = -0.8
+  ) +
+  theme_minimal()
+```
+Each point is one NTA (n = 161). Reported rodent complaint rates show no clear relationship with average asking rent (Spearman rho = 0.10, p = 0.19). Rates vary widely at every rent level. The three labeled NTAs (East Harlem (North), Highbridge, Tribeca-Civic Center) have the most extreme values; results were similar without them. Vertical stacks of points are NTAs that share one StreetEasy rent value.
+
+```{r viz4_spearman}
+# Spearman correlation (rank-based, so it doesn't assume a straight-line relationship).
+# exact = FALSE because several NTAs share the same rent value (tied ranks).
+cor.test(
+  scatter_data$avg_asking_rent,
+  scatter_data$complaints_per_1000,
+  method = "spearman",
+  exact = FALSE
+)
+```
+```{r viz4_spearman_no_outliers}
+# Sensitivity check: does the Spearman result change without the three most extreme NTAs?
+scatter_trimmed = 
+  scatter_data |>
+  filter(complaints_per_1000 <= 30, avg_asking_rent <= 8000)
+
+cor.test(
+  scatter_trimmed$avg_asking_rent,
+  scatter_trimmed$complaints_per_1000,
+  method = "spearman",
+  exact = FALSE
+)
+```
+
+```{r model_lm}
+# Linear model: complaint rate vs. rent, adjusting for borough and density.
+# log() is used for rent and density because both are right-skewed.
+# The Bronx is the reference borough, so borough coefficients compare each borough to the Bronx.
+
+model_lm = lm(
+  complaints_per_1000 ~ log(avg_asking_rent) + boro_name + log(pop_density),
+  data = scatter_data
+)
+
+summary(model_lm)
+```
+
+```{r model_lm_trimmed}
+# Same model without the three most extreme NTAs, as a sensitivity check.
+model_lm_trimmed = lm(
+  complaints_per_1000 ~ log(avg_asking_rent) + boro_name + log(pop_density),
+  data = scatter_trimmed
+)
+
+summary(model_lm_trimmed)
+```
+
+```{r sensitivity_shared_rent}
+# Sensitivity check: drop the 50 NTAs that share a rent value with another NTA.
+scatter_unshared = 
+  scatter_data |>
+  left_join(shared_rent_ntas, by = "nta2020") |>
+  filter(is.na(shared_rent))
+
+nrow(scatter_unshared)   # should be 111 (161 - 50)
+
+cor.test(
+  scatter_unshared$avg_asking_rent,
+  scatter_unshared$complaints_per_1000,
+  method = "spearman",
+  exact = FALSE
+)
+
+summary(lm(
+  complaints_per_1000 ~ log(avg_asking_rent) + boro_name + log(pop_density),
+  data = scatter_unshared
+))
+```
+
+```{r east_harlem_check}
+# Do the two East Harlem NTAs share a rent value, and how do their complaint rates compare?
+scatter_data |>
+  filter(str_detect(nta_name, "East Harlem")) |>
+  select(nta_name, avg_asking_rent, n_complaints, population, complaints_per_1000) |>
+  as.data.frame()
 ```
 
 
