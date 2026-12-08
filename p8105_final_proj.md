@@ -98,6 +98,21 @@ rodent_clean =
   )
 ```
 
+``` r
+# Confirm how many raw complaints are missing coordinates (the "58" in the text above).
+rodent_df |>
+  janitor::clean_names() |>
+  summarize(
+    raw_rows = n(),
+    missing_coords = sum(is.na(latitude) | is.na(longitude))
+  )
+```
+
+    ## # A tibble: 1 × 2
+    ##   raw_rows missing_coords
+    ##      <int>          <int>
+    ## 1    73878             58
+
 ## Cleaning the StreetEasy rent data
 
 The code below:
@@ -384,7 +399,7 @@ nta_names |>
 36 residential NTAs have no matching StreetEasy neighborhood: all 16 on
 Staten Island, plus 7 in the Bronx, 7 in Brooklyn, 4 in Queens, and 2 in
 Manhattan. Because no Staten Island NTA could be matched, Staten Island
-is excluded from the rent comparison
+is excluded from the rent comparison.
 
 ## Summarizing rodent complaints by neighborhood
 
@@ -640,7 +655,7 @@ The code below:
 5.  Adds two flags instead of removing rows: `has_rent` (the NTA has
     rent data, which excludes Staten Island and a few others) and
     `small_pop` (fewer than 1,000 residents, where rates can be
-    unstable).No NTA fell below 1,000 residents, so no NTAs were
+    unstable). No NTA fell below 1,000 residents, so no NTAs were
     excluded for small population.
 
 ``` r
@@ -867,7 +882,7 @@ count(master_period, boro_name, has_rent) |>             # Check which NTAs have
     ## 9 Staten Island FALSE       16
 
 ``` r
-master_period |>                                         # Check which NTAs have mising, zero, or very small populations
+master_period |>                                         # Check which NTAs have missing, zero, or very small populations
   filter(is.na(population) | population == 0 | small_pop) |>
   select(nta_name, boro_name, population, n_complaints) |>
   as_tibble() |>
