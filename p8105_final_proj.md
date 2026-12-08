@@ -3,15 +3,15 @@ p8105_final_proj
 di2251, msj2167, sr4354, & abj2136
 2026-12-02
 
-# Data acquisition, cleaning, and preparation:
+## Part 1: Data acquisition and cleaning:
 
 ``` r
 rodent_df = read_csv("data/rodent_2024.csv.gz")
      
-     # Filters included when downloading data:
-     # (a) restricted created dates to Jan 2024 - Dec 2026
-     # (b) restricted location types to 1-2 family dwelling, 1-2 family mixed-use building, 3+ family apt. building, 3+ family mixed-use building
-     # (c) restricted problem type to rodent
+# Filters included when downloading data:
+  # (a) Restricted created dates to Jan 2024 - Dec 2026
+  # (b) Restricted location types to 1-2 family dwelling, 1-2 family mixed-use building, 3+ family apt. building, 3+ family mixed-use building
+  # (c) Restricted problem type to rodent
 
 median_rent = 
   read_csv("data/median_rent.csv", na = c("", "NA", ".")) |>
@@ -22,19 +22,19 @@ nta_sf =
   janitor::clean_names()
 ```
 
-## Download census data
+### 1.1 Downloading census data
 
 ``` r
-# Download ACS 2020–2024 tract data (ONLY needs one person to use a key and save the datafile)
-# eval = FALSE: does not run when knitting as the data is already saved we do not need to run this chunk
-# This chunk is for documenting our analysis 
+# Download ACS 2020–2024 tract data (ONLY needs one person to use a key and save the data file)
+# `eval = FALSE`: does not run when knitting as the data is already saved we do not need to run this chunk
+# Code chunk included to document analytical process.
 
 library(tidycensus)
 
 acs_tract = get_acs(
   geography = "tract",
   variables = c(
-    median_rent = "B25064_001",     # median gross rent ($), used for the optional rent check
+    median_rent = "B25064_001",     # median gross rent ($) (for optional rent check)
     renter_hh   = "B25003_003",     # renter-occupied households
     population  = "B01003_001"      # total population (per-capita rates)
   ),
@@ -48,7 +48,7 @@ acs_tract = get_acs(
 st_write(acs_tract, "data/acs_tract_2024.geojson", delete_dsn = TRUE)
 ```
 
-## Cleaning the 311 Rodent Data
+### 1.2 Cleaning 311 rodent data
 
 The code below:
 
@@ -113,7 +113,7 @@ rodent_df |>
     ##      <int>          <int>
     ## 1    73878             58
 
-## Cleaning the StreetEasy rent data
+### 1.3 Cleaning StreetEasy rent data
 
 The code below:
 
@@ -154,7 +154,7 @@ rent_summary =
   mutate(reliable_rent = n_months >= 12)                  # flag reliable data 
 ```
 
-## Assigning complaints to neighborhoods
+### 1.4 Assigning complaints to neighborhoods
 
 The code below:
 
@@ -221,7 +221,64 @@ non-residential NTAs (parks, cemeteries, and airports) and were excluded
 because these areas have no rent data to compare against. The remaining
 72,258 complaints in residential NTAs make up the analysis dataset.
 
-## Linking StreetEasy neighborhoods to NTAs
+``` r
+keep_descriptors = c("Rat Sighting", "Signs of Rodents", "Condition Attracting Rodents", "Mouse Sighting")
+
+rodent_raw = 
+  rodent_df |>
+  janitor::clean_names() |>
+  rename(
+    complaint_type = problem_formerly_complaint_type,
+    descriptor = problem_detail_formerly_descriptor
+  ) |>
+  mutate(created_date = mdy_hms(created_date))
+
+a1 = rodent_raw |> filter(!is.na(latitude), !is.na(longitude))
+a2 = a1 |> filter(descriptor %in% keep_descriptors)
+a3 = a2 |> filter(as_date(created_date) >= study_start,
+                  as_date(created_date) <= study_end)
+
+stopifnot(nrow(a3) == nrow(rodent_clean))
+
+n_in_polygon = rodent_nta_all |> filter(!is.na(nta2020)) |> nrow()
+
+attrition = 
+  tibble(
+    step = c(
+      "Raw 311 file (filtered at download to rodent complaints in residential buildings)",
+      "Has latitude and longitude",
+      "One of 4 analysis descriptors",
+      "Within study period (Jan 2024 - Oct 2026)",
+      "Falls within an NTA polygon",
+      "In a residential NTA (analysis dataset)"
+    ),
+    n_remaining = c(nrow(rodent_raw), nrow(a1), nrow(a2), nrow(a3), n_in_polygon, nrow(rodent_nta))
+  ) |>
+  mutate(
+    n_dropped = lag(n_remaining) - n_remaining,
+    pct_of_raw = round(100 * n_remaining / first(n_remaining), 1)
+  )
+
+attrition |>
+  knitr::kable(
+    col.names = c("Cleaning step", "Complaints remaining", "Dropped at this step", "% of raw file"),
+    format.args = list(big.mark = ","),
+    caption = "Complaint counts after each cleaning step"
+  )
+```
+
+| Cleaning step | Complaints remaining | Dropped at this step | % of raw file |
+|:---|---:|---:|---:|
+| Raw 311 file (filtered at download to rodent complaints in residential buildings) | 73,878 | NA | 100.0 |
+| Has latitude and longitude | 73,820 | 58 | 99.9 |
+| One of 4 analysis descriptors | 73,819 | 1 | 99.9 |
+| Within study period (Jan 2024 - Oct 2026) | 72,286 | 1,533 | 97.8 |
+| Falls within an NTA polygon | 72,286 | 0 | 97.8 |
+| In a residential NTA (analysis dataset) | 72,258 | 28 | 97.8 |
+
+Complaint counts after each cleaning step
+
+### 1.5 Linking StreetEasy neighborhoods to NTAs
 
 StreetEasy neighborhoods and NTAs were drawn by different organizations
 and don’t share boundaries, so each StreetEasy neighborhood is linked to
@@ -381,7 +438,7 @@ shared_rent_ntas =
   mutate(shared_rent = TRUE)
 ```
 
-## Looking into which NTA’s have no rent
+### 1.6 Looking into which NTA’s have no rent
 
 ``` r
 nta_names |>
@@ -401,7 +458,7 @@ Staten Island, plus 7 in the Bronx, 7 in Brooklyn, 4 in Queens, and 2 in
 Manhattan. Because no Staten Island NTA could be matched, Staten Island
 is excluded from the rent comparison.
 
-## Summarizing rodent complaints by neighborhood
+### 1.7 Summarizing rodent complaints by neighborhood
 
 After cleaning and spatial assignment, 72,258 complaints remain across
 the 197 residential NTAs. Each complaint is summarized by neighborhood
@@ -428,7 +485,96 @@ The code below:
 rodent_nta =
   rodent_nta |> 
   mutate(month_date = floor_date(as_date(created_date), "month"))
+```
 
+**Sanity check:**
+
+``` r
+# Only 4 residential location types should appear
+rodent_clean |> count(location_type, sort = TRUE)    
+```
+
+    ## # A tibble: 4 × 2
+    ##   location_type                     n
+    ##   <chr>                         <int>
+    ## 1 3+ Family Apt. Building       47278
+    ## 2 1-2 Family Dwelling           17887
+    ## 3 3+ Family Mixed Use Building   5737
+    ## 4 1-2 Family Mixed Use Building  1384
+
+``` r
+ # Only rodent complaints should appear
+rodent_clean |> count(complaint_type, sort = TRUE)   
+```
+
+    ## # A tibble: 1 × 2
+    ##   complaint_type     n
+    ##   <chr>          <int>
+    ## 1 Rodent         72286
+
+``` r
+# Check for duplicate complaints
+stopifnot(n_distinct(rodent_nta$unique_key) == nrow(rodent_nta))     
+
+# Check data coverage
+range(as_date(rodent_clean$created_date))     
+```
+
+    ## [1] "2024-01-01" "2026-10-31"
+
+``` r
+rodent_nta |>
+  count(month_date) |>
+  as_tibble() |>
+  print(n = Inf)
+```
+
+    ## # A tibble: 34 × 2
+    ##    month_date     n
+    ##    <date>     <int>
+    ##  1 2024-01-01  2164
+    ##  2 2024-02-01  2101
+    ##  3 2024-03-01  2140
+    ##  4 2024-04-01  2693
+    ##  5 2024-05-01  3106
+    ##  6 2024-06-01  2954
+    ##  7 2024-07-01  3197
+    ##  8 2024-08-01  2992
+    ##  9 2024-09-01  2903
+    ## 10 2024-10-01  2446
+    ## 11 2024-11-01  1879
+    ## 12 2024-12-01  1510
+    ## 13 2025-01-01  1761
+    ## 14 2025-02-01  1667
+    ## 15 2025-03-01  2281
+    ## 16 2025-04-01  2306
+    ## 17 2025-05-01  2585
+    ## 18 2025-06-01  2817
+    ## 19 2025-07-01  2783
+    ## 20 2025-08-01  2590
+    ## 21 2025-09-01  2109
+    ## 22 2025-10-01  1441
+    ## 23 2025-11-01  1045
+    ## 24 2025-12-01   902
+    ## 25 2026-01-01  1095
+    ## 26 2026-02-01   955
+    ## 27 2026-03-01  1676
+    ## 28 2026-04-01  1692
+    ## 29 2026-05-01  2293
+    ## 30 2026-06-01  2186
+    ## 31 2026-07-01  1987
+    ## 32 2026-08-01  2281
+    ## 33 2026-09-01  1850
+    ## 34 2026-10-01  1871
+
+``` r
+# Share of final complaints with no BBL (affects building counts only)
+mean(is.na(rodent_nta$bbl))
+```
+
+    ## [1] 0.01187412
+
+``` r
 # Complaints by category for the whole period
 
 rats_period_cat =
@@ -473,7 +619,7 @@ rats_monthly =
   )
 ```
 
-## Summarizing rent by neighborhood
+### 1.8 Summarizing rent by neighborhood
 
 Each NTA’s rent is calculated from the StreetEasy neighborhoods linked
 to it in the lookup.
@@ -522,7 +668,7 @@ rent_nta_monthly =
   )
 ```
 
-Quick checks:
+**Sanity check:**
 
 ``` r
 # NTA-months with no rent
@@ -553,7 +699,7 @@ rather than 0. There are 138 NTAs that use rent data from a single
 StreetEasy neighborhood, while 17 NTAs average 2 neighborhoods, 5 NTAs
 average 3 neighborhoods, and 1 NTA averages 4.
 
-## Calculating population by neighborhood
+### 1.9 Calculating population by neighborhood
 
 We need population by neighborhood to calculate complaints per 1,000
 residents, so that neighborhoods with more people aren’t treated as
@@ -596,7 +742,7 @@ pop_nta =
   semi_join(nta_names, by = "nta2020")
 ```
 
-## Building master datasets
+## Part 2: Data preparation and consolidation
 
 The summaries above each cover only part of what we need: complaints by
 neighborhood, rent by neighborhood, and population by neighborhood. This
@@ -615,7 +761,7 @@ because an NTA with no complaints would not appear in a summary built
 from complaints, and would disappear from the analysis instead of being
 counted as zero.
 
-### Setting up the neighborhood list and study months
+### 2.1 Setting up the neighborhood list and study months
 
 The code below:
 
@@ -640,7 +786,7 @@ nta_info =
 study_months = seq(study_start, floor_date(study_end, "month"), by = "month")
 ```
 
-### Period dataset (one row per NTA)
+### 2.2 Building period dataset (one row per NTA)
 
 The code below:
 
@@ -684,7 +830,7 @@ master_period =
   )
 ```
 
-### Monthly dataset (one row per NTA per month)
+### 2.3 Building monthly dataset (one row per NTA per month)
 
 The code below:
 
@@ -724,7 +870,7 @@ master_monthly =
   )
 ```
 
-### Annual dataset (one row per NTA per year)
+### 2.4 Building annual dataset (one row per NTA per year)
 
 The annual dataset cannot be made by adding up the monthly one. A
 building with complaints in several months would be counted several
@@ -764,9 +910,9 @@ rent_annual =
   mutate(year = year(month_date)) |>
   group_by(nta2020, year) |>
   summarize(
+    n_rent_months   = sum(!is.na(avg_asking_rent)),
     avg_asking_rent = if (all(is.na(avg_asking_rent))) NA_real_
                       else mean(avg_asking_rent, na.rm = TRUE),
-    n_rent_months   = sum(!is.na(avg_asking_rent)),
     .groups = "drop"
   )
 
@@ -785,9 +931,40 @@ master_annual =
   )
 ```
 
-## Additional variables for visualizations
+### 2.5 Saving and loading master datasets as CSV files
 
-### Borough-level annual rates
+``` r
+# eval = FALSE: does not run when knitting as the data is already saved we do not need to run this chunk
+# Master datasets are saved in `/data/clean`. No need for everyone to rerun. Load CSV file instead. 
+# Included code to load csv files. 
+
+dir.create("data/clean", showWarnings = FALSE, recursive = TRUE)
+
+write_csv(master_period, "data/clean/master_period.csv")
+write_csv(master_monthly, "data/clean/master_monthly.csv")
+write_csv(master_annual, "data/clean/master_annual.csv")
+```
+
+``` r
+master_period  = read_csv("data/clean/master_period.csv")
+master_monthly = read_csv("data/clean/master_monthly.csv")
+master_annual  = read_csv("data/clean/master_annual.csv")
+```
+
+``` r
+master_sf = 
+  st_read("data/nynta2020.shp", quiet = TRUE) |>
+  janitor::clean_names() |>
+  filter(nta_type == "0") |>
+  select(nta2020) |>
+  left_join(master_period, by = "nta2020")
+
+stopifnot(nrow(master_sf) == 197)
+```
+
+### 2.6 Creating additional variables for visualizations
+
+**Borough-level annual rates:**
 
 The code below:
 
@@ -816,24 +993,7 @@ borough_annual =
   )
 ```
 
-### Adding geometry for the maps
-
-The code below:
-
-1.  Takes the polygons for the 197 residential NTAs.
-2.  Attaches the period dataset to them, so each polygon carries its
-    complaint rate, rent, and population. This is the dataset used to
-    draw the maps.
-
-``` r
-master_sf = 
-  nta_sf |>
-  filter(nta_type == "0") |>
-  select(nta2020) |>
-  left_join(master_period |> select(-nta_name, -boro_name), by = "nta2020")
-```
-
-### Selecting NTAs for the rent comparison
+**Selecting NTAs for the rent comparison:**
 
 The rent vs. rodent analysis can only use NTAs that have both rent and
 population data. This leaves out Staten Island and the other NTAs with
@@ -846,7 +1006,7 @@ analysis_period =
   filter(has_rent, !is.na(population), population > 0)
 ```
 
-Checks:
+**Sanity check:**
 
 ``` r
 stopifnot(                                               # Stops document from knitting if any of these are false:
@@ -891,7 +1051,7 @@ master_period |>                                         # Check which NTAs have
 
     ## # A tibble: 0 × 4
     ## # ℹ 4 variables: nta_name <chr>, boro_name <chr>, population <dbl>,
-    ## #   n_complaints <int>
+    ## #   n_complaints <dbl>
 
 ``` r
 master_period |>                                         # Check 10 NTAs with highest complaint rates
@@ -899,50 +1059,25 @@ master_period |>                                         # Check 10 NTAs with hi
   select(nta_name, boro_name, n_complaints, population, complaints_per_1000)
 ```
 
-    ##                                 nta_name boro_name n_complaints population
-    ## 1                    East Harlem (North) Manhattan         3825      63246
-    ## 2                             Highbridge     Bronx         1014      30812
-    ## 3                         Harlem (South) Manhattan         1318      48446
-    ## 4  Flatbush (West)-Ditmas Park-Parkville  Brooklyn          861      39803
-    ## 5                        Bushwick (West)  Brooklyn         1120      52698
-    ## 6                  Crown Heights (North)  Brooklyn         1797      85819
-    ## 7                      Astoria (Central)    Queens          998      48044
-    ## 8              Bedford-Stuyvesant (East)  Brooklyn         1836      92769
-    ## 9                               Flatbush  Brooklyn         1295      65759
-    ## 10                          Clinton Hill  Brooklyn          572      29205
-    ##    complaints_per_1000
-    ## 1             60.47813
-    ## 2             32.90926
-    ## 3             27.20555
-    ## 4             21.63154
-    ## 5             21.25318
-    ## 6             20.93942
-    ## 7             20.77263
-    ## 8             19.79109
-    ## 9             19.69312
-    ## 10            19.58569
+    ## # A tibble: 10 × 5
+    ##    nta_name                boro_name n_complaints population complaints_per_1000
+    ##    <chr>                   <chr>            <dbl>      <dbl>               <dbl>
+    ##  1 East Harlem (North)     Manhattan         3825      63246                60.5
+    ##  2 Highbridge              Bronx             1014      30812                32.9
+    ##  3 Harlem (South)          Manhattan         1318      48446                27.2
+    ##  4 Flatbush (West)-Ditmas… Brooklyn           861      39803                21.6
+    ##  5 Bushwick (West)         Brooklyn          1120      52698                21.3
+    ##  6 Crown Heights (North)   Brooklyn          1797      85819                20.9
+    ##  7 Astoria (Central)       Queens             998      48044                20.8
+    ##  8 Bedford-Stuyvesant (Ea… Brooklyn          1836      92769                19.8
+    ##  9 Flatbush                Brooklyn          1295      65759                19.7
+    ## 10 Clinton Hill            Brooklyn           572      29205                19.6
+
+**Sanity check:**
 
 ``` r
-# eval = FALSE: does not run when knitting as the data is already saved we do not need to run this chunk
-# Master datasets are saved in `/data/clean`. No need for everyone to rerun. Load CSV file instead. 
-# Included code to load csv files. 
+stopifnot(isTRUE(all.equal(master_period$pop_density, master_period$population / master_period$area_sq_mi)))
 
-dir.create("data/clean", showWarnings = FALSE, recursive = TRUE)
-
-write_csv(master_period, "data/clean/master_period.csv")
-write_csv(master_monthly, "data/clean/master_monthly.csv")
-write_csv(master_annual, "data/clean/master_annual.csv")
-```
-
-``` r
-master_period  = read_csv("data/clean/master_period.csv")
-master_monthly = read_csv("data/clean/master_monthly.csv")
-master_annual  = read_csv("data/clean/master_annual.csv")
-```
-
-``` r
-# Check the loaded CSV has the corrected area conversion.
-# The densest NTAs should have roughly 100,000+ residents per sq mi.
 master_period |>
   arrange(desc(pop_density)) |>
   select(nta_name, boro_name, population, area_sq_mi, pop_density) |>
@@ -959,6 +1094,35 @@ master_period |>
     ## 4 Upper West Side (Central)          Manhattan     101153      0.911     110976.
     ## 5 Stuyvesant Town-Peter Cooper Vill… Manhattan      22040      0.200     110202.
     ## # ℹ 192 more rows
+
+``` r
+master_period |>
+  arrange(pop_density) |>
+  select(nta_name, boro_name, population, area_sq_mi, pop_density) |>
+  as_tibble() |>
+  print(n = 5)
+```
+
+    ## # A tibble: 197 × 5
+    ##   nta_name                           boro_name population area_sq_mi pop_density
+    ##   <chr>                              <chr>          <dbl>      <dbl>       <dbl>
+    ## 1 Tottenville-Charleston             Staten I…      17425       4.55       3832.
+    ## 2 Todt Hill-Emerson Hill-Lighthouse… Staten I…      33910       6.68       5074.
+    ## 3 New Springville-Willowbrook-Bulls… Staten I…      42601       7.51       5672.
+    ## 4 Annadale-Huguenot-Prince's Bay-Wo… Staten I…      42159       6.47       6514.
+    ## 5 Hunts Point                        Bronx          14219       1.62       8802.
+    ## # ℹ 192 more rows
+
+``` r
+summary(master_period$pop_density)
+```
+
+    ##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+    ##    3832   25809   41064   47055   65828  160486
+
+## Part 3: Data visualizations
+
+### 3.1 Scatterplot
 
 ``` r
 # Data for the rent vs. rodent plot:
@@ -988,8 +1152,9 @@ ggplot(scatter_data, aes(x = avg_asking_rent, y = complaints_per_1000)) +
   theme_minimal()
 ```
 
-![](p8105_final_proj_files/figure-gfm/viz4_scatter-1.png)<!-- --> Each
-point is one NTA (n = 161). Reported rodent complaint rates show no
+![](p8105_final_proj_files/figure-gfm/viz4_scatter-1.png)<!-- -->
+
+Each point is one NTA (n = 161). Reported rodent complaint rates show no
 clear relationship with average asking rent (Spearman rho = 0.10, p =
 0.19). Rates vary widely at every rent level. The three labeled NTAs
 (East Harlem (North), Highbridge, Tribeca-Civic Center) have the most
@@ -1113,6 +1278,25 @@ summary(model_lm_trimmed)
     ## F-statistic:  9.85 on 5 and 152 DF,  p-value: 3.572e-08
 
 ``` r
+rent_term = "log(avg_asking_rent)"
+
+broom::tidy(model_lm, conf.int = TRUE) |>
+  filter(term == rent_term) |>
+  transmute(
+    term,
+    per_doubling_of_rent = estimate * log(2),
+    ci_low = conf.low   * log(2),
+    ci_high = conf.high * log(2),
+    p.value
+  )
+```
+
+    ## # A tibble: 1 × 5
+    ##   term                 per_doubling_of_rent ci_low ci_high p.value
+    ##   <chr>                               <dbl>  <dbl>   <dbl>   <dbl>
+    ## 1 log(avg_asking_rent)                -2.62  -6.43    1.20   0.177
+
+``` r
 # Sensitivity check: drop the 50 NTAs that share a rent value with another NTA.
 scatter_unshared = 
   scatter_data |>
@@ -1173,6 +1357,58 @@ summary(lm(
     ## Residual standard error: 4.813 on 105 degrees of freedom
     ## Multiple R-squared:  0.2483, Adjusted R-squared:  0.2126 
     ## F-statistic: 6.938 on 5 and 105 DF,  p-value: 1.235e-05
+
+``` r
+# Main Spearman result
+sp_main = cor.test(
+  scatter_data$avg_asking_rent, scatter_data$complaints_per_1000,
+  method = "spearman", exact = FALSE
+)
+
+# Spearman without the extreme NTAs
+sp_trim = cor.test(
+  scatter_trimmed$avg_asking_rent, scatter_trimmed$complaints_per_1000,
+  method = "spearman", exact = FALSE
+)
+
+# Spearman without shared-rent NTAs
+sp_unshared = cor.test(
+  scatter_unshared$avg_asking_rent, scatter_unshared$complaints_per_1000,
+  method = "spearman", exact = FALSE
+)
+
+model_unshared = lm(
+  complaints_per_1000 ~ log(avg_asking_rent) + boro_name + log(pop_density),
+  data = scatter_unshared
+)
+
+# Counts used in the text
+n_scatter  = nrow(scatter_data)
+n_unshared = nrow(scatter_unshared)
+n_shared   = n_scatter - n_unshared
+
+# East Harlem NTAs
+eh = scatter_data |> filter(str_detect(nta_name, "East Harlem"))
+
+# Which NTAs get labeled on the scatterplot?
+scatter_data |>
+  filter(complaints_per_1000 > 30 | avg_asking_rent > 8000) |>
+  select(nta_name, boro_name, avg_asking_rent, complaints_per_1000) |>
+  as_tibble() |>
+  print()
+```
+
+    ## # A tibble: 3 × 4
+    ##   nta_name             boro_name avg_asking_rent complaints_per_1000
+    ##   <chr>                <chr>               <dbl>               <dbl>
+    ## 1 Highbridge           Bronx               2264.               32.9 
+    ## 2 Tribeca-Civic Center Manhattan           8892.                1.20
+    ## 3 East Harlem (North)  Manhattan           3036.               60.5
+
+``` r
+# Helper for formatting p-values
+fmt_p = function(p) scales::pvalue(p, accuracy = 0.01)
+```
 
 ``` r
 # Do the two East Harlem NTAs share a rent value, and how do their complaint rates compare?
