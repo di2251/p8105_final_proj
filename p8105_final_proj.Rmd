@@ -894,7 +894,6 @@ broom::tidy(model_lm, conf.int = TRUE) |>
   )
 ```
 
-
 ```{r sensitivity_shared_rent}
 # Sensitivity check: drop the 50 NTAs that share a rent value with another NTA.
 scatter_unshared = 
@@ -967,4 +966,44 @@ scatter_data |>
   select(nta_name, avg_asking_rent, n_complaints, population, complaints_per_1000) |>
   as.data.frame()
 ```
+
+### 3.2 Viz 1
+
+```{r viz1}
+descriptor_counts =
+  rodent_nta |>
+  distinct(unique_key, .keep_all = TRUE) |>
+  count(descriptor, name = "n") |>
+  mutate(
+    pct = n / sum(n),
+    descriptor = fct_reorder(descriptor, n)     # Most frequent at the top
+  )
+
+ggplot(descriptor_counts, aes(x = n, y = descriptor)) +
+  geom_col(fill = "pink", width = 0.7) +
+  geom_text(
+    aes(label = str_c(scales::comma(n), " (", scales::percent(pct, accuracy = 0.1), ")")),
+    hjust = -0.05, size = 3.5
+  ) +
+  scale_x_continuous(
+    labels = scales::comma,
+    expand = expansion(mult = c(0, 0.3))        # Add room for labels
+  ) +
+  labs(
+    title = "What are New Yorkers reporting?", 
+    subtitle = "Residential rodent complaints to 311, Jan 2024 - Oct 2026",
+    x = "Number of distinct 311 complaints",
+    y = NULL
+  ) +
+  theme_minimal()
+```
+
+Each bar counts distinct 311 service requests. These are reports, not a count of rats. 
+
+### 3.3 Viz 2
+
+```{r viz2}
+
+```
+
 
