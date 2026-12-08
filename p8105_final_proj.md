@@ -1451,14 +1451,90 @@ ggplot(descriptor_counts, aes(x = n, y = descriptor)) +
     title = "What are New Yorkers reporting?", 
     subtitle = "Residential rodent complaints to 311, Jan 2024 - Oct 2026",
     x = "Number of distinct 311 complaints",
-    y = NULL
+    y = NULL, 
+    caption = "Each bar counts distinct 311 service requests. These are reports, not a count of rats." 
   ) +
   theme_minimal()
 ```
 
 ![](p8105_final_proj_files/figure-gfm/viz1-1.png)<!-- -->
 
-Each bar counts distinct 311 service requests. These are reports, not a
-count of rats.
+Rat sightings make up nearly two-thirds (63.0%) of the 72,258
+residential rodent complaints to 311 between January 2024 and October
+2026. Conditions attracting rodents (19.9%) and signs of rodents (12.4%)
+follow; mouse sightings are rare (4.7%). Each bar counts district 311
+service requests, which are reports from residents, not a count of rats.
 
 ### 3.3 Viz 2
+
+``` r
+heatmap_data = 
+  master_monthly |>
+  mutate(month_date = as_date(month_date)) |>
+  group_by(month_date) |>
+  summarize(n_complaints = sum(n_complaints), .groups = "drop") |>
+  mutate(
+    year  = year(month_date),
+    month = month(month_date, label = TRUE)
+  ) |>
+  complete(year = 2024:2026, month = month(1:12, label = TRUE)) |>     # Adds Nov/Dec 2026 as NA
+  mutate(
+    year = factor(year),
+    text_color = if_else(!is.na(n_complaints) & n_complaints > median(n_complaints, na.rm = TRUE),
+                        "hotpink", "black")
+  )
+
+ggplot(heatmap_data, aes(x = month, y = year, fill = n_complaints)) +
+  geom_tile(color = "pink", linewidth = 0.8) +
+  geom_text(aes(label = scales::comma(n_complaints)), color = "grey40", size = 3, na.rm = TRUE) +
+  scale_fill_gradient(
+    low = "white", high = "pink",
+    na.value = "grey", labels = scales::comma,
+    name = "Complaints"
+  ) +
+  scale_y_discrete(limits = rev) + 
+  labs(
+    title = "When are rats being reported?",
+    subtitle = "Citywide residential rodent complaints by month",
+    x = NULL, y = NULL,
+    caption = "Grey = outside the study period (data ends Oct 2026)."
+  ) + 
+  coord_fixed(ratio = 1) +
+  theme_minimal() +
+  theme(panel.grid = element_blank())
+```
+
+![](p8105_final_proj_files/figure-gfm/viz2-1.png)<!-- -->
+
+``` r
+heatmap_data |> arrange(desc(n_complaints)) |> head(5)
+```
+
+    ## # A tibble: 5 × 5
+    ##   year  month month_date n_complaints text_color
+    ##   <fct> <ord> <date>            <dbl> <chr>     
+    ## 1 2024  Jul   2024-07-01         3197 hotpink   
+    ## 2 2024  May   2024-05-01         3106 hotpink   
+    ## 3 2024  Aug   2024-08-01         2992 hotpink   
+    ## 4 2024  Jun   2024-06-01         2954 hotpink   
+    ## 5 2024  Sep   2024-09-01         2903 hotpink
+
+``` r
+heatmap_data |> filter(year != 2026) |> group_by(month) |> summarize(mean = mean(n_complaints))
+```
+
+    ## # A tibble: 12 × 2
+    ##    month  mean
+    ##    <ord> <dbl>
+    ##  1 Jan   1962.
+    ##  2 Feb   1884 
+    ##  3 Mar   2210.
+    ##  4 Apr   2500.
+    ##  5 May   2846.
+    ##  6 Jun   2886.
+    ##  7 Jul   2990 
+    ##  8 Aug   2791 
+    ##  9 Sep   2506 
+    ## 10 Oct   1944.
+    ## 11 Nov   1462 
+    ## 12 Dec   1206
