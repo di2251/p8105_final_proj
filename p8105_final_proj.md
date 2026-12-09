@@ -1538,3 +1538,224 @@ heatmap_data |> filter(year != 2026) |> group_by(month) |> summarize(mean = mean
     ## 10 Oct   1944.
     ## 11 Nov   1462 
     ## 12 Dec   1206
+
+### 3.4 Viz 3
+
+``` r
+q = quantile(master_sf$complaints_per_1000, probs = seq(0, 1, 0.2), na.rm = TRUE)
+
+bin_labels = str_c(round(q[-6], 1), " - ", round(q[-1], 1))
+
+map_data = 
+  master_sf |>
+  mutate(
+    rate_bin = cut(complaints_per_1000, breaks = q, labels = bin_labels, include.lowest = TRUE)
+  )
+
+ggplot() +
+  geom_sf(data = nta_sf, fill = "grey75", color = NA) +
+  geom_sf(data = map_data, aes(fill = rate_bin), color = "white", linewidth = 0.15) +
+  scale_fill_brewer(palette = "RdPu", name = "Complaints per\n1,000 residents") +
+    labs(
+    title = "Where are rodent complaints concentrated?",
+    subtitle = "Residential rodent complaints to 311 per 1,000 residents, Jan 2024 - Oct 2026",
+    caption = "Grey areas are parks, cemeteries, airports, and other non-residential areas.\nRates reflect resident reports, not the number of rats."
+  ) +
+  theme_void() +
+  theme(plot.caption = element_text(hjust = 0))
+```
+
+![](p8105_final_proj_files/figure-gfm/unnamed-chunk-7-1.png)<!-- -->
+This map shows residential rodent complaints to 311 per 1,000 residents
+in each of NYC’s 197 residential neighborhoods (NTAs) from January 2024
+to October 2026. Neighborhoods are grouped into five equal-sized groups
+by complaint rate, each colour represents 20% of neighborhoods, the
+darkest colour marks the 20% with the highest rates.The highest rates
+are concentrated in north and central Brooklyn, upper Manhattan, the
+southwest Bronx, and Staten Island’s north shore, while the lowest are
+mostly in eastern Queens and southern Staten Island. Grey areas are
+parks, cemeteries, airports, and other non-residential areas.
+
+### 3.5 Viz 4
+
+``` r
+borough_monthly = 
+  master_monthly |> 
+  mutate(month_date = as_date(month_date)) |> 
+  group_by(boro_name, month_date) |> 
+  summarize(
+    n_complaints = sum(n_complaints),
+    population   = sum(population, na.rm = TRUE),
+    .groups = "drop"
+  ) |> 
+  mutate(complaints_per_1000 = n_complaints / population * 1000)
+
+ggplot(borough_monthly, aes(x = month_date, y = complaints_per_1000, color = boro_name)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_date(
+    date_breaks = "6 months", date_labels = "%b %Y",
+    expand = expansion(mult = c(0.01, 0.04))
+  ) +
+  scale_color_manual(
+    values = c(
+      "Bronx"         = "#E69F00",
+      "Brooklyn"      = "#0072B2",
+      "Manhattan"     = "#CC79A7",
+      "Queens"        = "#009E73",
+      "Staten Island" = "#999999"
+    ),
+    name = NULL
+  ) +
+  labs(
+    title = "How does the problem differ across boroughs?",
+    subtitle = "Monthly residential rodent complaints per 1,000 residents, Jan 2024 - Oct 2026",
+    x = NULL,
+    y = "Complaints per 1,000 residents"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+![](p8105_final_proj_files/figure-gfm/unnamed-chunk-8-1.png)<!-- -->
+
+### 3.5 Viz 5
+
+``` r
+medians_df = 
+  master_period |> 
+  filter(has_rent) |> 
+  summarize(
+    rent_med = median(avg_asking_rent),
+    rate_med = median(complaints_per_1000)
+  )
+
+biv_sf = 
+  master_sf |> 
+  mutate(
+    high_rent = avg_asking_rent >= pull(medians_df, rent_med),
+    high_rate = complaints_per_1000 >= pull(medians_df, rate_med),
+    biv_class = case_when(
+      !has_rent              ~ "No rent data",
+      !high_rent & !high_rate ~ "Lower rent, fewer complaints",
+      high_rent  & !high_rate ~ "Higher rent, fewer complaints",
+      !high_rent & high_rate  ~ "Lower rent, more complaints",
+      high_rent  & high_rate  ~ "Higher rent, more complaints"
+    ),
+    biv_class = fct_relevel(
+      biv_class,
+      "Lower rent, fewer complaints",
+      "Higher rent, fewer complaints",
+      "Lower rent, more complaints",
+      "Higher rent, more complaints",
+      "No rent data"
+    )
+  )
+
+biv_sf |> 
+  ggplot() + 
+  geom_sf(data = nta_sf, fill = "grey75", color = NA) + 
+  geom_sf(aes(fill = biv_class), color = "white", linewidth = 0.15) + 
+  scale_fill_manual(
+    values = c(
+      "Lower rent, fewer complaints"  = "#f2e6b1",
+      "Higher rent, fewer complaints" = "#5ac8c8",
+      "Lower rent, more complaints"   = "#be64ac",
+      "Higher rent, more complaints"  = "#3b4994",
+      "No rent data"                  = "grey95"
+    ),
+    name = NULL
+  ) + 
+  labs(
+    title = "What does the relationship look like on the map?",
+    subtitle = "Rent and rodent complaint rates by NTA, Jan 2024 - Oct 2026",
+    caption = "Higher/lower = above/below the median of NTAs with rent data.\nDarker grey = parks, cemeteries, airports, and other non-residential areas."
+  ) + 
+  theme_void() + 
+  theme(plot.caption = element_text(hjust = 0))
+```
+
+![](p8105_final_proj_files/figure-gfm/unnamed-chunk-9-1.png)<!-- -->
+
+### Main interaction map illustrating average rent and rat activity
+
+``` r
+rate_map_int = 
+  ggplot() +
+  geom_sf(data = nta_sf, fill = "grey75", color = NA) +
+  geom_sf(
+    data = map_data,
+    aes(
+      fill = rate_bin,
+      text = str_c(
+        nta_name, "<br>",
+        boro_name, "<br>",
+        "Complaints per 1,000 residents: ", round(complaints_per_1000, 1), "<br>",
+        "Average asking rent: ",
+        if_else(has_rent, scales::dollar(avg_asking_rent, accuracy = 1), "No rent data")
+      )
+    ),
+    color = "white", linewidth = 0.15
+  ) +
+  scale_fill_brewer(palette = "RdPu", name = "Complaints per\n1,000 residents") +
+  theme_void()
+
+plotly::ggplotly(rate_map_int, tooltip = "text")
+```
+
+``` r
+rent_q = 
+  master_sf |> 
+  filter(has_rent) |> 
+  pull(avg_asking_rent) |> 
+  quantile(probs = seq(0, 1, 0.2))
+
+rent_labels = str_c(
+  scales::dollar(rent_q[-6], accuracy = 1), " - ",
+  scales::dollar(rent_q[-1], accuracy = 1)
+)
+
+rent_rat_sf = 
+  master_sf |> 
+  mutate(
+    rent_bin = cut(avg_asking_rent, breaks = rent_q, labels = rent_labels, include.lowest = TRUE),
+    rent_bin = fct_na_value_to_level(rent_bin, level = "No rent data")
+  )
+
+rat_points = 
+  rent_rat_sf |> 
+  st_point_on_surface()
+```
+
+    ## Warning: st_point_on_surface assumes attributes are constant over geometries
+
+``` r
+ggplot() + 
+  geom_sf(data = nta_sf, fill = "grey75", color = NA) + 
+  geom_sf(data = rent_rat_sf, aes(fill = rent_bin), color = "white", linewidth = 0.15) + 
+  geom_sf(
+    data = rat_points,
+    aes(size = complaints_per_1000),
+    shape = 21, fill = "#e7298a", color = "white", alpha = 0.8, stroke = 0.3
+  ) + 
+  scale_fill_manual(
+    values = c(
+      setNames(scales::brewer_pal(palette = "Blues")(5), rent_labels),
+      "No rent data" = "grey95"
+    ),
+    name = "Average asking rent"
+  ) + 
+  scale_size_area(
+    max_size = 5,
+    breaks = c(5, 10, 20, 40),
+    name = "Complaints per\n1,000 residents"
+  ) + 
+  labs(
+    title = "Rent and rodent complaints by neighborhood",
+    subtitle = "Average asking rent (shading) and complaint rate (circles), Jan 2024 - Oct 2026",
+    caption = "Larger circles = higher complaint rates. Darker grey = parks, cemeteries, airports, and other non-residential areas."
+  ) + 
+  theme_void() + 
+  theme(plot.caption = element_text(hjust = 0))
+```
+
+![](p8105_final_proj_files/figure-gfm/unnamed-chunk-10-1.png)<!-- -->
