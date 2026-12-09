@@ -2,7 +2,158 @@
 title: "Rat Race: Does Higher Rent Buy You a Rat-Free NYC?"
 ---
 
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+library(tidyverse)
+library(sf)
+library(plotly)
+library(leaflet)
+```
+
 ### Motivation
 
+Next year, we will be graduating with the intention of staying here in New York City! We hope to find a happy home amongst the five boroughs and we'd quite like that home to be rat-free (rat-light if needed). Rats are a common NYC reality, but their distribution varies: we want to use public rodent data to see which neighbourhoods have the most rat problems, and whether paying more rent actually gets you fewer rats.
 
+
+
+
+## So...where are the rats?
+
+```{r load_data}
+nta_sf = 
+  st_read("data/nynta2020.shp", quiet = TRUE) |> 
+  janitor::clean_names()
+
+master_period = read_csv("data/clean/master_period.csv")
+
+master_sf = 
+  nta_sf |> 
+  filter(nta_type == "0") |> 
+  select(nta2020) |> 
+  left_join(master_period, by = "nta2020")
+```
+
+
+```{r interactive_rent_map}
+rent_q = 
+  master_sf |> 
+  filter(has_rent) |> 
+  pull(avg_asking_rent) |> 
+  quantile(probs = seq(0, 1, 0.2))
+
+rent_labels = str_c(
+  scales::dollar(rent_q[-6], accuracy = 1), " - ",
+  scales::dollar(rent_q[-1], accuracy = 1)
+)
+
+rent_rat_sf = 
+  master_sf |> 
+  mutate(
+    rent_bin = cut(avg_asking_rent, breaks = rent_q, labels = rent_labels, include.lowest = TRUE),
+    rent_bin = fct_na_value_to_level(rent_bin, level = "No rent data")
+  )
+
+rat_points = 
+  rent_rat_sf |> 
+  st_point_on_surface()
+
+rent_map_int =
+  ggplot() + 
+  geom_sf(data = nta_sf, fill = "grey75", color = NA) + 
+  geom_sf(data = rent_rat_sf, aes(fill = rent_bin), color = "white", linewidth = 0.15) + 
+  geom_sf(
+    data = rat_points,
+    aes(size = complaints_per_1000),
+    shape = 21, fill = "#e7298a", color = "white", alpha = 0.8, stroke = 0.3
+  ) + 
+  scale_fill_manual(
+    values = c(
+      setNames(scales::brewer_pal(palette = "Blues")(5), rent_labels),
+      "No rent data" = "grey95"
+    ),
+    name = "Average asking rent"
+  ) + 
+  scale_size_area(
+    max_size = 5,
+    breaks = c(5, 10, 20, 40),
+    name = "Complaints per\n1,000 residents"
+  ) + 
+  labs(
+    title = "Rent and rodent complaints by neighborhood",
+    subtitle = "Average asking rent (shading) and complaint rate (circles), Jan 2024 - Oct 2026",
+    caption = "Larger circles = higher complaint rates. Darker grey = parks, cemeteries, airports, and other non-residential areas."
+  ) + 
+  theme_void() + 
+  theme(plot.caption = element_text(hjust = 0))
+
+ggplotly(rent_map_int, tooltip = "text") |> 
+  style(hoveron = "points+fills")
+```
+
+```{r int_rent_map}
+
+rent_q = 
+  master_sf |> 
+  filter(has_rent) |> 
+  pull(avg_asking_rent) |> 
+  quantile(probs = seq(0, 1, 0.2))
+
+rent_labels = str_c(
+  scales::dollar(rent_q[-6], accuracy = 1), " - ",
+  scales::dollar(rent_q[-1], accuracy = 1)
+)
+
+rent_rat_sf = 
+  master_sf |> 
+  mutate(
+    rent_bin = cut(avg_asking_rent, breaks = rent_q, labels = rent_labels, include.lowest = TRUE),
+    rent_bin = fct_na_value_to_level(rent_bin, level = "No rent data"),
+    hover = str_c(
+      "<strong>", nta_name, "</strong><br>",
+      boro_name, "<br>",
+      "Complaints per 1,000 residents: ", round(complaints_per_1000, 1), "<br>",
+      "Average asking rent: ",
+      if_else(has_rent, scales::dollar(avg_asking_rent, accuracy = 1), "No rent data")
+    )
+  )
+
+rat_points = 
+  rent_rat_sf |> 
+  st_point_on_surface() |> 
+  st_transform(4326)
+
+rent_ll = 
+  rent_rat_sf |> 
+  st_transform(4326)
+
+pal = colorFactor(
+  palette = c(scales::brewer_pal(palette = "Blues")(5), "#eeeeee"),
+  levels = c(rent_labels, "No rent data")
+)
+
+leaflet() |> 
+  addProviderTiles(providers$Esri.WorldGrayCanvas) |> 
+  addPolygons(
+    data = rent_ll,
+    fillColor = ~pal(rent_bin), fillOpacity = 0.85,
+    color = "white", weight = 0.5,
+    label = ~map(hover, htmltools::HTML),
+    highlightOptions = highlightOptions(weight = 2, color = "#333333", bringToFront = FALSE)
+  ) |> 
+  addCircleMarkers(
+    data = rat_points,
+    radius = ~sqrt(complaints_per_1000) * 1.5,
+    fillColor = "#e7298a", fillOpacity = 0.8,
+    color = "white", weight = 0.5,
+    label = ~map(hover, htmltools::HTML)
+  ) |> 
+  addLegend(
+    pal = pal, values = rent_ll$rent_bin,
+    title = "Average asking rent",
+    position = "bottomright", opacity = 0.9
+  )
+
+
+
+```
 
