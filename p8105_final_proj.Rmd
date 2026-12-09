@@ -10,7 +10,6 @@ library(tidyverse)
 library(sf)
 ```
 
-
 ## Part 1: Data acquisition and cleaning:
 
 ```{r data_import}
@@ -390,51 +389,6 @@ rodent_nta |>
 
 # Share of final complaints with no BBL (affects building counts only)
 mean(is.na(rodent_nta$bbl))
-```
-
-``` {r}
-# Complaints by category for the whole period
-
-rats_period_cat =
-  rodent_nta |> 
-  group_by(nta2020, nta_name, boro_name, descriptor) |> 
-  summarize(
-    n_complaints = n(),
-    n_buildings = n_distinct(bbl, na.rm = TRUE),
-    .groups = "drop"
-  ) |> 
-  complete(
-    nesting(nta2020, nta_name, boro_name),
-    descriptor,
-    fill = list(n_complaints = 0, n_buildings = 0)
-  )
-
-# Total complaints for the whole period
-
-rats_period =
-  rodent_nta |> 
-  group_by(nta2020, nta_name, boro_name) |> 
-  summarize(
-    n_complaints = n(),
-    n_buildings = n_distinct(bbl, na.rm = TRUE),
-    .groups = "drop"
-  )
-
-# Total complaints monthly
-
-rats_monthly =
-  rodent_nta |> 
-  group_by(nta2020, nta_name, boro_name, month_date) |> 
-  summarize(
-    n_complaints = n(),
-    n_buildings = n_distinct(bbl, na.rm = TRUE),
-    .groups = "drop"
-  ) |> 
-  complete(
-    nesting(nta2020, nta_name, boro_name),
-    month_date = seq(study_start, floor_date(study_end, "month"), by = "month"),
-    fill = list(n_complaints = 0, n_buildings = 0)
-  )
 ```
 
 ### 1.8 Summarizing rent by neighborhood
@@ -1244,6 +1198,115 @@ ggplot() +
   ) + 
   theme_void() + 
   theme(plot.caption = element_text(hjust = 0))
+```
+## Playing
+
+```{r}
+library(patchwork)
+
+biv_pal = c(
+  "1-1" = "#e5dbe9", "2-1" = "#f29cc4", "3-1" = "#e7298a",
+  "1-2" = "#a6c8e6", "2-2" = "#b08cc0", "3-2" = "#a3297d",
+  "1-3" = "#2171b5", "2-3" = "#4f5aa8", "3-3" = "#3f1d63"
+)
+
+tertiles_df = 
+  master_period |> 
+  filter(has_rent) |> 
+  mutate(
+    rate_t = ntile(complaints_per_1000, 3),
+    rent_t = ntile(avg_asking_rent, 3),
+    biv    = str_c(rate_t, "-", rent_t)
+  )
+
+cuts_df = 
+  tertiles_df |> 
+  summarize(
+    rate_cut1 = max(complaints_per_1000[rate_t == 1]),
+    rate_cut2 = max(complaints_per_1000[rate_t == 2]),
+    rent_cut1 = max(avg_asking_rent[rent_t == 1]),
+    rent_cut2 = max(avg_asking_rent[rent_t == 2])
+  )
+
+biv_sf = 
+  master_sf |> 
+  left_join(tertiles_df |> select(nta2020, biv), by = "nta2020")
+
+biv_map = 
+  ggplot() + 
+  geom_sf(data = nta_sf, fill = "grey75", color = NA) + 
+  geom_sf(data = biv_sf, aes(fill = biv), color = "white", linewidth = 0.15) + 
+  scale_fill_manual(values = biv_pal, na.value = "grey95", guide = "none") + 
+  theme_void()
+
+biv_legend = 
+  expand_grid(rate_t = 1:3, rent_t = 1:3) |> 
+  mutate(biv = str_c(rate_t, "-", rent_t)) |> 
+  ggplot(aes(x = rate_t, y = rent_t, fill = biv)) + 
+  geom_tile(color = "white") + 
+  scale_fill_manual(values = biv_pal, guide = "none") + 
+  labs(x = "Rodent complaints →", y = "Rent →") + 
+  coord_fixed() + 
+  theme_minimal(base_size = 9) + 
+  theme(axis.text = element_blank(), panel.grid = element_blank())
+
+(biv_map + inset_element(biv_legend, left = 0, bottom = 0.62, right = 0.3, top = 0.98)) + 
+  plot_annotation(
+  title = "Rent and rodent complaints by neighborhood",
+  subtitle = "Neighborhoods grouped into thirds on each measure, Jan 2024 - Oct 2026",
+  caption = "Light grey = no StreetEasy rent data.\nDarker grey = parks, cemeteries, airports, and other non-residential areas.",
+  theme = theme(plot.caption = element_text(hjust = 0))
+)
+```
+## Another Version (interactive) 
+
+```{r}
+library(leaflet)
+
+biv_ll = 
+  master_sf |> 
+  left_join(tertiles_df |> select(nta2020, biv), by = "nta2020") |> 
+  mutate(
+    fill_col = if_else(is.na(biv), "#eeeeee", unname(biv_pal[biv])),
+    hover = str_c(
+      "<strong>", nta_name, "</strong><br>",
+      boro_name, "<br>",
+      "Average asking rent: ",
+      if_else(has_rent, scales::dollar(avg_asking_rent, accuracy = 1), "No rent data"), "<br>",
+      "Complaints per 1,000 residents: ", round(complaints_per_1000, 1)
+    )
+  ) |> 
+  st_transform(4326)
+
+biv_legend_plot = 
+  expand_grid(rate_t = 1:3, rent_t = 1:3) |> 
+  mutate(biv = str_c(rate_t, "-", rent_t)) |> 
+  ggplot(aes(x = rate_t, y = rent_t, fill = biv)) + 
+  geom_tile(color = "white") + 
+  scale_fill_manual(values = biv_pal, guide = "none") + 
+  labs(x = "Rodent complaints →", y = "Rent →") + 
+  coord_fixed() + 
+  theme_minimal(base_size = 11) + 
+  theme(axis.text = element_blank(), panel.grid = element_blank())
+
+dir.create("images", showWarnings = FALSE)
+ggsave("images/biv_legend.png", biv_legend_plot, width = 2.2, height = 2.2, dpi = 150, bg = "white")
+
+leaflet(biv_ll) |> 
+  addProviderTiles(providers$Esri.WorldGrayCanvas) |> 
+  addPolygons(
+    fillColor = ~fill_col, fillOpacity = 0.9,
+    color = "white", weight = 0.5,
+    label = ~map(hover, htmltools::HTML),
+    highlightOptions = highlightOptions(weight = 2, color = "#333333", bringToFront = TRUE)
+  ) |> 
+     addControl(
+    html = str_c(
+      "<img src='", knitr::image_uri("images/biv_legend.png"), "' style='width:130px;'><br>",
+      "<span style='font-size:11px;'>Light grey = no rent data</span>"
+    ),
+    position = "bottomright"
+  )
 ```
 
 
