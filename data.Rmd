@@ -3,7 +3,7 @@ title: "Data"
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(warning = FALSE, message = FALSE)
+knitr::opts_chunk$set(warning = FALSE, message = FALSE, results = "hide")
 library(tidyverse)
 library(sf)
 
@@ -226,7 +226,7 @@ All 72,286 complaints remaining after cleaning fell inside an NTA polygon, so no
 
 ### Complaints remaining after each cleaning step
 
-```{r attrition}
+```{r attrition, results = "markup"}
 keep_descriptors = c("Rat Sighting", "Signs of Rodents", "Condition Attracting Rodents", "Mouse Sighting")
 
 rodent_raw =
@@ -346,14 +346,18 @@ se_nta_lookup =
 
 ### NTAs that share a rent value
 
-```{r shared_rent_check}
+```{r shared_rent_check, results = "markup"}
 # Which StreetEasy neighborhoods were matched to MORE than one NTA?
 # Those NTAs all receive the same rent value, so they are not
 # independent data points in the rent vs. rodent comparison.
 se_nta_lookup |>
   count(area_name, borough, name = "n_ntas") |>
   filter(n_ntas > 1) |>
-  arrange(desc(n_ntas))
+  arrange(desc(n_ntas)) |> 
+  knitr::kable(
+    col.names = c("StreetEasy neighborhood", "Borough", "NTAs matched"),
+    caption = "StreetEasy neighborhoods linked to more than one NTA"
+  )
 
 # How many NTAs are affected in total?
 se_nta_lookup |>
@@ -373,14 +377,18 @@ shared_rent_ntas =
   mutate(shared_rent = TRUE)
 ```
 
-StreetEasy neighborhoods are sometimes larger than NTAs, so 20 StreetEasy neighborhoods (e.g., Astoria, East Flatbush, Upper East Side) were matched to more than one NTA. As a result, 50 of the 161 NTAs with rent data share an identical rent value with at least one other NTA. (The 161 is the 197 residential NTAs minus the 36 with no StreetEasy match.) These NTAs have different complaint rates but the same rent value, so they are not fully independent observations in the rent comparison. We keep these NTAs in the main analysis, since dropping them would remove nearly a third of the data, and repeat the rent analysis without them as a sensitivity check (see [Rent vs. Rats](rent.html)).
+StreetEasy neighborhoods are sometimes larger than NTAs, so 20 StreetEasy neighborhoods (e.g., Astoria, East Flatbush, Upper East Side) were matched to more than one NTA. As a result, 50 of the 161 NTAs with rent data share an identical rent value with at least one other NTA. (The 161 is the 197 residential NTAs minus the 36 with no StreetEasy match.) These NTAs have different complaint rates but the same rent value, so they are not fully independent observations in the rent comparison. We keep these NTAs in the main analysis, since dropping them would remove nearly a third of the data, and repeat the rent analysis without them as a sensitivity check (see [Rent vs. Rats](Rats_and_Rent.html)).
 
 ### NTAs with no rent data
 
-```{r no_rent}
+```{r no_rent, results = "markup"}
 nta_names |>
   anti_join(se_nta_lookup, by = "nta2020") |>
-  count(boro_name)
+  count(boro_name) |> 
+  knitr::kable(
+    col.names = c("Borough", "NTAs with no rent data"),
+    caption = "Residential NTAs with no matching StreetEasy neighborhood"
+  )
 ```
 
 36 residential NTAs have no matching StreetEasy neighborhood: all 16 on Staten Island, plus 7 in the Bronx, 7 in Brooklyn, 4 in Queens, and 2 in Manhattan. Because no Staten Island NTA could be matched, Staten Island is excluded from the rent comparison.
@@ -425,7 +433,7 @@ rent_nta_monthly =
   )
 ```
 
-```{r rent_check}
+```{r rent_check, results = "markup"}
 # NTA-months with no rent
 no_rent = sum(is.na(rent_nta_monthly$avg_asking_rent))
 
@@ -638,7 +646,7 @@ rodent_nta |>
 <details>
 <summary>Show data checks</summary>
 
-```{r data_checks}
+```{r data_checks, results = "markup"}
 # No duplicate complaints
 stopifnot(n_distinct(rodent_nta$unique_key) == nrow(rodent_nta))
 
@@ -652,7 +660,7 @@ rodent_nta |>
 mean(is.na(rodent_nta$bbl))
 ```
 
-```{r dataset_checks}
+```{r dataset_checks, results = "markup"}
 stopifnot(                                               # Stops document from knitting if any of these are false:
   nrow(master_period)  == 197,                           # Period dataset has 197 rows, 1 per residential NTA.
   nrow(master_monthly) == 197 * length(study_months),    # Monthly dataset has 197 x 34 rows (no missing NTA-month)
@@ -674,7 +682,7 @@ master_period |>                                         # NTAs with missing, ze
   print(n = Inf)
 ```
 
-```{r check_density}
+```{r check_density, results = "markup"}
 stopifnot(isTRUE(all.equal(master_period$pop_density, master_period$population / master_period$area_sq_mi)))
 
 master_period |>

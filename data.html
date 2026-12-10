@@ -421,23 +421,13 @@ by the 311 and StreetEasy data.</li>
   )</code></pre>
 <p><strong>Check:</strong></p>
 <pre class="r"><code># Only 4 residential location types should appear
-rodent_clean |&gt; count(location_type, sort = TRUE)</code></pre>
-<pre><code>## # A tibble: 4 × 2
-##   location_type                     n
-##   &lt;chr&gt;                         &lt;int&gt;
-## 1 3+ Family Apt. Building       47278
-## 2 1-2 Family Dwelling           17887
-## 3 3+ Family Mixed Use Building   5737
-## 4 1-2 Family Mixed Use Building  1384</code></pre>
-<pre class="r"><code># Only rodent complaints should appear
-rodent_clean |&gt; count(complaint_type, sort = TRUE)</code></pre>
-<pre><code>## # A tibble: 1 × 2
-##   complaint_type     n
-##   &lt;chr&gt;          &lt;int&gt;
-## 1 Rodent         72286</code></pre>
-<pre class="r"><code># Check data coverage
+rodent_clean |&gt; count(location_type, sort = TRUE)
+
+# Only rodent complaints should appear
+rodent_clean |&gt; count(complaint_type, sort = TRUE)
+
+# Check data coverage
 range(as_date(rodent_clean$created_date))</code></pre>
-<pre><code>## [1] &quot;2024-01-01&quot; &quot;2026-10-31&quot;</code></pre>
 </div>
 <div id="cleaning-streeteasy-rent-data" class="section level2">
 <h2>3. Cleaning StreetEasy rent data</h2>
@@ -521,13 +511,9 @@ rodent_nta_all |&gt;
       TRUE            ~ &quot;Residential NTA (kept)&quot;
     )
   ) |&gt;
-  count(status)</code></pre>
-<pre><code>## # A tibble: 2 × 2
-##   status                                            n
-##   &lt;chr&gt;                                         &lt;int&gt;
-## 1 Non-residential NTA (park, cemetery, airport)    28
-## 2 Residential NTA (kept)                        72258</code></pre>
-<pre class="r"><code># Keep only complaints in residential NTAs. This is the dataset
+  count(status)
+
+# Keep only complaints in residential NTAs. This is the dataset
 # the rest of the analysis uses.
 rodent_nta =
   rodent_nta_all |&gt;
@@ -730,30 +716,123 @@ se_nta_lookup =
 se_nta_lookup |&gt;
   count(area_name, borough, name = &quot;n_ntas&quot;) |&gt;
   filter(n_ntas &gt; 1) |&gt;
-  arrange(desc(n_ntas))</code></pre>
-<pre><code>## # A tibble: 20 × 3
-##    area_name           borough   n_ntas
-##    &lt;chr&gt;               &lt;chr&gt;      &lt;int&gt;
-##  1 Astoria             Queens         4
-##  2 East Flatbush       Brooklyn       4
-##  3 East New York       Brooklyn       3
-##  4 Flushing            Queens         3
-##  5 Gravesend           Brooklyn       3
-##  6 Rockaway All        Queens         3
-##  7 Sunset Park         Brooklyn       3
-##  8 Upper East Side     Manhattan      3
-##  9 Upper West Side     Manhattan      3
-## 10 Bedford-Stuyvesant  Brooklyn       2
-## 11 Bushwick            Brooklyn       2
-## 12 Central Harlem      Manhattan      2
-## 13 Crown Heights       Brooklyn       2
-## 14 East Harlem         Manhattan      2
-## 15 Fordham             Bronx          2
-## 16 Kingsbridge         Bronx          2
-## 17 Soundview           Bronx          2
-## 18 Springfield Gardens Queens         2
-## 19 University Heights  Bronx          2
-## 20 Washington Heights  Manhattan      2</code></pre>
+  arrange(desc(n_ntas)) |&gt; 
+  knitr::kable(
+    col.names = c(&quot;StreetEasy neighborhood&quot;, &quot;Borough&quot;, &quot;NTAs matched&quot;),
+    caption = &quot;StreetEasy neighborhoods linked to more than one NTA&quot;
+  )</code></pre>
+<table>
+<caption>StreetEasy neighborhoods linked to more than one NTA</caption>
+<thead>
+<tr class="header">
+<th align="left">StreetEasy neighborhood</th>
+<th align="left">Borough</th>
+<th align="right">NTAs matched</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Astoria</td>
+<td align="left">Queens</td>
+<td align="right">4</td>
+</tr>
+<tr class="even">
+<td align="left">East Flatbush</td>
+<td align="left">Brooklyn</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="left">East New York</td>
+<td align="left">Brooklyn</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">Flushing</td>
+<td align="left">Queens</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">Gravesend</td>
+<td align="left">Brooklyn</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">Rockaway All</td>
+<td align="left">Queens</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">Sunset Park</td>
+<td align="left">Brooklyn</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">Upper East Side</td>
+<td align="left">Manhattan</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">Upper West Side</td>
+<td align="left">Manhattan</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">Bedford-Stuyvesant</td>
+<td align="left">Brooklyn</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">Bushwick</td>
+<td align="left">Brooklyn</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">Central Harlem</td>
+<td align="left">Manhattan</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">Crown Heights</td>
+<td align="left">Brooklyn</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">East Harlem</td>
+<td align="left">Manhattan</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">Fordham</td>
+<td align="left">Bronx</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">Kingsbridge</td>
+<td align="left">Bronx</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">Soundview</td>
+<td align="left">Bronx</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">Springfield Gardens</td>
+<td align="left">Queens</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">University Heights</td>
+<td align="left">Bronx</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">Washington Heights</td>
+<td align="left">Manhattan</td>
+<td align="right">2</td>
+</tr>
+</tbody>
+</table>
 <pre class="r"><code># How many NTAs are affected in total?
 se_nta_lookup |&gt;
   group_by(area_name, borough) |&gt;
@@ -782,20 +861,50 @@ match.) These NTAs have different complaint rates but the same rent
 value, so they are not fully independent observations in the rent
 comparison. We keep these NTAs in the main analysis, since dropping them
 would remove nearly a third of the data, and repeat the rent analysis
-without them as a sensitivity check (see <a href="rent.html">Rent
-vs. Rats</a>).</p>
+without them as a sensitivity check (see <a
+href="Rats_and_Rent.html">Rent vs. Rats</a>).</p>
 </div>
 <div id="ntas-with-no-rent-data" class="section level3">
 <h3>NTAs with no rent data</h3>
 <pre class="r"><code>nta_names |&gt;
   anti_join(se_nta_lookup, by = &quot;nta2020&quot;) |&gt;
-  count(boro_name)</code></pre>
-<pre><code>##       boro_name  n
-## 1         Bronx  7
-## 2      Brooklyn  7
-## 3     Manhattan  2
-## 4        Queens  4
-## 5 Staten Island 16</code></pre>
+  count(boro_name) |&gt; 
+  knitr::kable(
+    col.names = c(&quot;Borough&quot;, &quot;NTAs with no rent data&quot;),
+    caption = &quot;Residential NTAs with no matching StreetEasy neighborhood&quot;
+  )</code></pre>
+<table>
+<caption>Residential NTAs with no matching StreetEasy
+neighborhood</caption>
+<thead>
+<tr class="header">
+<th align="left">Borough</th>
+<th align="right">NTAs with no rent data</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Bronx</td>
+<td align="right">7</td>
+</tr>
+<tr class="even">
+<td align="left">Brooklyn</td>
+<td align="right">7</td>
+</tr>
+<tr class="odd">
+<td align="left">Manhattan</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">Queens</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="left">Staten Island</td>
+<td align="right">16</td>
+</tr>
+</tbody>
+</table>
 <p>36 residential NTAs have no matching StreetEasy neighborhood: all 16
 on Staten Island, plus 7 in the Bronx, 7 in Brooklyn, 4 in Queens, and 2
 in Manhattan. Because no Staten Island NTA could be matched, Staten
