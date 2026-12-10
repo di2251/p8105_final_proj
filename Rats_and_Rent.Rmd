@@ -24,13 +24,13 @@ master_sf =
 ```
 
 
-#### Does paying more rent get you fewer rats?
+### Does paying more rent get you fewer rats?
 
 
 This page compares each neighborhood's average asking rent with its rate of residential rodent complaints to 311. Rent comes from StreetEasy and reflects asking rents for new listings, averaged over January 2024 to October 2026. Rent could be matched for 161 of New York City's 197 residential neighborhoods; Staten Island is excluded because none of its neighborhoods could be matched to StreetEasy data.
 
 
-#### Does higher rent mean fewer reported rats?
+### Does higher rent mean fewer reported rats?
 
 
 ```{r, message = F}
@@ -76,7 +76,7 @@ ggplotly(rent_scatter, tooltip = "text")
 Across the `r nrow(scatter_data)` neighborhoods with rent data, there is no clear association between average asking rent and reported rodent complaints (Spearman rho = `r round(sp_main$estimate, 2)`, p = `r scales::pvalue(sp_main$p.value, accuracy = 0.01)`). Complaint rates vary widely at every rent level. This held when we excluded the most extreme neighborhoods and when we adjusted for borough and population density. 
 
 
-#### Where do rent and rats overlap?
+### Where do rent and rats overlap?
 
 
 Each neighborhood with rent data is grouped into thirds for rent and for complaints. Blue shades mean higher rent, pink shades mean more complaints, and dark purple means high on both.
@@ -147,7 +147,7 @@ leaflet(biv_ll) |>
 
 All nine combinations appear across the city rather than following a single pattern, consistent with the lack of association in the scatter plot.
 
-#### Does it differ by borough?
+### Does it differ by borough?
 
 Rent and rodent complaints could be related within boroughs even if there is no pattern citywide, for example if boroughs differ in both rent and complaint rates. Here, neighborhoods are split into thirds by rent within each borough, so each panel compares cheaper and pricier neighborhoods in the same borough.
 
@@ -193,7 +193,7 @@ borough_rent |>
 Within boroughs, the relationship between rent and rodent complaints is not consistent. In Manhattan, higher-rent neighborhoods had fewer complaints (Spearman rho = −0.55, p < 0.01), while in Brooklyn they had more (rho = 0.38, p < 0.01). The Bronx showed a weaker negative trend (rho = −0.33, p = 0.07), and Queens showed no association (rho = 0.06, p = 0.69). These opposing patterns may help explain why there is no association citywide. Because each borough contains relatively few neighborhoods, these results should be interpreted with caution.
 
 
-#### Caveats 
+### Caveats 
 
 1. These are reported complaints, not rat counts. Differences between neighborhoods may partly reflect how    often residents report problems to 311. 
 2. Asking rent reflects new listings, not what current residents pay.

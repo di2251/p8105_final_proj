@@ -22,13 +22,13 @@ master_sf =
   left_join(master_period, by = "nta2020")
 ```
 
-#### The New York Rat Situation 
+### The New York Rat Situation 
 
 
 Between January 2024 and October 2026, New Yorkers made 72,258 residential rodent complaints to 311 that we could place in one of the city's 197 residential neighborhoods. These are reports from residents, not a count of rats, but they show what people are seeing, when, and where.
 
 
-#### What are New Yorkers reporting?
+### What are New Yorkers reporting?
 
 
 ```{r, include=FALSE}
@@ -54,7 +54,7 @@ descriptor_counts |>
 Rat sightings make up nearly two-thirds of complaints (63.0%), followed by conditions attracting rodents (19.9%) and signs of rodents (12.4%). Mouse sightings are rarely reported in the 311 data (4.7%). Each bar counts district 311 service requests, which are reports from residents, not a count of rats. 
 
 
-#### When are rat complaints reported? Are there seasonal patterns? 
+### When are rat complaints reported? Are there seasonal patterns? 
 
 
 ```{r, fig.width = 9, fig.height = 3}
@@ -102,7 +102,7 @@ ggplot(heatmap_data, aes(x = month, y = year, fill = n_complaints)) +
 Complaints follow a clear seasonal pattern: they rise in spring, peak in summer, and drop in late fall and winter. Complaints also declined over the study period, with smaller summer peaks in 2025 and 2026 than in 2024.
 
 
-#### Where are rodent complaints concentrated?
+### Where are rodent complaints concentrated?
 
 
 ```{r}
