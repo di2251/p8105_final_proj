@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Data</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Rat Race</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="data.html">Data</a>
+</li>
+<li>
+  <a href="about.html">About</a>
+</li>
+<li>
+  <a href="https://github.com/di2251/p8105_final_proj">
+    <span class="fa fa-github fa-lg"></span>
+     
+  </a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Data</h1>
+
+</div>
+
+
+<p>This analysis will only focus on 311 complaints from January 2024 to
+October 2026.</p>
+<div id="data-sources" class="section level2">
+<h2>1. Data sources</h2>
+<p>To compile rodent complaints, we used <a
+href="https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9">NYC
+311 Service Requests</a>, downloaded with the following filters:</p>
+<ol style="list-style-type: decimal">
+<li>Restricted created dates to Jan 2024 - Dec 2026</li>
+<li>Restricted location types to 1-2 family dwelling, 1-2 family
+mixed-use building, 3+ family apt. building, 3+ family mixed-use
+building</li>
+<li>Restricted problem type to rodent</li>
+</ol>
+<p>For neighborhood median asking rent prices, we used the <a
+href="https://streeteasy.com/blog/data-dashboard/">StreetEasy Data
+Dashboard</a>.</p>
+<p>To assign every rodent complaint to the proper NTA (Neighborhood
+Tabulation Area), we used the <a
+href="https://data.cityofnewyork.us/d/9nt8-h7nd">NYC Planning 2020 NTA
+boundaries</a> for accurate neighborhood shapes.</p>
+<p>We used the <a href="https://data.cityofnewyork.us/d/imfq-nf3j">NYC
+Planning 2020 Census Tracts</a> to look up which NTA each census tract
+belongs to, for accurate population sizes by NTA.</p>
+<p>For population by census tract, we used the <a
+href="https://www.census.gov/data/developers/data-sets/acs-5year.html">American
+Community Survey (ACS)</a> 2020-2024 5-year estimates, downloaded
+through <code>tidycensus</code>.</p>
+<pre class="r"><code>rodent_df = read_csv(&quot;data/rodent_2024.csv.gz&quot;)
+     
+median_rent = 
+  read_csv(&quot;data/median_rent.csv&quot;, na = c(&quot;&quot;, &quot;NA&quot;, &quot;.&quot;)) |&gt;
+  janitor::clean_names()
+
+nta_sf = 
+  st_read(&quot;data/nynta2020.shp&quot;, quiet = TRUE) |&gt;
+  janitor::clean_names()
+
+ct_nta =
+  st_read(&quot;data/nyct2020wi_26d/nyct2020wi.shp&quot;, quiet = TRUE) |&gt;
+  janitor::clean_names() |&gt; 
+  st_drop_geometry() |&gt; 
+  transmute(geoid = as.character(geoid), nta2020)
+
+acs_tract =
+  st_read(&quot;data/acs_tract_2024.geojson&quot;, quiet = TRUE) |&gt; 
+  st_drop_geometry() |&gt; 
+  transmute(geoid = GEOID, population = populationE)</code></pre>
+<pre class="r"><code># Download ACS 2020–2024 tract data (ONLY needs one person to use a key and save the data file)
+# `eval = FALSE`: does not run when knitting as the data is already saved
+# Code chunk included to document analytical process.
+
+library(tidycensus)
+
+acs_tract = get_acs(
+  geography = &quot;tract&quot;,
+  variables = c(
+    median_rent = &quot;B25064_001&quot;,     # median gross rent ($) (for optional rent check)
+    renter_hh   = &quot;B25003_003&quot;,     # renter-occupied households
+    population  = &quot;B01003_001&quot;      # total population (per-capita rates)
+  ),
+  state = &quot;NY&quot;,
+  county = c(&quot;Bronx&quot;, &quot;Kings&quot;, &quot;New York&quot;, &quot;Queens&quot;, &quot;Richmond&quot;),
+  year = 2024,
+  output = &quot;wide&quot;,
+  geometry = TRUE
+)
+
+st_write(acs_tract, &quot;data/acs_tract_2024.geojson&quot;, delete_dsn = TRUE)</code></pre>
+</div>
+<div id="cleaning-311-rodent-complaints" class="section level2">
+<h2>2. Cleaning 311 rodent complaints</h2>
+<p>The code below:</p>
+<ol style="list-style-type: decimal">
+<li>Standardizes the column names to snake_case.</li>
+<li>Renames the two recently relabeled 311 columns back to
+complaint_type and descriptor.</li>
+<li>Drops columns that are entirely empty, such as taxi, bridge, and
+vehicle fields.</li>
+<li>Converts complaint dates from text to date-times and extracts year,
+month, and month_date (the first day of the complaint’s month,
+e.g. March 17, 2025 → March 1, 2025), so complaints can be grouped by
+month.</li>
+<li>Removes 58 complaints without coordinates, since they can’t be
+mapped or assigned to a neighborhood.</li>
+<li>Keeps the four complaint categories used in the analysis and drops
+the single “Rodent Bite” record.</li>
+<li>Restricts the data to January 2024–October 2026, the months shared
+by the 311 and StreetEasy data.</li>
+</ol>
+<pre class="r"><code>rodent_clean =
+  rodent_df |&gt;
+  janitor::clean_names() |&gt;                                # standardize col names
+  rename(                                                  # rename relabeled 311 col
+    complaint_type = problem_formerly_complaint_type,
+    descriptor = problem_detail_formerly_descriptor
+  ) |&gt;
+  select(where(~ !all(is.na(.x)))) |&gt;                      # drop empty col
+  mutate(
+    created_date = mdy_hms(created_date),                  # text to date-time conversion
+    year = year(created_date),                             # extract year and month
+    month = month(created_date, label = TRUE),
+    month_date = floor_date(as_date(created_date), &quot;month&quot;)
+  ) |&gt;
+  filter(!is.na(latitude), !is.na(longitude)) |&gt;           # remove complaints with no coords
+  filter(
+    descriptor %in% c(                                     # keep selected complaint categories
+      &quot;Rat Sighting&quot;,
+      &quot;Signs of Rodents&quot;,
+      &quot;Condition Attracting Rodents&quot;,
+      &quot;Mouse Sighting&quot;
+    )
+  ) |&gt;
+  filter(                                                  # Jan 2024 - Oct 2026 filter
+    as_date(created_date) &gt;= study_start,
+    as_date(created_date) &lt;= study_end
+  )</code></pre>
+<p><strong>Check:</strong></p>
+<pre class="r"><code># Only 4 residential location types should appear
+rodent_clean |&gt; count(location_type, sort = TRUE)</code></pre>
+<pre><code>## # A tibble: 4 × 2
+##   location_type                     n
+##   &lt;chr&gt;                         &lt;int&gt;
+## 1 3+ Family Apt. Building       47278
+## 2 1-2 Family Dwelling           17887
+## 3 3+ Family Mixed Use Building   5737
+## 4 1-2 Family Mixed Use Building  1384</code></pre>
+<pre class="r"><code># Only rodent complaints should appear
+rodent_clean |&gt; count(complaint_type, sort = TRUE)</code></pre>
+<pre><code>## # A tibble: 1 × 2
+##   complaint_type     n
+##   &lt;chr&gt;          &lt;int&gt;
+## 1 Rodent         72286</code></pre>
+<pre class="r"><code># Check data coverage
+range(as_date(rodent_clean$created_date))</code></pre>
+<pre><code>## [1] &quot;2024-01-01&quot; &quot;2026-10-31&quot;</code></pre>
+</div>
+<div id="cleaning-streeteasy-rent-data" class="section level2">
+<h2>3. Cleaning StreetEasy rent data</h2>
+<p>The code below:</p>
+<ol style="list-style-type: decimal">
+<li>Keeps neighborhood-level rows only. The file also contains 5 borough
+rows and 1 citywide row.</li>
+<li>Reshapes the data from wide (one column per month) to long (one row
+per neighborhood per month).</li>
+<li>Converts the month labels to dates.</li>
+<li>Restricts the data to the same study period as the 311 data (January
+2024–October 2026).</li>
+<li>Summarizes each neighborhood’s rent as the average of its monthly
+median asking rents, and records how many months had data.</li>
+<li>Flags neighborhoods with at least 12 months of data as reliable.
+Averages based on fewer months are unstable, and 4 neighborhoods fall
+below this cutoff.</li>
+</ol>
+<pre class="r"><code>rent_long =
+  median_rent |&gt;
+  filter(area_type == &quot;neighborhood&quot;) |&gt;                  # keep neighborhood-level rows only
+  pivot_longer(                                           # 1 row per neighborhood per month
+    cols = starts_with(&quot;x&quot;),
+    names_to = &quot;month&quot;,
+    names_prefix = &quot;x&quot;,
+    values_to = &quot;median_rent&quot;
+  ) |&gt;
+  mutate(month = ym(str_replace(month, &quot;_&quot;, &quot;-&quot;))) |&gt;     # month label to date
+  filter(month &gt;= study_start, month &lt;= study_end)        # restrict dates to Jan 2024 - Oct 2026
+
+rent_summary =
+  rent_long |&gt;
+  group_by(area_name, borough) |&gt;
+  summarize(
+    mean_median_rent = mean(median_rent, na.rm = TRUE),   # average of monthly median asking rents
+    n_months = sum(!is.na(median_rent)),                  # how many months had data
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  mutate(reliable_rent = n_months &gt;= 12)                  # flag reliable data</code></pre>
+</div>
+<div id="assigning-complaints-to-neighborhoods" class="section level2">
+<h2>4. Assigning complaints to neighborhoods</h2>
+<p>The code below:</p>
+<ol style="list-style-type: decimal">
+<li>Converts each complaint into a map point using its longitude and
+latitude (standard GPS coordinates, CRS 4326).</li>
+<li>Transforms the points to the NTA shapefile’s coordinate system (NY
+State Plane, in feet), so points and polygons line up.</li>
+<li>Assigns each complaint to the NTA polygon it falls inside, attaching
+the NTA code, name, borough, and type. All complaints are kept at this
+stage so we can count how many are lost.</li>
+<li>Drops the point geometry, keeping the NTA information as regular
+columns.</li>
+<li>Counts complaints that matched no polygon, and complaints in
+non-residential NTAs (parks, cemeteries, airports).</li>
+<li>Keeps complaints in residential NTAs only, because non-residential
+areas have no rent to compare against.</li>
+</ol>
+<pre class="r"><code># Assign each complaint to an NTA, keeping ALL complaints for now
+# so we can count how many are lost at each stage.
+rodent_nta_all =
+  rodent_clean |&gt;
+  st_as_sf(coords = c(&quot;longitude&quot;, &quot;latitude&quot;), crs = 4326, remove = FALSE) |&gt;
+  st_transform(st_crs(nta_sf)) |&gt;
+  st_join(
+    nta_sf |&gt; select(nta2020, nta_name, boro_name, nta_type),
+    join = st_within
+  ) |&gt;
+  st_drop_geometry()
+
+# Check: the join should not add or remove any complaints.
+# (If this fails, some points fell inside more than one polygon.)
+stopifnot(nrow(rodent_nta_all) == nrow(rodent_clean))
+
+# Count how many complaints fall into each category.
+rodent_nta_all |&gt;
+  mutate(
+    status = case_when(
+      is.na(nta2020)  ~ &quot;No polygon match&quot;,
+      nta_type != &quot;0&quot; ~ &quot;Non-residential NTA (park, cemetery, airport)&quot;,
+      TRUE            ~ &quot;Residential NTA (kept)&quot;
+    )
+  ) |&gt;
+  count(status)</code></pre>
+<pre><code>## # A tibble: 2 × 2
+##   status                                            n
+##   &lt;chr&gt;                                         &lt;int&gt;
+## 1 Non-residential NTA (park, cemetery, airport)    28
+## 2 Residential NTA (kept)                        72258</code></pre>
+<pre class="r"><code># Keep only complaints in residential NTAs. This is the dataset
+# the rest of the analysis uses.
+rodent_nta =
+  rodent_nta_all |&gt;
+  filter(nta_type == &quot;0&quot;)</code></pre>
+<p>All 72,286 complaints remaining after cleaning fell inside an NTA
+polygon, so none were lost to the spatial join. Of these, 28 fell in
+non-residential NTAs (parks, cemeteries, and airports) and were excluded
+because these areas have no rent data to compare against. The remaining
+72,258 complaints in residential NTAs make up the analysis dataset.</p>
+<div id="complaints-remaining-after-each-cleaning-step"
+class="section level3">
+<h3>Complaints remaining after each cleaning step</h3>
+<pre class="r"><code>keep_descriptors = c(&quot;Rat Sighting&quot;, &quot;Signs of Rodents&quot;, &quot;Condition Attracting Rodents&quot;, &quot;Mouse Sighting&quot;)
+
+rodent_raw =
+  rodent_df |&gt;
+  janitor::clean_names() |&gt;
+  rename(
+    complaint_type = problem_formerly_complaint_type,
+    descriptor = problem_detail_formerly_descriptor
+  ) |&gt;
+  mutate(created_date = mdy_hms(created_date))
+
+a1 = rodent_raw |&gt; filter(!is.na(latitude), !is.na(longitude))
+a2 = a1 |&gt; filter(descriptor %in% keep_descriptors)
+a3 = a2 |&gt; filter(as_date(created_date) &gt;= study_start,
+                  as_date(created_date) &lt;= study_end)
+
+stopifnot(nrow(a3) == nrow(rodent_clean))
+
+n_in_polygon = rodent_nta_all |&gt; filter(!is.na(nta2020)) |&gt; nrow()
+
+attrition =
+  tibble(
+    step = c(
+      &quot;Raw 311 file (filtered at download to rodent complaints in residential buildings)&quot;,
+      &quot;Has latitude and longitude&quot;,
+      &quot;One of 4 analysis descriptors&quot;,
+      &quot;Within study period (Jan 2024 - Oct 2026)&quot;,
+      &quot;Falls within an NTA polygon&quot;,
+      &quot;In a residential NTA (analysis dataset)&quot;
+    ),
+    n_remaining = c(nrow(rodent_raw), nrow(a1), nrow(a2), nrow(a3), n_in_polygon, nrow(rodent_nta))
+  ) |&gt;
+  mutate(
+    n_dropped = lag(n_remaining) - n_remaining,
+    pct_of_raw = round(100 * n_remaining / first(n_remaining), 1)
+  )
+
+attrition |&gt;
+  knitr::kable(
+    col.names = c(&quot;Cleaning step&quot;, &quot;Complaints remaining&quot;, &quot;Dropped at this step&quot;, &quot;% of raw file&quot;),
+    format.args = list(big.mark = &quot;,&quot;),
+    caption = &quot;Complaint counts after each cleaning step&quot;
+  )</code></pre>
+<table>
+<caption>Complaint counts after each cleaning step</caption>
+<colgroup>
+<col width="59%" />
+<col width="15%" />
+<col width="15%" />
+<col width="10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Cleaning step</th>
+<th align="right">Complaints remaining</th>
+<th align="right">Dropped at this step</th>
+<th align="right">% of raw file</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Raw 311 file (filtered at download to rodent complaints
+in residential buildings)</td>
+<td align="right">73,878</td>
+<td align="right">NA</td>
+<td align="right">100.0</td>
+</tr>
+<tr class="even">
+<td align="left">Has latitude and longitude</td>
+<td align="right">73,820</td>
+<td align="right">58</td>
+<td align="right">99.9</td>
+</tr>
+<tr class="odd">
+<td align="left">One of 4 analysis descriptors</td>
+<td align="right">73,819</td>
+<td align="right">1</td>
+<td align="right">99.9</td>
+</tr>
+<tr class="even">
+<td align="left">Within study period (Jan 2024 - Oct 2026)</td>
+<td align="right">72,286</td>
+<td align="right">1,533</td>
+<td align="right">97.8</td>
+</tr>
+<tr class="odd">
+<td align="left">Falls within an NTA polygon</td>
+<td align="right">72,286</td>
+<td align="right">0</td>
+<td align="right">97.8</td>
+</tr>
+<tr class="even">
+<td align="left">In a residential NTA (analysis dataset)</td>
+<td align="right">72,258</td>
+<td align="right">28</td>
+<td align="right">97.8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="linking-streeteasy-rents-to-neighborhoods"
+class="section level2">
+<h2>5. Linking StreetEasy rents to neighborhoods</h2>
+<p>StreetEasy neighborhoods and NTAs were drawn by different
+organizations and don’t share boundaries, so each StreetEasy
+neighborhood is linked to NTAs by name.</p>
+<p>The code below:</p>
+<ol style="list-style-type: decimal">
+<li>Lists the 197 residential NTAs and the 172 StreetEasy neighborhoods
+with reliable rent data.</li>
+<li>Exact matches: links StreetEasy neighborhoods whose name and borough
+are identical to an NTA’s.</li>
+<li>Substring matches: for the remaining neighborhoods, links each one
+to any NTA in the same borough whose name contains the StreetEasy name
+(e.g. “Astoria” → “Astoria (North)-Ditmars-Steinway”).</li>
+<li>Name variants: adds 7 neighborhoods by hand where the names refer to
+the same place but are spelled differently (e.g. “Seagate” vs “Sea
+Gate”). Marble Hill is listed by StreetEasy in Manhattan, but its NTA is
+in the Bronx.</li>
+<li>Over-match rule: within each NTA, drops a StreetEasy name if a more
+specific StreetEasy name linked to the same NTA contains it
+(e.g. “Midtown” is dropped where “Midtown South” also links).
+Neighborhoods that legitimately share an NTA, like Carroll Gardens,
+Cobble Hill, Gowanus, and Red Hook, are all kept.</li>
+</ol>
+<pre class="r"><code>nta_names =
+  nta_sf |&gt;
+  st_drop_geometry() |&gt;
+  filter(nta_type == &quot;0&quot;) |&gt;
+  distinct(nta2020, nta_name, boro_name)
+
+se_names =
+  rent_summary |&gt;
+  filter(reliable_rent) |&gt;
+  distinct(area_name, borough)
+
+exact_match =
+  se_names |&gt;
+  inner_join(nta_names, by = c(&quot;area_name&quot; = &quot;nta_name&quot;, &quot;borough&quot; = &quot;boro_name&quot;)) |&gt;
+  select(area_name, borough, nta2020) |&gt;
+  mutate(match_type = &quot;exact&quot;)
+
+se_unmatched =
+  se_names |&gt;
+  anti_join(nta_names, by = c(&quot;area_name&quot; = &quot;nta_name&quot;, &quot;borough&quot; = &quot;boro_name&quot;))
+
+substring_match =
+  se_unmatched |&gt;
+  inner_join(nta_names, by = c(&quot;borough&quot; = &quot;boro_name&quot;), relationship = &quot;many-to-many&quot;) |&gt;
+  filter(str_detect(str_to_lower(nta_name), fixed(str_to_lower(area_name)))) |&gt;
+  select(area_name, borough, nta2020) |&gt;
+  mutate(match_type = &quot;substring&quot;)
+
+variant_match =
+  tribble(
+    ~area_name,            ~borough,    ~nta2020,
+    &quot;Seagate&quot;,             &quot;Brooklyn&quot;,  &quot;BK1302&quot;,
+    &quot;Gramercy Park&quot;,       &quot;Manhattan&quot;, &quot;MN0602&quot;,
+    &quot;Stuyvesant Town/PCV&quot;, &quot;Manhattan&quot;, &quot;MN0601&quot;,
+    &quot;Central Harlem&quot;,      &quot;Manhattan&quot;, &quot;MN1001&quot;,
+    &quot;Central Harlem&quot;,      &quot;Manhattan&quot;, &quot;MN1002&quot;,
+    &quot;Midtown East&quot;,        &quot;Manhattan&quot;, &quot;MN0604&quot;,
+    &quot;Marble Hill&quot;,         &quot;Manhattan&quot;, &quot;BX0802&quot;,
+    &quot;Rockaway All&quot;,        &quot;Queens&quot;,    &quot;QN1401&quot;,
+    &quot;Rockaway All&quot;,        &quot;Queens&quot;,    &quot;QN1402&quot;,
+    &quot;Rockaway All&quot;,        &quot;Queens&quot;,    &quot;QN1403&quot;
+  ) |&gt;
+  mutate(match_type = &quot;variant&quot;)
+
+se_nta_all = bind_rows(exact_match, substring_match, variant_match)
+
+se_nta_lookup =
+  se_nta_all |&gt;
+  group_by(nta2020) |&gt;
+  filter(
+    !map_lgl(area_name, \(a) {
+      others = area_name[area_name != a]
+      any(str_detect(str_to_lower(others), fixed(str_to_lower(a))))
+    })
+  ) |&gt;
+  ungroup()</code></pre>
+<div id="ntas-that-share-a-rent-value" class="section level3">
+<h3>NTAs that share a rent value</h3>
+<pre class="r"><code># Which StreetEasy neighborhoods were matched to MORE than one NTA?
+# Those NTAs all receive the same rent value, so they are not
+# independent data points in the rent vs. rodent comparison.
+se_nta_lookup |&gt;
+  count(area_name, borough, name = &quot;n_ntas&quot;) |&gt;
+  filter(n_ntas &gt; 1) |&gt;
+  arrange(desc(n_ntas))</code></pre>
+<pre><code>## # A tibble: 20 × 3
+##    area_name           borough   n_ntas
+##    &lt;chr&gt;               &lt;chr&gt;      &lt;int&gt;
+##  1 Astoria             Queens         4
+##  2 East Flatbush       Brooklyn       4
+##  3 East New York       Brooklyn       3
+##  4 Flushing            Queens         3
+##  5 Gravesend           Brooklyn       3
+##  6 Rockaway All        Queens         3
+##  7 Sunset Park         Brooklyn       3
+##  8 Upper East Side     Manhattan      3
+##  9 Upper West Side     Manhattan      3
+## 10 Bedford-Stuyvesant  Brooklyn       2
+## 11 Bushwick            Brooklyn       2
+## 12 Central Harlem      Manhattan      2
+## 13 Crown Heights       Brooklyn       2
+## 14 East Harlem         Manhattan      2
+## 15 Fordham             Bronx          2
+## 16 Kingsbridge         Bronx          2
+## 17 Soundview           Bronx          2
+## 18 Springfield Gardens Queens         2
+## 19 University Heights  Bronx          2
+## 20 Washington Heights  Manhattan      2</code></pre>
+<pre class="r"><code># How many NTAs are affected in total?
+se_nta_lookup |&gt;
+  group_by(area_name, borough) |&gt;
+  filter(n() &gt; 1) |&gt;
+  ungroup() |&gt;
+  summarize(n_ntas_sharing_rent = n_distinct(nta2020))</code></pre>
+<pre><code>## # A tibble: 1 × 1
+##   n_ntas_sharing_rent
+##                 &lt;int&gt;
+## 1                  50</code></pre>
+<pre class="r"><code># Flag NTAs whose rent is shared with at least one other NTA
+# (used later as a sensitivity check on the Rent vs. Rats page)
+shared_rent_ntas =
+  se_nta_lookup |&gt;
+  group_by(area_name, borough) |&gt;
+  filter(n() &gt; 1) |&gt;
+  ungroup() |&gt;
+  distinct(nta2020) |&gt;
+  mutate(shared_rent = TRUE)</code></pre>
+<p>StreetEasy neighborhoods are sometimes larger than NTAs, so 20
+StreetEasy neighborhoods (e.g., Astoria, East Flatbush, Upper East Side)
+were matched to more than one NTA. As a result, 50 of the 161 NTAs with
+rent data share an identical rent value with at least one other NTA.
+(The 161 is the 197 residential NTAs minus the 36 with no StreetEasy
+match.) These NTAs have different complaint rates but the same rent
+value, so they are not fully independent observations in the rent
+comparison. We keep these NTAs in the main analysis, since dropping them
+would remove nearly a third of the data, and repeat the rent analysis
+without them as a sensitivity check (see <a href="rent.html">Rent
+vs. Rats</a>).</p>
+</div>
+<div id="ntas-with-no-rent-data" class="section level3">
+<h3>NTAs with no rent data</h3>
+<pre class="r"><code>nta_names |&gt;
+  anti_join(se_nta_lookup, by = &quot;nta2020&quot;) |&gt;
+  count(boro_name)</code></pre>
+<pre><code>##       boro_name  n
+## 1         Bronx  7
+## 2      Brooklyn  7
+## 3     Manhattan  2
+## 4        Queens  4
+## 5 Staten Island 16</code></pre>
+<p>36 residential NTAs have no matching StreetEasy neighborhood: all 16
+on Staten Island, plus 7 in the Bronx, 7 in Brooklyn, 4 in Queens, and 2
+in Manhattan. Because no Staten Island NTA could be matched, Staten
+Island is excluded from the rent comparison.</p>
+</div>
+<div id="rent-by-nta" class="section level3">
+<h3>Rent by NTA</h3>
+<p>Each NTA’s rent is calculated from the StreetEasy neighborhoods
+linked to it in the lookup.</p>
+<p>The code below:</p>
+<ol style="list-style-type: decimal">
+<li>For each NTA, averages the study-period rents of its linked
+StreetEasy neighborhoods. It also records how many StreetEasy
+neighborhoods contributed and how they were matched (exact, substring,
+or variant).</li>
+<li>For each NTA and month, averages the monthly median asking rents of
+its linked StreetEasy neighborhoods. Months where none of the linked
+neighborhoods have data are left missing instead of being set to
+zero.</li>
+</ol>
+<pre class="r"><code># Whole period average rents per NTA
+rent_nta_period =
+  se_nta_lookup |&gt;
+  inner_join(
+    rent_summary |&gt;  select(area_name, borough, mean_median_rent),
+    by = c(&quot;area_name&quot;, &quot;borough&quot;)
+  ) |&gt;
+  group_by(nta2020) |&gt;
+  summarize(
+    avg_asking_rent = mean(mean_median_rent),
+    n_se_neighborhoods = n_distinct(area_name),
+    match_types = str_c(sort(unique(match_type)), collapse = &quot;, &quot;),
+    .groups = &quot;drop&quot;
+  )
+
+# Monthly average rents per NTA
+rent_nta_monthly =
+  rent_long |&gt;
+  inner_join(
+    se_nta_lookup,
+    by = c(&quot;area_name&quot;, &quot;borough&quot;),
+    relationship = &quot;many-to-many&quot;
+  ) |&gt;
+  group_by(nta2020, month_date = month) |&gt;
+  summarize(
+    avg_asking_rent = if (all(is.na(median_rent))) NA_real_ else mean(median_rent, na.rm = TRUE),
+    .groups = &quot;drop&quot;
+  )</code></pre>
+<pre class="r"><code># NTA-months with no rent
+no_rent = sum(is.na(rent_nta_monthly$avg_asking_rent))
+
+# NTAs averaging 2+ StreetEasy neighbourhoods
+count(rent_nta_period, n_se_neighborhoods) |&gt;
+  knitr::kable(
+    col.names = c(&quot;StreetEasy neighbourhoods per NTA&quot;, &quot;Number of NTAs&quot;),
+    caption = &quot;Number of StreetEasy neighbourhoods averaged to calculate each NTA&#39;s rent&quot;
+  )</code></pre>
+<table>
+<caption>Number of StreetEasy neighbourhoods averaged to calculate each
+NTA’s rent</caption>
+<thead>
+<tr class="header">
+<th align="right">StreetEasy neighbourhoods per NTA</th>
+<th align="right">Number of NTAs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">138</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">17</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">5</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="right">1</td>
+</tr>
+</tbody>
+</table>
+<p>There are 46 NTA-months with no rent data, which will stay as missing
+rather than 0. There are 138 NTAs that use rent data from a single
+StreetEasy neighborhood, while 17 NTAs average 2 neighborhoods, 5 NTAs
+average 3 neighborhoods, and 1 NTA averages 4.</p>
+</div>
+</div>
+<div id="population-by-neighborhood" class="section level2">
+<h2>6. Population by neighborhood</h2>
+<p>We need population by neighborhood to calculate complaints per 1,000
+residents, so that neighborhoods with more people aren’t treated as
+having worse rodent problems just because they have more residents to
+report them. Population comes from the 2020–2024 American Community
+Survey, which reports data by census tract. Because NTAs are built from
+whole census tracts, tract populations can be added up to get each NTA’s
+population.</p>
+<p>The code below:</p>
+<ol style="list-style-type: decimal">
+<li>Uses the census tract lookup and ACS tract populations loaded at the
+top of the page.</li>
+<li>Links the two by census tract code and adds up the population of all
+tracts within each NTA.</li>
+</ol>
+<pre class="r"><code>pop_nta =
+  acs_tract |&gt;
+  inner_join(ct_nta, by = &quot;geoid&quot;) |&gt;
+  group_by(nta2020) |&gt;
+  summarize(
+    population = sum(population, na.rm = TRUE),
+    n_tracts = n(),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  semi_join(nta_names, by = &quot;nta2020&quot;)</code></pre>
+</div>
+<div id="final-analysis-datasets" class="section level2">
+<h2>7. Final analysis datasets</h2>
+<p>The summaries above each cover only part of what we need: complaints
+by neighborhood, rent by neighborhood, and population by neighborhood.
+This section consolidates this information into three datasets:</p>
+<ul>
+<li><strong>Period:</strong> One row per NTA for the whole study period
+(197)</li>
+<li><strong>Monthly:</strong> One row per NTA per month (197 × 34)</li>
+<li><strong>Annual:</strong> One row per NTA per year (197 × 3)</li>
+</ul>
+<p>Building all three datasets requires us to start from the full list
+of 197 residential NTAs instead of from the complaint data. This is
+because an NTA with no complaints would not appear in a summary built
+from complaints, and would disappear from the analysis instead of being
+counted as zero.</p>
+<div id="neighborhood-list-and-study-months" class="section level3">
+<h3>Neighborhood list and study months</h3>
+<p>The code below:</p>
+<ol style="list-style-type: decimal">
+<li>Keeps the 197 residential NTAs from the boundary file and calculates
+each one’s area in square miles. The shapefile uses feet, so the area
+comes out in square feet and is divided by 27,878,400 (the number of
+square feet in a square mile).</li>
+<li>Drops the geometry, keeping the NTA code, name, borough, and area as
+regular columns. Area is used later to calculate population
+density.</li>
+<li>Creates a list of the 34 months in the study period (January 2024 to
+October 2026), used to make sure every NTA has a row for every
+month.</li>
+</ol>
+<pre class="r"><code>nta_info =
+  nta_sf |&gt;
+  filter(nta_type == &quot;0&quot;) |&gt;
+  mutate(area_sq_mi = as.numeric(st_area(geometry)) / 27878400) |&gt;
+  st_drop_geometry() |&gt;
+  select(nta2020, nta_name, boro_name, area_sq_mi)
+
+study_months = seq(study_start, floor_date(study_end, &quot;month&quot;), by = &quot;month&quot;)</code></pre>
+</div>
+<div id="period-dataset-one-row-per-nta" class="section level3">
+<h3>Period dataset (one row per NTA)</h3>
+<p>The code below:</p>
+<ol style="list-style-type: decimal">
+<li>Counts complaints and distinct buildings for each NTA over the whole
+study period.</li>
+<li>Joins these counts onto the full list of 197 NTAs and sets NTAs with
+no complaints to 0.</li>
+<li>Adds population and average asking rent from the earlier
+summaries.</li>
+<li>Calculates complaints per 1,000 residents, buildings with complaints
+per 1,000 residents, and population density (residents per square
+mile).</li>
+<li>Adds two flags instead of removing rows: <code>has_rent</code> (the
+NTA has rent data, which excludes Staten Island and a few others) and
+<code>small_pop</code> (fewer than 1,000 residents, where rates can be
+unstable). No NTA fell below 1,000 residents, so no NTAs were excluded
+for small population.</li>
+</ol>
+<pre class="r"><code>master_period =
+  nta_info |&gt;
+  left_join(
+    rodent_nta |&gt;
+      group_by(nta2020) |&gt;
+      summarize(
+        n_complaints = n(),
+        n_buildings = n_distinct(bbl, na.rm = TRUE),
+        .groups = &quot;drop&quot;
+      ),
+    by = &quot;nta2020&quot;
+  ) |&gt;
+  replace_na(list(n_complaints = 0, n_buildings = 0)) |&gt;
+  left_join(pop_nta, by = &quot;nta2020&quot;) |&gt;
+  left_join(rent_nta_period, by = &quot;nta2020&quot;) |&gt;
+  mutate(
+    n_months            = length(study_months),
+    complaints_per_1000 = n_complaints / population * 1000,
+    bldgs_per_1000      = n_buildings / population * 1000,
+    pop_density         = population / area_sq_mi,
+    has_rent            = !is.na(avg_asking_rent),
+    small_pop           = population &lt; 1000
+  )</code></pre>
+</div>
+<div id="monthly-dataset-one-row-per-nta-per-month"
+class="section level3">
+<h3>Monthly dataset (one row per NTA per month)</h3>
+<p>The code below:</p>
+<ol style="list-style-type: decimal">
+<li>Creates every combination of NTA and study month (197 x 34 rows), so
+no month is missing for any NTA.</li>
+<li>Attaches the neighborhood name and borough.</li>
+<li>Counts complaints and distinct buildings for each NTA and month, and
+sets months with no complaints to 0.</li>
+<li>Adds the monthly average asking rent. Months with no rent data stay
+missing instead of being set to 0.</li>
+<li>Adds population and calculates the monthly complaints per 1,000
+residents. Population is a single value per NTA, so it does not change
+over the study period.</li>
+<li>Extracts year and month for the heatmap.</li>
+</ol>
+<pre class="r"><code>master_monthly =
+  expand_grid(nta2020 = nta_info$nta2020, month_date = study_months) |&gt;
+  left_join(nta_info |&gt; select(nta2020, nta_name, boro_name), by = &quot;nta2020&quot;) |&gt;
+  left_join(
+    rodent_nta |&gt;
+      group_by(nta2020, month_date) |&gt;
+      summarize(
+        n_complaints = n(),
+        n_buildings = n_distinct(bbl, na.rm = TRUE),
+        .groups = &quot;drop&quot;
+      ),
+    by = c(&quot;nta2020&quot;, &quot;month_date&quot;)
+  ) |&gt;
+  replace_na(list(n_complaints = 0, n_buildings = 0)) |&gt;
+  left_join(rent_nta_monthly, by = c(&quot;nta2020&quot;, &quot;month_date&quot;)) |&gt;
+  left_join(pop_nta |&gt; select(nta2020, population), by = &quot;nta2020&quot;) |&gt;
+  mutate(
+    year  = year(month_date),
+    month = month(month_date, label = TRUE),
+    complaints_per_1000 = n_complaints / population * 1000
+  )</code></pre>
+</div>
+<div id="annual-dataset-one-row-per-nta-per-year"
+class="section level3">
+<h3>Annual dataset (one row per NTA per year)</h3>
+<p>The annual dataset cannot be made by adding up the monthly one. A
+building with complaints in several months would be counted several
+times, so distinct buildings are recounted for each year directly from
+the complaint data. 2026 only has 10 months (January to October), so
+each year’s rate is also converted to a per-month rate that can be
+compared fairly across years.</p>
+<p>The code below:</p>
+<ol style="list-style-type: decimal">
+<li>Counts complaints and distinct buildings for each NTA and year.</li>
+<li>Averages each NTA’s monthly rent within each year and records how
+many months had rent data. If a year has no rent data at all, the rent
+stays missing.</li>
+<li>Creates every combination of NTA and year (197 x 3 rows) and joins
+in the complaint, rent, and population information. NTA-years with no
+complaints are set to 0.</li>
+<li>Records how many months of data each year has (12 for 2024 and 2025,
+10 for 2026) and flags 2026 as a partial year.</li>
+<li>Calculates the annual complaints per 1,000 residents, and a monthly
+version (annual rate divided by number of months) so that 2026 can be
+compared with full years.</li>
+</ol>
+<pre class="r"><code>rodent_annual =
+  rodent_nta |&gt;
+  mutate(year = year(month_date)) |&gt;
+  group_by(nta2020, year) |&gt;
+  summarize(
+    n_complaints = n(),
+    n_buildings = n_distinct(bbl, na.rm = TRUE),
+    .groups = &quot;drop&quot;
+  )
+
+rent_annual =
+  rent_nta_monthly |&gt;
+  mutate(year = year(month_date)) |&gt;
+  group_by(nta2020, year) |&gt;
+  summarize(
+    n_rent_months   = sum(!is.na(avg_asking_rent)),
+    avg_asking_rent = if (all(is.na(avg_asking_rent))) NA_real_
+                      else mean(avg_asking_rent, na.rm = TRUE),
+    .groups = &quot;drop&quot;
+  )
+
+master_annual =
+  expand_grid(nta2020 = nta_info$nta2020, year = unique(year(study_months))) |&gt;
+  left_join(nta_info |&gt; select(nta2020, nta_name, boro_name), by = &quot;nta2020&quot;) |&gt;
+  left_join(rodent_annual, by = c(&quot;nta2020&quot;, &quot;year&quot;)) |&gt;
+  replace_na(list(n_complaints = 0, n_buildings = 0)) |&gt;
+  left_join(rent_annual, by = c(&quot;nta2020&quot;, &quot;year&quot;)) |&gt;
+  left_join(pop_nta |&gt; select(nta2020, population), by = &quot;nta2020&quot;) |&gt;
+  mutate(
+    n_months_in_year = if_else(year == year(study_end), month(study_end), 12L),
+    partial_year = n_months_in_year &lt; 12,
+    complaints_per_1000 = n_complaints / population * 1000,
+    monthly_rate_per_1000 = complaints_per_1000 / n_months_in_year
+  )</code></pre>
+</div>
+</div>
+<div id="saving-the-datasets" class="section level2">
+<h2>8. Saving the datasets</h2>
+<p>The other pages of this site load these files instead of rerunning
+the cleaning.</p>
+<pre class="r"><code>dir.create(&quot;data/clean&quot;, showWarnings = FALSE, recursive = TRUE)
+
+write_csv(master_period,    &quot;data/clean/master_period.csv&quot;)
+write_csv(master_monthly,   &quot;data/clean/master_monthly.csv&quot;)
+write_csv(master_annual,    &quot;data/clean/master_annual.csv&quot;)
+write_csv(shared_rent_ntas, &quot;data/clean/shared_rent_ntas.csv&quot;)
+
+# Complaint-level data (only the columns other pages need, to keep the file small)
+rodent_nta |&gt;
+  select(unique_key, created_date, month_date, descriptor, bbl, nta2020, nta_name, boro_name) |&gt;
+  write_csv(&quot;data/clean/rodent_nta.csv&quot;)</code></pre>
+</div>
+<div id="data-checks" class="section level2">
+<h2>9. Data checks</h2>
+<details>
+<summary>
+Show data checks
+</summary>
+<pre class="r"><code># No duplicate complaints
+stopifnot(n_distinct(rodent_nta$unique_key) == nrow(rodent_nta))
+
+# Complaints per month
+rodent_nta |&gt;
+  count(month_date) |&gt;
+  as_tibble() |&gt;
+  print(n = Inf)</code></pre>
+<pre><code>## # A tibble: 34 × 2
+##    month_date     n
+##    &lt;date&gt;     &lt;int&gt;
+##  1 2024-01-01  2164
+##  2 2024-02-01  2101
+##  3 2024-03-01  2140
+##  4 2024-04-01  2693
+##  5 2024-05-01  3106
+##  6 2024-06-01  2954
+##  7 2024-07-01  3197
+##  8 2024-08-01  2992
+##  9 2024-09-01  2903
+## 10 2024-10-01  2446
+## 11 2024-11-01  1879
+## 12 2024-12-01  1510
+## 13 2025-01-01  1761
+## 14 2025-02-01  1667
+## 15 2025-03-01  2281
+## 16 2025-04-01  2306
+## 17 2025-05-01  2585
+## 18 2025-06-01  2817
+## 19 2025-07-01  2783
+## 20 2025-08-01  2590
+## 21 2025-09-01  2109
+## 22 2025-10-01  1441
+## 23 2025-11-01  1045
+## 24 2025-12-01   902
+## 25 2026-01-01  1095
+## 26 2026-02-01   955
+## 27 2026-03-01  1676
+## 28 2026-04-01  1692
+## 29 2026-05-01  2293
+## 30 2026-06-01  2186
+## 31 2026-07-01  1987
+## 32 2026-08-01  2281
+## 33 2026-09-01  1850
+## 34 2026-10-01  1871</code></pre>
+<pre class="r"><code># Share of final complaints with no BBL (affects building counts only)
+mean(is.na(rodent_nta$bbl))</code></pre>
+<pre><code>## [1] 0.01187412</code></pre>
+<pre class="r"><code>stopifnot(                                               # Stops document from knitting if any of these are false:
+  nrow(master_period)  == 197,                           # Period dataset has 197 rows, 1 per residential NTA.
+  nrow(master_monthly) == 197 * length(study_months),    # Monthly dataset has 197 x 34 rows (no missing NTA-month)
+  nrow(master_annual)  == 197 * 3,                       # Annual dataset has 197 x 3 rows (no missing NTA-year)
+  sum(master_period$n_complaints) == nrow(rodent_nta),   # Complaint total in period data = # of complaints in clean data
+  sum(master_annual$n_complaints) == nrow(rodent_nta)    # Complaint total in annual data = # of complaints in clean data
+)
+
+sum(master_period$population, na.rm = TRUE)              # Total population should be around 8.3-8.5 million</code></pre>
+<pre><code>## [1] 8475754</code></pre>
+<pre class="r"><code>count(master_period, boro_name, has_rent) |&gt;             # Which NTAs have rent data by borough
+  as_tibble() |&gt;
+  print(n = Inf)</code></pre>
+<pre><code>## # A tibble: 9 × 3
+##   boro_name     has_rent     n
+##   &lt;chr&gt;         &lt;lgl&gt;    &lt;int&gt;
+## 1 Bronx         FALSE        7
+## 2 Bronx         TRUE        30
+## 3 Brooklyn      FALSE        7
+## 4 Brooklyn      TRUE        46
+## 5 Manhattan     FALSE        2
+## 6 Manhattan     TRUE        30
+## 7 Queens        FALSE        4
+## 8 Queens        TRUE        55
+## 9 Staten Island FALSE       16</code></pre>
+<pre class="r"><code>master_period |&gt;                                         # NTAs with missing, zero, or very small populations
+  filter(is.na(population) | population == 0 | small_pop) |&gt;
+  select(nta_name, boro_name, population, n_complaints) |&gt;
+  as_tibble() |&gt;
+  print(n = Inf)</code></pre>
+<pre><code>## # A tibble: 0 × 4
+## # ℹ 4 variables: nta_name &lt;chr&gt;, boro_name &lt;chr&gt;, population &lt;dbl&gt;,
+## #   n_complaints &lt;int&gt;</code></pre>
+<pre class="r"><code>stopifnot(isTRUE(all.equal(master_period$pop_density, master_period$population / master_period$area_sq_mi)))
+
+master_period |&gt;
+  arrange(desc(pop_density)) |&gt;
+  select(nta_name, boro_name, population, area_sq_mi, pop_density) |&gt;
+  as_tibble() |&gt;
+  print(n = 5)</code></pre>
+<pre><code>## # A tibble: 197 × 5
+##   nta_name                           boro_name population area_sq_mi pop_density
+##   &lt;chr&gt;                              &lt;chr&gt;          &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;
+## 1 Upper East Side-Yorkville          Manhattan      78549      0.489     160486.
+## 2 Upper West Side-Lincoln Square     Manhattan      69909      0.567     123372.
+## 3 Fordham Heights                    Bronx          30863      0.265     116602.
+## 4 Upper West Side (Central)          Manhattan     101153      0.911     110976.
+## 5 Stuyvesant Town-Peter Cooper Vill… Manhattan      22040      0.200     110202.
+## # ℹ 192 more rows</code></pre>
+<pre class="r"><code>master_period |&gt;
+  arrange(pop_density) |&gt;
+  select(nta_name, boro_name, population, area_sq_mi, pop_density) |&gt;
+  as_tibble() |&gt;
+  print(n = 5)</code></pre>
+<pre><code>## # A tibble: 197 × 5
+##   nta_name                           boro_name population area_sq_mi pop_density
+##   &lt;chr&gt;                              &lt;chr&gt;          &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;
+## 1 Tottenville-Charleston             Staten I…      17425       4.55       3832.
+## 2 Todt Hill-Emerson Hill-Lighthouse… Staten I…      33910       6.68       5074.
+## 3 New Springville-Willowbrook-Bulls… Staten I…      42601       7.51       5672.
+## 4 Annadale-Huguenot-Prince&#39;s Bay-Wo… Staten I…      42159       6.47       6514.
+## 5 Hunts Point                        Bronx          14219       1.62       8802.
+## # ℹ 192 more rows</code></pre>
+<pre class="r"><code>summary(master_period$pop_density)</code></pre>
+<pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##    3832   25809   41064   47055   65828  160486</code></pre>
+</details>
+</div>
+
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
