@@ -315,16 +315,71 @@ where.</p>
 </div>
 <div id="what-are-new-yorkers-reporting" class="section level3">
 <h3>What are New Yorkers reporting?</h3>
+<pre class="r"><code>descriptor_counts |&gt; 
+  mutate(
+    pct = n / sum(n),
+    descriptor = fct_reorder(descriptor, n)
+  ) |&gt; 
+  ggplot(aes(x = n, y = descriptor)) + 
+  geom_col(fill = &quot;#fa9fb5&quot;, width = 0.7) + 
+  geom_text(
+    aes(label = str_c(scales::comma(n), &quot; (&quot;, scales::percent(pct, accuracy = 0.1), &quot;)&quot;)),
+    hjust = -0.05, size = 3.5
+  ) + 
+  scale_x_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.3))) + 
+  labs(
+    subtitle = &quot;Residential rodent complaints to 311, Jan 2024 - Oct 2026&quot;,
+    x = &quot;Number of 311 complaints&quot;, y = NULL) + 
+  theme_minimal() </code></pre>
+<p><img src="Rats_files/figure-html/bar_chart-1.png" alt="" width="768" /></p>
 <p>Rat sightings make up nearly two-thirds of complaints (63.0%),
 followed by conditions attracting rodents (19.9%) and signs of rodents
 (12.4%). Mouse sightings are rarely reported in the 311 data (4.7%).
-Each bar counts district 311 service requests, which are reports from
+Each bar counts distinct 311 service requests, which are reports from
 residents, not a count of rats.</p>
 </div>
 <div id="when-are-rat-complaints-reported-are-there-seasonal-patterns"
 class="section level3">
 <h3>When are rat complaints reported? Are there seasonal patterns?</h3>
-<p><img src="Rats_files/figure-html/unnamed-chunk-2-1.png" alt="" width="864" /></p>
+<pre class="r"><code>heatmap_data = 
+  master_monthly |&gt;
+  mutate(month_date = as_date(month_date)) |&gt;
+  group_by(month_date) |&gt;
+  summarize(n_complaints = sum(n_complaints), .groups = &quot;drop&quot;) |&gt;
+  mutate(
+    year  = year(month_date),
+    month = month(month_date, label = TRUE)
+  ) |&gt;
+  complete(year = 2024:2026, month = month(1:12, label = TRUE)) |&gt;     # Adds Nov/Dec 2026 as NA
+  mutate(
+    year = factor(year),
+    text_color = if_else(!is.na(n_complaints) &amp; n_complaints &gt; median(n_complaints, na.rm = TRUE),
+                        &quot;hotpink&quot;, &quot;black&quot;)
+  )
+
+ggplot(heatmap_data, aes(x = month, y = year, fill = n_complaints)) +
+  geom_tile(color = &quot;white&quot;, linewidth = 0.8) +
+  geom_text(
+    aes(label = scales::comma(n_complaints),
+        color = n_complaints &gt; 2500),
+    size = 3, na.rm = TRUE, show.legend = FALSE
+  ) + 
+  scale_color_manual(values = c(`FALSE` = &quot;black&quot;, `TRUE` = &quot;white&quot;)) +
+    scale_fill_distiller(
+    palette = &quot;RdPu&quot;, direction = 1,
+    na.value = &quot;grey85&quot;, labels = scales::comma,
+    name = &quot;Complaints&quot;
+  ) +
+  scale_y_discrete(limits = rev) + 
+  labs(
+    subtitle = &quot;Citywide residential rodent complaints by month&quot;,
+    x = NULL, y = NULL,
+    caption = &quot;Grey = outside the study period (data ends Oct 2026).&quot;
+  ) + 
+  coord_fixed(ratio = 1) +
+  theme_minimal() +
+  theme(panel.grid = element_blank())</code></pre>
+<p><img src="Rats_files/figure-html/heat_map-1.png" alt="" width="864" /></p>
 <p>Complaints follow a clear seasonal pattern: they rise in spring, peak
 in summer, and drop in late fall and winter. Complaints also declined
 over the study period, with smaller summer peaks in 2025 and 2026 than
@@ -333,7 +388,27 @@ in 2024.</p>
 <div id="where-are-rodent-complaints-concentrated"
 class="section level3">
 <h3>Where are rodent complaints concentrated?</h3>
-<p><img src="Rats_files/figure-html/unnamed-chunk-3-1.png" alt="" width="672" /></p>
+<pre class="r"><code>q = quantile(master_sf$complaints_per_1000, probs = seq(0, 1, 0.2), na.rm = TRUE)
+
+bin_labels = str_c(round(q[-6], 1), &quot; - &quot;, round(q[-1], 1))
+
+map_data = 
+  master_sf |&gt;
+  mutate(
+    rate_bin = cut(complaints_per_1000, breaks = q, labels = bin_labels, include.lowest = TRUE)
+  )
+
+ggplot() +
+  geom_sf(data = nta_sf, fill = &quot;grey75&quot;, color = NA) +
+  geom_sf(data = map_data, aes(fill = rate_bin), color = &quot;white&quot;, linewidth = 0.15) +
+  scale_fill_brewer(palette = &quot;RdPu&quot;, name = &quot;Complaints per\n1,000 residents&quot;) +
+    labs(
+    subtitle = &quot;Residential rodent complaints to 311 per 1,000 residents, Jan 2024 - Oct 2026&quot;,
+    caption = &quot;Grey areas are parks, cemeteries, airports, and other non-residential areas.\nRates reflect resident reports, not the number of rats.&quot;
+  ) +
+  theme_void() +
+  theme(plot.caption = element_text(hjust = 0))</code></pre>
+<p><img src="Rats_files/figure-html/geo_map-1.png" alt="" width="672" /></p>
 <p>Each color represents 20% of neighborhoods, ranked by complaints per
 1,000 residents, with the darkest color marking the 20% with the highest
 rates. Rates are highest in north and central Brooklyn, upper Manhattan,
@@ -342,7 +417,41 @@ eastern Queens and southern Staten Island.</p>
 </div>
 <div id="how-do-boroughs-compare-over-time" class="section level3">
 <h3>How do boroughs compare over time?</h3>
-<p><img src="Rats_files/figure-html/unnamed-chunk-4-1.png" alt="" width="672" /></p>
+<pre class="r"><code>borough_monthly = 
+  master_monthly |&gt; 
+  mutate(month_date = as_date(month_date)) |&gt; 
+  group_by(boro_name, month_date) |&gt; 
+  summarize(
+    n_complaints = sum(n_complaints),
+    population   = sum(population, na.rm = TRUE),
+    .groups = &quot;drop&quot;
+  ) |&gt; 
+  mutate(complaints_per_1000 = n_complaints / population * 1000)
+
+ggplot(borough_monthly, aes(x = month_date, y = complaints_per_1000, color = boro_name)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_date(
+    date_breaks = &quot;6 months&quot;, date_labels = &quot;%b %Y&quot;,
+    expand = expansion(mult = c(0.01, 0.04))
+  ) +
+    scale_color_manual(
+    values = c(
+      &quot;Bronx&quot;         = &quot;#f768a1&quot;,  
+      &quot;Brooklyn&quot;      = &quot;#2171b5&quot;,   
+      &quot;Manhattan&quot;     = &quot;#ae017e&quot;,   
+      &quot;Queens&quot;        = &quot;#6a51a3&quot;,   
+      &quot;Staten Island&quot; = &quot;#9e9e9e&quot;    
+    ),
+    name = NULL
+  ) +
+  labs(
+    subtitle = &quot;Monthly residential rodent complaints per 1,000 residents, Jan 2024 - Oct 2026&quot;,
+    x = NULL,
+    y = &quot;Complaints per 1,000 residents&quot;
+  ) +
+  theme_minimal() +
+  theme(legend.position = &quot;bottom&quot;)</code></pre>
+<p><img src="Rats_files/figure-html/line_graph-1.png" alt="" width="672" /></p>
 <p>Manhattan and Brooklyn generally have the highest rates of rodent
 complaints, the Bronx falls in between, and Queens and Staten Island
 have the lowest. The gap between them is widest in summer and narrows
