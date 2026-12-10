@@ -302,16 +302,16 @@ $(document).ready(function () {
 </div>
 
 
-<div id="the-new-york-rat-situation" class="section level4">
-<h4>The New York Rat Situation</h4>
+<div id="the-new-york-rat-situation" class="section level3">
+<h3>The New York Rat Situation</h3>
 <p>Between January 2024 and October 2026, New Yorkers made 72,258
 residential rodent complaints to 311 that we could place in one of the
 city’s 197 residential neighborhoods. These are reports from residents,
 not a count of rats, but they show what people are seeing, when, and
 where.</p>
 </div>
-<div id="what-are-new-yorkers-reporting" class="section level4">
-<h4>What are New Yorkers reporting?</h4>
+<div id="what-are-new-yorkers-reporting" class="section level3">
+<h3>What are New Yorkers reporting?</h3>
 <p>Rat sightings make up nearly two-thirds of complaints (63.0%),
 followed by conditions attracting rodents (19.9%) and signs of rodents
 (12.4%). Mouse sightings are rarely reported in the 311 data (4.7%).
@@ -319,8 +319,8 @@ Each bar counts district 311 service requests, which are reports from
 residents, not a count of rats.</p>
 </div>
 <div id="when-are-rat-complaints-reported-are-there-seasonal-patterns"
-class="section level4">
-<h4>When are rat complaints reported? Are there seasonal patterns?</h4>
+class="section level3">
+<h3>When are rat complaints reported? Are there seasonal patterns?</h3>
 <pre class="r"><code>heatmap_data = 
   master_monthly |&gt;
   mutate(month_date = as_date(month_date)) |&gt;
@@ -366,8 +366,8 @@ over the study period, with smaller summer peaks in 2025 and 2026 than
 in 2024.</p>
 </div>
 <div id="where-are-rodent-complaints-concentrated"
-class="section level4">
-<h4>Where are rodent complaints concentrated?</h4>
+class="section level3">
+<h3>Where are rodent complaints concentrated?</h3>
 <pre class="r"><code>q = quantile(master_sf$complaints_per_1000, probs = seq(0, 1, 0.2), na.rm = TRUE)
 
 bin_labels = str_c(round(q[-6], 1), &quot; - &quot;, round(q[-1], 1))

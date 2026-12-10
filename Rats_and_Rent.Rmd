@@ -1,7 +1,5 @@
 ---
 title: "Rats and Rent"
-output: html_document
-
 ---
 
 ```{r setup, include=FALSE}
