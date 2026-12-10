@@ -9,7 +9,13 @@ navbar:
       href: data.html
     - text: "About"
       href: about.html
-  #right:
+    - text: "Analysis"
+      menu:
+        - text: "The Rats"
+          href: Rats.html
+        - text: "Rent and Rats"
+          href: Rats_and_Rent.html
+  right:
     - icon: fa-github fa-lg
       href: https://github.com/di2251/p8105_final_proj
 output:

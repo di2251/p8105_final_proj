@@ -1,0 +1,202 @@
+---
+title: "Rats and Rent"
+output: html_document
+
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(sf)
+library(plotly)
+library(leaflet)
+
+nta_sf = 
+  st_read("data/nynta2020.shp", quiet = TRUE) |> 
+  janitor::clean_names()
+
+master_period = read_csv("data/clean/master_period.csv")
+
+master_sf = 
+  nta_sf |> 
+  filter(nta_type == "0") |> 
+  select(nta2020) |> 
+  left_join(master_period, by = "nta2020")
+```
+
+
+#### Does paying more rent get you fewer rats?
+
+
+This page compares each neighborhood's average asking rent with its rate of residential rodent complaints to 311. Rent comes from StreetEasy and reflects asking rents for new listings, averaged over January 2024 to October 2026. Rent could be matched for 161 of New York City's 197 residential neighborhoods; Staten Island is excluded because none of its neighborhoods could be matched to StreetEasy data.
+
+
+#### Does higher rent mean fewer reported rats?
+
+
+```{r, message = F}
+scatter_data = 
+  master_period |>
+  filter(has_rent, !is.na(population), population >= 1000) |> 
+  mutate(
+    hover = str_c(
+      nta_name, " (", boro_name, ")<br>",
+      "Average asking rent: ", scales::dollar(avg_asking_rent, accuracy = 1), "<br>",
+      "Complaints per 1,000 residents: ", round(complaints_per_1000, 1)
+    )
+  )
+
+sp_main = cor.test(
+  scatter_data$avg_asking_rent, scatter_data$complaints_per_1000,
+  method = "spearman", exact = FALSE
+)
+
+rent_scatter = 
+  ggplot(scatter_data, aes(x = avg_asking_rent, y = complaints_per_1000)) +
+  geom_point(aes(color = boro_name, text = hover), alpha = 0.7) +
+  geom_smooth(method = "lm", color = "black") +
+  scale_x_continuous(labels = scales::dollar) +
+  scale_color_manual(
+    values = c(
+      "Bronx"     = "#f768a1",
+      "Brooklyn"  = "#2171b5",
+      "Manhattan" = "#ae017e",
+      "Queens"    = "#6a51a3"
+    ),
+    name = NULL
+  ) +
+  labs(
+    x = "Average median asking rent (Jan 2024 - Oct 2026)",
+    y = "Rodent complaints per 1,000 residents"
+  ) +
+  theme_minimal()
+
+ggplotly(rent_scatter, tooltip = "text")
+```
+
+Across the `r nrow(scatter_data)` neighborhoods with rent data, there is no clear association between average asking rent and reported rodent complaints (Spearman rho = `r round(sp_main$estimate, 2)`, p = `r scales::pvalue(sp_main$p.value, accuracy = 0.01)`). Complaint rates vary widely at every rent level. This held when we excluded the most extreme neighborhoods and when we adjusted for borough and population density. 
+
+
+#### Where do rent and rats overlap?
+
+
+Each neighborhood with rent data is grouped into thirds for rent and for complaints. Blue shades mean higher rent, pink shades mean more complaints, and dark purple means high on both.
+
+
+```{r}
+biv_pal = c(
+  "1-1" = "#e5dbe9", "2-1" = "#f29cc4", "3-1" = "#e7298a",
+  "1-2" = "#a6c8e6", "2-2" = "#b08cc0", "3-2" = "#a3297d",
+  "1-3" = "#2171b5", "2-3" = "#4f5aa8", "3-3" = "#3f1d63"
+)
+
+tertiles_df = 
+  master_period |> 
+  filter(has_rent) |> 
+  mutate(
+    rate_t = ntile(complaints_per_1000, 3),
+    rent_t = ntile(avg_asking_rent, 3),
+    biv    = str_c(rate_t, "-", rent_t)
+  )
+
+biv_ll = 
+  master_sf |> 
+  left_join(tertiles_df |> select(nta2020, biv), by = "nta2020") |> 
+  mutate(
+    fill_col = if_else(is.na(biv), "#eeeeee", unname(biv_pal[biv])),
+    hover = str_c(
+      "<strong>", nta_name, "</strong><br>",
+      boro_name, "<br>",
+      "Average asking rent: ",
+      if_else(has_rent, scales::dollar(avg_asking_rent, accuracy = 1), "No rent data"), "<br>",
+      "Complaints per 1,000 residents: ", round(complaints_per_1000, 1)
+    )
+  ) |> 
+  st_transform(4326)
+
+biv_legend_plot = 
+  expand_grid(rate_t = 1:3, rent_t = 1:3) |> 
+  mutate(biv = str_c(rate_t, "-", rent_t)) |> 
+  ggplot(aes(x = rate_t, y = rent_t, fill = biv)) + 
+  geom_tile(color = "white") + 
+  scale_fill_manual(values = biv_pal, guide = "none") + 
+  labs(x = "Rodent complaints →", y = "Rent →") + 
+  coord_fixed() + 
+  theme_minimal(base_size = 11) + 
+  theme(axis.text = element_blank(), panel.grid = element_blank())
+
+dir.create("images", showWarnings = FALSE)
+ggsave("images/biv_legend.png", biv_legend_plot, width = 2.2, height = 2.2, dpi = 150, bg = "white")
+
+leaflet(biv_ll) |> 
+  addProviderTiles(providers$Esri.WorldGrayCanvas) |> 
+  addPolygons(
+    fillColor = ~fill_col, fillOpacity = 0.9,
+    color = "white", weight = 0.5,
+    label = ~map(hover, htmltools::HTML),
+    highlightOptions = highlightOptions(weight = 2, color = "#333333", bringToFront = TRUE)
+  ) |> 
+  addControl(
+    html = str_c(
+      "<img src='", knitr::image_uri("images/biv_legend.png"), "' style='width:130px;'><br>",
+      "<span style='font-size:11px;'>Light grey = no rent data</span>"
+    ),
+    position = "bottomright"
+  )
+```
+
+
+All nine combinations appear across the city rather than following a single pattern, consistent with the lack of association in the scatter plot.
+
+#### Does it differ by borough?
+
+Rent and rodent complaints could be related within boroughs even if there is no pattern citywide, for example if boroughs differ in both rent and complaint rates. Here, neighborhoods are split into thirds by rent within each borough, so each panel compares cheaper and pricier neighborhoods in the same borough.
+
+```{r borough_box, fig.width = 9, fig.height = 4}
+borough_rent = 
+  scatter_data |> 
+  group_by(boro_name) |> 
+  mutate(
+    rent_group = ntile(avg_asking_rent, 3),
+    rent_group = factor(rent_group, labels = c("Lower", "Middle", "Higher"))
+  ) |> 
+  ungroup()
+
+borough_rent |> 
+  ggplot(aes(x = rent_group, y = complaints_per_1000, fill = boro_name)) + 
+  geom_boxplot(alpha = 0.8, outlier.shape = NA) + 
+  geom_jitter(width = 0.15, size = 1, alpha = 0.5) + 
+  facet_grid(. ~ boro_name) + 
+  scale_fill_manual(
+    values = c("Bronx" = "#f768a1", "Brooklyn" = "#2171b5", "Manhattan" = "#ae017e", "Queens" = "#6a51a3"),
+    guide = "none"
+  ) + 
+  labs(x = "Rent within borough", y = "Rodent complaints per 1,000 residents") + 
+  theme_minimal()
+```
+
+```{r borough_spearman}
+borough_rent |> 
+  group_by(boro_name) |> 
+  summarize(
+    n   = n(),
+    rho = cor(avg_asking_rent, complaints_per_1000, method = "spearman"),
+    p_value = cor.test(avg_asking_rent, complaints_per_1000, method = "spearman", exact = FALSE)$p.value
+  ) |> 
+  mutate(
+    rho = round(rho, 2),
+    p_value = scales::pvalue(p_value, accuracy = 0.01)
+  ) |> 
+  knitr::kable(col.names = c("Borough", "Neighborhoods", "Spearman rho", "p-value"))
+```
+
+
+Within boroughs, the relationship between rent and rodent complaints is not consistent. In Manhattan, higher-rent neighborhoods had fewer complaints (Spearman rho = −0.55, p < 0.01), while in Brooklyn they had more (rho = 0.38, p < 0.01). The Bronx showed a weaker negative trend (rho = −0.33, p = 0.07), and Queens showed no association (rho = 0.06, p = 0.69). These opposing patterns may help explain why there is no association citywide. Because each borough contains relatively few neighborhoods, these results should be interpreted with caution.
+
+
+#### Caveats 
+
+1. These are reported complaints, not rat counts. Differences between neighborhoods may partly reflect how    often residents report problems to 311. 
+2. Asking rent reflects new listings, not what current residents pay.
+3. These results show association, not causation.
+
+

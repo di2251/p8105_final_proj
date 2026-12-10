@@ -1,0 +1,178 @@
+---
+title: "Rats"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(sf)
+
+nta_sf = 
+  st_read("data/nynta2020.shp", quiet = TRUE) |> 
+  janitor::clean_names()
+
+master_period     = read_csv("data/clean/master_period.csv")
+master_monthly    = read_csv("data/clean/master_monthly.csv")
+descriptor_counts = read_csv("data/clean/descriptor_counts.csv")
+
+master_sf = 
+  nta_sf |> 
+  filter(nta_type == "0") |> 
+  select(nta2020) |> 
+  left_join(master_period, by = "nta2020")
+```
+
+#### The New York Rat Situation 
+
+
+Between January 2024 and October 2026, New Yorkers made 72,258 residential rodent complaints to 311 that we could place in one of the city's 197 residential neighborhoods. These are reports from residents, not a count of rats, but they show what people are seeing, when, and where.
+
+
+#### What are New Yorkers reporting?
+
+
+```{r, include=FALSE}
+descriptor_counts |> 
+  mutate(
+    pct = n / sum(n),
+    descriptor = fct_reorder(descriptor, n)
+  ) |> 
+  ggplot(aes(x = n, y = descriptor)) + 
+  geom_col(fill = "#fa9fb5", width = 0.7) + 
+  geom_text(
+    aes(label = str_c(scales::comma(n), " (", scales::percent(pct, accuracy = 0.1), ")")),
+    hjust = -0.05, size = 3.5
+  ) + 
+  scale_x_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.3))) + 
+  labs(
+    subtitle = "Residential rodent complaints to 311, Jan 2024 - Oct 2026",
+    x = "Number of 311 complaints", y = NULL) + 
+  theme_minimal() 
+```
+
+
+Rat sightings make up nearly two-thirds of complaints (63.0%), followed by conditions attracting rodents (19.9%) and signs of rodents (12.4%). Mouse sightings are rarely reported in the 311 data (4.7%). Each bar counts district 311 service requests, which are reports from residents, not a count of rats. 
+
+
+#### When are rat complaints reported? Are there seasonal patterns? 
+
+
+```{r, fig.width = 9, fig.height = 3}
+heatmap_data = 
+  master_monthly |>
+  mutate(month_date = as_date(month_date)) |>
+  group_by(month_date) |>
+  summarize(n_complaints = sum(n_complaints), .groups = "drop") |>
+  mutate(
+    year  = year(month_date),
+    month = month(month_date, label = TRUE)
+  ) |>
+  complete(year = 2024:2026, month = month(1:12, label = TRUE)) |>     # Adds Nov/Dec 2026 as NA
+  mutate(
+    year = factor(year),
+    text_color = if_else(!is.na(n_complaints) & n_complaints > median(n_complaints, na.rm = TRUE),
+                        "hotpink", "black")
+  )
+
+ggplot(heatmap_data, aes(x = month, y = year, fill = n_complaints)) +
+  geom_tile(color = "white", linewidth = 0.8) +
+  geom_text(
+    aes(label = scales::comma(n_complaints),
+        color = n_complaints > 2500),
+    size = 3, na.rm = TRUE, show.legend = FALSE
+  ) + 
+  scale_color_manual(values = c(`FALSE` = "black", `TRUE` = "white")) +
+    scale_fill_distiller(
+    palette = "RdPu", direction = 1,
+    na.value = "grey85", labels = scales::comma,
+    name = "Complaints"
+  ) +
+  scale_y_discrete(limits = rev) + 
+  labs(
+    subtitle = "Citywide residential rodent complaints by month",
+    x = NULL, y = NULL,
+    caption = "Grey = outside the study period (data ends Oct 2026)."
+  ) + 
+  coord_fixed(ratio = 1) +
+  theme_minimal() +
+  theme(panel.grid = element_blank())
+```
+
+
+Complaints follow a clear seasonal pattern: they rise in spring, peak in summer, and drop in late fall and winter. Complaints also declined over the study period, with smaller summer peaks in 2025 and 2026 than in 2024.
+
+
+#### Where are rodent complaints concentrated?
+
+
+```{r}
+q = quantile(master_sf$complaints_per_1000, probs = seq(0, 1, 0.2), na.rm = TRUE)
+
+bin_labels = str_c(round(q[-6], 1), " - ", round(q[-1], 1))
+
+map_data = 
+  master_sf |>
+  mutate(
+    rate_bin = cut(complaints_per_1000, breaks = q, labels = bin_labels, include.lowest = TRUE)
+  )
+
+ggplot() +
+  geom_sf(data = nta_sf, fill = "grey75", color = NA) +
+  geom_sf(data = map_data, aes(fill = rate_bin), color = "white", linewidth = 0.15) +
+  scale_fill_brewer(palette = "RdPu", name = "Complaints per\n1,000 residents") +
+    labs(
+    subtitle = "Residential rodent complaints to 311 per 1,000 residents, Jan 2024 - Oct 2026",
+    caption = "Grey areas are parks, cemeteries, airports, and other non-residential areas.\nRates reflect resident reports, not the number of rats."
+  ) +
+  theme_void() +
+  theme(plot.caption = element_text(hjust = 0))
+```
+
+
+Each color represents 20% of neighborhoods, ranked by complaints per 1,000 residents, with the darkest color marking the 20% with the highest rates. Rates are highest in north and central Brooklyn, upper Manhattan, the southwest Bronx, and Staten Island's north shore, and lowest in eastern Queens and southern Staten Island.
+
+
+### How do boroughs compare over time?
+
+
+```{r}
+borough_monthly = 
+  master_monthly |> 
+  mutate(month_date = as_date(month_date)) |> 
+  group_by(boro_name, month_date) |> 
+  summarize(
+    n_complaints = sum(n_complaints),
+    population   = sum(population, na.rm = TRUE),
+    .groups = "drop"
+  ) |> 
+  mutate(complaints_per_1000 = n_complaints / population * 1000)
+
+ggplot(borough_monthly, aes(x = month_date, y = complaints_per_1000, color = boro_name)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_date(
+    date_breaks = "6 months", date_labels = "%b %Y",
+    expand = expansion(mult = c(0.01, 0.04))
+  ) +
+    scale_color_manual(
+    values = c(
+      "Bronx"         = "#f768a1",  
+      "Brooklyn"      = "#2171b5",   
+      "Manhattan"     = "#ae017e",   
+      "Queens"        = "#6a51a3",   
+      "Staten Island" = "#9e9e9e"    
+    ),
+    name = NULL
+  ) +
+  labs(
+    subtitle = "Monthly residential rodent complaints per 1,000 residents, Jan 2024 - Oct 2026",
+    x = NULL,
+    y = "Complaints per 1,000 residents"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+
+Manhattan and Brooklyn generally have the highest rates of rodent complaints, the Bronx falls in between, and Queens and Staten Island have the lowest. The gap between them is widest in summer and narrows each winter, when rates in all five boroughs fall close together.
+
+
