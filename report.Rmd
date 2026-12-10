@@ -1,0 +1,27 @@
+---
+title: "Report"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+library(tidyverse)
+library(sf)
+```
+
+**Team:** Dhriti Iyer, Shaka Ramanathan, Michelle Jerry, Anya Jacoby
+
+## 1. Motivation
+
+## 2. Related work
+
+## 3. Initial questions
+
+## 4. Data
+
+## 5. Exploratory analysis
+
+## 6. Additional analysis
+
+## 7. Discussion
+
+## 8. Limitations
