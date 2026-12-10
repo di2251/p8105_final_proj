@@ -1,5 +1,6 @@
 name: "p8105_final_proj"
-output_dir: "."
+output_dir: "docs"
+exclude: ["data", "archive"]
 navbar:
   title: "Rat Race"
   left:
