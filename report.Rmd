@@ -369,3 +369,11 @@ Ultimately, our findings suggest that the relationship between housing costs and
 All code and project materials are available in the project repository: https://github.com/di2251/p8105_final_proj.git
 
 Our analysis was conducted in R using the tidyverse, sf, janitor, and tidycensus packages. Data sources and download dates are documented in Section 4. The ACS download code is included for reference but is not evaluated when knitting, since the retrieved data are saved locally. Reproducing the analysis requires the project data files and the R packages listed above.
+
+### References
+
+Boxer, K. S., Hong, B., Kontokosta, C. E., & Neill, D. B. (2025). Estimating reporting bias in 311 complaint data. The Annals of Applied Statistics, 19(2), 1691–1713. https://doi.org/10.1214/24-AOAS2003
+
+Kontokosta, C. E., Hong, B., & Korsberg, K. (2017). Equity in 311 reporting: Understanding socio-spatial differentials in the propensity to complain. arXiv. https://arxiv.org/abs/1710.02452
+
+Walsh, M. G. (2014). Rat sightings in New York City are associated with neighborhood sociodemographics, housing characteristics, and proximity to open public space. PeerJ, 2, Article e533. https://doi.org/10.7717/peerj.533
