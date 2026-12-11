@@ -3,7 +3,6 @@ output_dir: "docs"
 exclude: ["data", "archive", "p8105_final_proj.md", "README.md"]
 navbar:
   title: "Rat Race"
-  type: inverse
   left:
     - text: "Home"
       href: index.html
@@ -26,4 +25,5 @@ output:
   html_document:
     theme: flatly
     highlight: tango
+    css: styles.css
     code_folding: hide

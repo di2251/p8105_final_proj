@@ -31,8 +31,6 @@
        pre:not([class]) { background-color: white }</style>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
 <script src="site_libs/navigation-1.1/codefolding.js"></script>
-<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
-<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
 <link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
 
@@ -45,22 +43,13 @@
   ul.task-list{list-style: none;}
     </style>
 
-<style type="text/css">code{white-space: pre;}</style>
-<script type="text/javascript">
-if (window.hljs) {
-  hljs.configure({languages: []});
-  hljs.initHighlightingOnLoad();
-  if (document.readyState && document.readyState === "complete") {
-    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
-  }
-}
-</script>
 
 
 
 
 
 
+<link rel="stylesheet" href="styles.css" type="text/css" />
 
 
 
@@ -877,25 +866,25 @@ Show data checks
 ## 8 Queens        TRUE        55
 ## 9 Staten Island FALSE       16</code></pre>
 <pre><code>## # A tibble: 0 × 4
-## # ℹ 4 variables: nta_name &lt;chr&gt;, boro_name &lt;chr&gt;,
-## #   population &lt;dbl&gt;, n_complaints &lt;int&gt;</code></pre>
+## # ℹ 4 variables: nta_name &lt;chr&gt;, boro_name &lt;chr&gt;, population &lt;dbl&gt;,
+## #   n_complaints &lt;int&gt;</code></pre>
 <pre><code>## # A tibble: 197 × 5
-##   nta_name    boro_name population area_sq_mi pop_density
-##   &lt;chr&gt;       &lt;chr&gt;          &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;
-## 1 Upper East… Manhattan      78549      0.489     160486.
-## 2 Upper West… Manhattan      69909      0.567     123372.
-## 3 Fordham He… Bronx          30863      0.265     116602.
-## 4 Upper West… Manhattan     101153      0.911     110976.
-## 5 Stuyvesant… Manhattan      22040      0.200     110202.
+##   nta_name                 boro_name population area_sq_mi pop_density
+##   &lt;chr&gt;                    &lt;chr&gt;          &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;
+## 1 Upper East Side-Yorkvil… Manhattan      78549      0.489     160486.
+## 2 Upper West Side-Lincoln… Manhattan      69909      0.567     123372.
+## 3 Fordham Heights          Bronx          30863      0.265     116602.
+## 4 Upper West Side (Centra… Manhattan     101153      0.911     110976.
+## 5 Stuyvesant Town-Peter C… Manhattan      22040      0.200     110202.
 ## # ℹ 192 more rows</code></pre>
 <pre><code>## # A tibble: 197 × 5
-##   nta_name    boro_name population area_sq_mi pop_density
-##   &lt;chr&gt;       &lt;chr&gt;          &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;
-## 1 Tottenvill… Staten I…      17425       4.55       3832.
-## 2 Todt Hill-… Staten I…      33910       6.68       5074.
-## 3 New Spring… Staten I…      42601       7.51       5672.
-## 4 Annadale-H… Staten I…      42159       6.47       6514.
-## 5 Hunts Point Bronx          14219       1.62       8802.
+##   nta_name                 boro_name population area_sq_mi pop_density
+##   &lt;chr&gt;                    &lt;chr&gt;          &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;
+## 1 Tottenville-Charleston   Staten I…      17425       4.55       3832.
+## 2 Todt Hill-Emerson Hill-… Staten I…      33910       6.68       5074.
+## 3 New Springville-Willowb… Staten I…      42601       7.51       5672.
+## 4 Annadale-Huguenot-Princ… Staten I…      42159       6.47       6514.
+## 5 Hunts Point              Bronx          14219       1.62       8802.
 ## # ℹ 192 more rows</code></pre>
 <pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
 ##    3832   25809   41064   47055   65828  160486</code></pre>
