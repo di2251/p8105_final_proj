@@ -432,43 +432,42 @@ still use all 197 NTAs.
     ## 9 Staten Island FALSE       16
 
     ## # A tibble: 0 × 4
-    ## # ℹ 4 variables: nta_name <chr>, boro_name <chr>,
-    ## #   population <dbl>, n_complaints <dbl>
+    ## # ℹ 4 variables: nta_name <chr>, boro_name <chr>, population <dbl>, n_complaints <dbl>
 
     ## # A tibble: 10 × 5
-    ##    nta_name   boro_name n_complaints population complaints_per_1000
-    ##    <chr>      <chr>            <dbl>      <dbl>               <dbl>
-    ##  1 East Harl… Manhattan         3825      63246                60.5
-    ##  2 Highbridge Bronx             1014      30812                32.9
-    ##  3 Harlem (S… Manhattan         1318      48446                27.2
-    ##  4 Flatbush … Brooklyn           861      39803                21.6
-    ##  5 Bushwick … Brooklyn          1120      52698                21.3
-    ##  6 Crown Hei… Brooklyn          1797      85819                20.9
-    ##  7 Astoria (… Queens             998      48044                20.8
-    ##  8 Bedford-S… Brooklyn          1836      92769                19.8
-    ##  9 Flatbush   Brooklyn          1295      65759                19.7
-    ## 10 Clinton H… Brooklyn           572      29205                19.6
+    ##    nta_name                              boro_name n_complaints population complaints_per_1000
+    ##    <chr>                                 <chr>            <dbl>      <dbl>               <dbl>
+    ##  1 East Harlem (North)                   Manhattan         3825      63246                60.5
+    ##  2 Highbridge                            Bronx             1014      30812                32.9
+    ##  3 Harlem (South)                        Manhattan         1318      48446                27.2
+    ##  4 Flatbush (West)-Ditmas Park-Parkville Brooklyn           861      39803                21.6
+    ##  5 Bushwick (West)                       Brooklyn          1120      52698                21.3
+    ##  6 Crown Heights (North)                 Brooklyn          1797      85819                20.9
+    ##  7 Astoria (Central)                     Queens             998      48044                20.8
+    ##  8 Bedford-Stuyvesant (East)             Brooklyn          1836      92769                19.8
+    ##  9 Flatbush                              Brooklyn          1295      65759                19.7
+    ## 10 Clinton Hill                          Brooklyn           572      29205                19.6
 
 **Sanity check:**
 
     ## # A tibble: 197 × 5
-    ##   nta_name              boro_name population area_sq_mi pop_density
-    ##   <chr>                 <chr>          <dbl>      <dbl>       <dbl>
-    ## 1 Upper East Side-York… Manhattan      78549      0.489     160486.
-    ## 2 Upper West Side-Linc… Manhattan      69909      0.567     123372.
-    ## 3 Fordham Heights       Bronx          30863      0.265     116602.
-    ## 4 Upper West Side (Cen… Manhattan     101153      0.911     110976.
-    ## 5 Stuyvesant Town-Pete… Manhattan      22040      0.200     110202.
+    ##   nta_name                             boro_name population area_sq_mi pop_density
+    ##   <chr>                                <chr>          <dbl>      <dbl>       <dbl>
+    ## 1 Upper East Side-Yorkville            Manhattan      78549      0.489     160486.
+    ## 2 Upper West Side-Lincoln Square       Manhattan      69909      0.567     123372.
+    ## 3 Fordham Heights                      Bronx          30863      0.265     116602.
+    ## 4 Upper West Side (Central)            Manhattan     101153      0.911     110976.
+    ## 5 Stuyvesant Town-Peter Cooper Village Manhattan      22040      0.200     110202.
     ## # ℹ 192 more rows
 
     ## # A tibble: 197 × 5
-    ##   nta_name              boro_name population area_sq_mi pop_density
-    ##   <chr>                 <chr>          <dbl>      <dbl>       <dbl>
-    ## 1 Tottenville-Charlest… Staten I…      17425       4.55       3832.
-    ## 2 Todt Hill-Emerson Hi… Staten I…      33910       6.68       5074.
-    ## 3 New Springville-Will… Staten I…      42601       7.51       5672.
-    ## 4 Annadale-Huguenot-Pr… Staten I…      42159       6.47       6514.
-    ## 5 Hunts Point           Bronx          14219       1.62       8802.
+    ##   nta_name                                             boro_name     population area_sq_mi pop_density
+    ##   <chr>                                                <chr>              <dbl>      <dbl>       <dbl>
+    ## 1 Tottenville-Charleston                               Staten Island      17425       4.55       3832.
+    ## 2 Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights Staten Island      33910       6.68       5074.
+    ## 3 New Springville-Willowbrook-Bulls Head-Travis        Staten Island      42601       7.51       5672.
+    ## 4 Annadale-Huguenot-Prince's Bay-Woodrow               Staten Island      42159       6.47       6514.
+    ## 5 Hunts Point                                          Bronx              14219       1.62       8802.
     ## # ℹ 192 more rows
 
     ##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -597,18 +596,15 @@ points are NTAs that share one StreetEasy rent value.
     ## F-statistic: 6.938 on 5 and 105 DF,  p-value: 1.235e-05
 
     ## # A tibble: 3 × 4
-    ##   nta_name            boro_name avg_asking_rent complaints_per_1000
-    ##   <chr>               <chr>               <dbl>               <dbl>
-    ## 1 Highbridge          Bronx               2264.               32.9 
-    ## 2 Tribeca-Civic Cent… Manhattan           8892.                1.20
-    ## 3 East Harlem (North) Manhattan           3036.               60.5
+    ##   nta_name             boro_name avg_asking_rent complaints_per_1000
+    ##   <chr>                <chr>               <dbl>               <dbl>
+    ## 1 Highbridge           Bronx               2264.               32.9 
+    ## 2 Tribeca-Civic Center Manhattan           8892.                1.20
+    ## 3 East Harlem (North)  Manhattan           3036.               60.5
 
-    ##              nta_name avg_asking_rent n_complaints population
-    ## 1 East Harlem (South)        3035.853          477      61875
-    ## 2 East Harlem (North)        3035.853         3825      63246
-    ##   complaints_per_1000
-    ## 1            7.709091
-    ## 2           60.478133
+    ##              nta_name avg_asking_rent n_complaints population complaints_per_1000
+    ## 1 East Harlem (South)        3035.853          477      61875            7.709091
+    ## 2 East Harlem (North)        3035.853         3825      63246           60.478133
 
 ### 3.2 Viz 1
 
