@@ -1,11 +1,34 @@
 ---
-pagetitle: "Report"
+pagetitle: "Rat Race: Does Higher Rent Buy You a Rat-Free NYC?"
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.align = "center")
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  fig.align = "center"
+)
+
 library(tidyverse)
 library(sf)
+library(kableExtra)
+
+make_table <- function(data, caption, align = "l", font_size = 13) {
+  knitr::kable(
+    data,
+    format = "html",
+    caption = caption,
+    align = align,
+    escape = TRUE
+  ) %>%
+    kableExtra::kable_styling(
+      bootstrap_options = c("striped", "hover", "condensed"),
+      full_width = FALSE,
+      position = "center",
+      font_size = font_size
+    )
+}
 ```
 
 ::: {.well .text-center}
@@ -17,6 +40,37 @@ library(sf)
 Dhriti Iyer | Shaka Ramanathan | Michelle Jerry | Anya Jacoby
 
 :::
+
+<style>
+.main-container {
+  max-width: 1100px;
+}
+
+body {
+  line-height: 1.6;
+}
+
+h2 {
+  margin-top: 1.8em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid #d9e1e8;
+}
+
+h3 {
+  margin-top: 1.4em;
+}
+
+.well {
+  border-radius: 8px;
+}
+
+caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+</style>
 
 ## Summary
 Does paying more to live in New York City mean encountering fewer reported rodent problems? We examined 72,258 residential rodent-related 311 requests submitted between January 2024 and October 2026 across 197 Neighborhood Tabulation Areas (NTAs), then compared complaint rates with StreetEasy asking-rent estimates in the 161 NTAs for which rent data could be matched. We found no consistent or statistically significant association between asking rent and complaints per 1,000 residents. Population density, in contrast, was consistently and positively associated with complaint rates in our adjusted models. Reports also varied substantially across neighborhoods, were more frequent during warmer months, and declined by 33% when comparing January-October 2024 with the same months in 2026. Our data cannot establish what drove that decline, or whether it reflects changes in rodent activity, reporting behavior, or both. Throughout this analysis, we measure reports made to 311, not rat populations.
@@ -70,7 +124,23 @@ Our analysis combines four public data sources: NYC 311 service requests, Street
 ### 4.2 Cleaning the 311 data
 We first standardized column names, removed columns that were entirely empty, and converted request dates from text to date-time values. We then removed 58 requests without latitude or longitude coordinates, as these could not be assigned to a neighborhood geographically. We excluded one request with the descriptor “Rodent Bite,” leaving four descriptors for analysis: Rat Sighting, Signs of Rodents, Condition Attracting Rodents, and Mouse Sighting. To align the complaint data with the available StreetEasy rental data, we restricted the study period to January 1, 2024 through October 31, 2026. This removed 1,533 requests submitted between November 1 and December 1, 2026. The resulting dataset contained 72,286 requests with valid coordinates and dates within the study period. We converted each request’s coordinates into a spatial point and used a spatial join to assign it to the NTA polygon containing that point. All 72,286 requests fell within an NTA polygon. Of these, 28 were located in non-residential NTAs, such as parks, cemeteries, and airports, and were excluded from the final analysis. This left 72,258 residential requests across 197 NTAs.
 
-TABLE GOES HERE
+```{r table-cleaning}
+table1 <- tibble::tribble(
+  ~`Cleaning step`, ~Remaining, ~Dropped, ~`% of raw`,
+  "Raw 311 file (filtered at download)", "73,878", "n/a", "100.0",
+  "Has latitude and longitude", "73,820", "58", "99.9",
+  "One of four analysis descriptors", "73,819", "1", "99.9",
+  "Within study period (Jan. 2024-Oct. 2026)", "72,286", "1,533", "97.8",
+  "Falls within an NTA polygon", "72,286", "0", "97.8",
+  "In a residential NTA (final analysis dataset)", "72,258", "28", "97.8"
+)
+
+make_table(
+  table1,
+  caption = "Table 1. Complaint counts after each cleaning step",
+  align = c("l", "r", "r", "r")
+)
+```
 
 We also checked that the final dataset contained no duplicate service request IDs and retained only the intended rodent problem type and four residential location types. Approximately 1.2% of final requests (roughly 860) lacked a borough-block-lot (BBL) identifier. These requests remained in the complaint analysis but could not contribute to our count of identifiable buildings with complaints.
 
@@ -106,7 +176,20 @@ Finally, we calculated population density as the number of residents per square 
 ### 4.5 Analytic datasets
 After cleaning and linking the individual sources, we constructed three analytic datasets: a period-level dataset, a monthly dataset, and an annual dataset. Each began with the full list of 197 residential NTAs. Starting with the complete NTA list ensured that neighborhoods with no complaints remained in the analysis with zero complaints rather than disappearing from summaries built only from observed requests.
 
-INSERT TABLE 2 HERE
+```{r table-datasets}
+table_datasets <- tibble::tribble(
+  ~Dataset, ~`One row per`, ~`Number of rows`, ~`Used for`,
+  "Period", "NTA, whole study period", "197", "Maps, scatterplot, models",
+  "Monthly", "NTA per month", "6,698 (197 × 34)", "Heatmap, borough trends",
+  "Annual", "NTA per year", "591 (197 × 3)", "Annual summaries"
+)
+
+make_table(
+  table_datasets,
+  "Analytic datasets",
+  align = c("l", "l", "r", "l")
+)
+```
 
 The period dataset contains the primary variables used in the rent analysis, including NTA and borough identifiers, total complaints, identifiable buildings with complaints, population, average asking rent, complaints per 1,000 residents, buildings with complaints per 1,000 residents, and population density. It also records whether an NTA has rent data and how many StreetEasy neighborhoods contributed to its rent estimate.
 
@@ -115,7 +198,67 @@ For annual summaries, distinct buildings with at least one complaint were counte
 ### 4.6 How the plan changed 
 Several aspects of our analysis changed as we worked through the available data. The table below summarizes the main decisions and why we made them.
 
-INSERT ACTUAL TABLE 2 HERE 
+```{r table-data-evolution}
+table3 <- tibble::tribble(
+  ~Element, ~`Original plan`, ~`What we did`, ~Why,
+  "Geographic unit",
+  "StreetEasy neighborhoods",
+  "2020 NTAs, linked through a name-based crosswalk",
+  "StreetEasy boundaries unavailable; NTAs allow tract-level ACS population estimates",
+
+  "Population",
+  "Census estimates at final geographic unit",
+  "ACS 2020-2024 tract populations summed to NTAs",
+  "NTAs composed of whole census tracts",
+
+  "Building measure",
+  "Percentage of residential buildings with a complaint",
+  "Identifiable buildings with a complaint per 1,000 residents",
+  "No denominator for total residential buildings",
+
+  "Staten Island",
+  "Included in all comparisons",
+  "Included in citywide descriptive analyses but excluded from rent comparisons",
+  "No Staten Island NTA matched to StreetEasy neighborhood",
+
+  "Rent summary",
+  "Monthly median asking rent",
+  "Study-period mean for each StreetEasy neighborhood, then averaged across linked neighborhoods",
+  "Consistent period-level rent estimate despite missing monthly observations and multiple neighborhood matches",
+
+  "Study window",
+  "Jan 2024 through latest common month",
+  "Jan 2024 through Oct 2026",
+  "October 2026 last month available in both datasets",
+
+  "Complaint types",
+  "All rodent complaints",
+  "Four descriptors, excluding one Rodent Bite request",
+  "Single Rodent Bite record too sparse to analyze separately",
+
+  "Borough trend",
+  "Annual small multiples",
+  "Monthly trends in one panel",
+  "Monthly data easier to examine warm/cold months",
+
+  "Bivariate map",
+  "Rent and rate categories",
+  "Median-based categories, with additional map showing rent shading and complaint-rate circles",
+  "Additional map retains more information about continuous differences",
+
+  "Rodent inspection data",
+  "Optional supplement",
+  "Excluded from final analysis",
+  "Inspection data reflect where inspections occurred and do not provide direct, consistently measured comparison across all neighborhoods"
+)
+
+make_table(
+  table3,
+  caption = "Table 2. How the data evolved",
+  align = "l",
+  font_size = 12
+)
+```
 
 
 
@@ -132,7 +275,22 @@ Figure 3 shows monthly residential rodent complaint counts across the five borou
 
 **Decline in complaints:** Comparing the same ten months (January through October) across each year, total complaints declined from 26,696 in 2024 to 22,340 in 2025 and 17,886 in 2026. This represents a 16% decline from 2024 to 2025, a further 20% decline from 2025 to 2026, and an overall decrease of approximately 33% between 2024 and 2026. The decline was not uniform across months or complaint types. March 2025 and October 2026 each had more complaints than the same month in the preceding year. Changes also differed across descriptors (Table 3): reports of signs of rodents declined by 72.3% between 2024 and 2026, while mouse sightings declined by 58.0%, rat sightings by 28.1%, and conditions attracting rodents by 9.6%. These differences make it difficult to interpret the decline as evidence of a corresponding reduction in rodent activity. Changes in reporting behavior, request categorization, or the underlying conditions could all contribute to the observed pattern. The available data cannot distinguish between these explanations. We therefore interpret the decline as a change in reported complaints rather than a demonstrated change in rat populations.
 
-INSERT TABLE 3 HERE
+```{r table-descriptors}
+table4 <- tibble::tribble(
+  ~Descriptor, ~`2024`, ~`2025`, ~`2026`, ~`Change 2024 to 2026`,
+  "Rat Sighting", "16,521", "13,716", "11,876", "-28.1%",
+  "Condition Attracting Rodents", "4,769", "4,337", "4,311", "-9.6%",
+  "Signs of Rodents", "3,986", "3,191", "1,103", "-72.3%",
+  "Mouse Sighting", "1,420", "1,096", "596", "-58.0%",
+  "All complaints", "26,696", "22,340", "17,886", "-33.0%"
+)
+
+make_table(
+  table4,
+  caption = "Table 3. Residential rodent complaints by descriptor, January-October",
+  align = c("l", "r", "r", "r", "r")
+)
+```
 
 ### 5.3 Where rodents are reported
 Figure 4 maps residential rodent complaints per 1,000 residents across the city’s 197 residential NTAs. Neighborhoods are grouped into five categories based on their complaint rates. The category cutoffs are 3.5, 4.9, 7.3, and 11.7 complaints per 1,000 residents. The highest category spans a particularly wide range, from 11.7 to 60.5 complaints per 1,000 residents, reflecting substantial variation among neighborhoods with higher reported rates. Higher complaint rates are concentrated in north and central Brooklyn, upper Manhattan, the southwest Bronx, and the north shore of Staten Island. Lower rates appear most frequently in eastern Queens and southern Staten Island. 
@@ -168,7 +326,21 @@ We conducted two sensitivity analyses to evaluate whether the results depended o
 
 **Excluding NTAs with shared rent observations:** Second, we removed the 50 NTAs that shared an underlying StreetEasy rent observation with at least one other NTA, leaving 111 NTAs. This analysis addressed the concern that multiple NTA records were using the same underlying rent information. The Spearman correlation was effectively zero (rho = -0.01, p = 0.913), and the adjusted rent coefficient was also close to zero and not statistically significant (-0.619, p = 0.794). Population density remained positively associated with complaint rates (coefficient = 2.851, p = 0.006). The model's R² was 0.248.
 
-INSERT TABlE 4 HERE 
+```{r table-sensitivity}
+table5 <- tibble::tribble(
+  ~Sample, ~`NTA count`, ~`Spearman rho (p-value)`, ~`Log-rent coefficient (p-value)`, ~`Log-density coefficient (p-value)`, ~`R²`,
+  "All NTAs with rent", "161", "0.10 (0.19)", "-3.78 (0.18)", "3.48 (0.003)", "0.18",
+  "Excluding 3 extreme NTAs", "158", "0.14 (0.09)", "+0.71 (0.74)", "3.66 (<0.001)", "0.24",
+  "Excluding shared-rent NTAs", "111", "-0.01 (0.91)", "-0.62 (0.79)", "2.85 (0.006)", "0.25"
+)
+
+make_table(
+  table5,
+  caption = "Table 4. Rent and density estimates across samples",
+  align = c("l", "r", "r", "r", "r", "r"),
+  font_size = 11
+)
+``` 
 
 Across the three samples, the estimated rent association changes direction and remains statistically nonsignificant. This suggests that the relationship between asking rent and reported complaint rates is not robust to changes in the analytical sample. Population density, on the other hand, is positively associated with complaint rates in all three adjusted models. Although some borough coefficients differ across the sensitivity analyses, we do not interpret these differences as evidence of consistent borough-level effects. Notably, excluding the 50 NTAs with shared rent observations also removes East Harlem (North), because its rent value is shared with East Harlem (South). Highbridge and Tribeca-Civic Center remain in this sample.
 

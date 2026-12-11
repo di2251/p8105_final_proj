@@ -11,7 +11,7 @@
 
 
 
-<title>Report</title>
+<title>Rat Race: Does Higher Rent Buy You a Rat-Free NYC?</title>
 
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -31,6 +31,8 @@
        pre:not([class]) { background-color: white }</style>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
 <script src="site_libs/navigation-1.1/codefolding.js"></script>
+<script src="site_libs/kePrint-0.0.1/kePrint.js"></script>
+<link href="site_libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
 <link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
 
@@ -304,6 +306,36 @@ Activity Across New York City</em></h3>
 <p>Dhriti Iyer | Shaka Ramanathan | Michelle Jerry | Anya Jacoby</p>
 </div>
 </div>
+<style>
+.main-container {
+  max-width: 1100px;
+}
+
+body {
+  line-height: 1.6;
+}
+
+h2 {
+  margin-top: 1.8em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid #d9e1e8;
+}
+
+h3 {
+  margin-top: 1.4em;
+}
+
+.well {
+  border-radius: 8px;
+}
+
+caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+</style>
 <div id="summary" class="section level2">
 <h2>Summary</h2>
 <p>Does paying more to live in New York City mean encountering fewer
@@ -490,7 +522,113 @@ fell within an NTA polygon. Of these, 28 were located in non-residential
 NTAs, such as parks, cemeteries, and airports, and were excluded from
 the final analysis. This left 72,258 residential requests across 197
 NTAs.</p>
-<p>TABLE GOES HERE</p>
+<table class="table table-striped table-hover table-condensed" style="font-size: 13px; width: auto !important; margin-left: auto; margin-right: auto;">
+<caption style="font-size: initial !important;">
+Table 1. Complaint counts after each cleaning step
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+Cleaning step
+</th>
+<th style="text-align:right;">
+Remaining
+</th>
+<th style="text-align:right;">
+Dropped
+</th>
+<th style="text-align:right;">
+% of raw
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+Raw 311 file (filtered at download)
+</td>
+<td style="text-align:right;">
+73,878
+</td>
+<td style="text-align:right;">
+n/a
+</td>
+<td style="text-align:right;">
+100.0
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Has latitude and longitude
+</td>
+<td style="text-align:right;">
+73,820
+</td>
+<td style="text-align:right;">
+58
+</td>
+<td style="text-align:right;">
+99.9
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+One of four analysis descriptors
+</td>
+<td style="text-align:right;">
+73,819
+</td>
+<td style="text-align:right;">
+1
+</td>
+<td style="text-align:right;">
+99.9
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Within study period (Jan. 2024-Oct. 2026)
+</td>
+<td style="text-align:right;">
+72,286
+</td>
+<td style="text-align:right;">
+1,533
+</td>
+<td style="text-align:right;">
+97.8
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Falls within an NTA polygon
+</td>
+<td style="text-align:right;">
+72,286
+</td>
+<td style="text-align:right;">
+0
+</td>
+<td style="text-align:right;">
+97.8
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+In a residential NTA (final analysis dataset)
+</td>
+<td style="text-align:right;">
+72,258
+</td>
+<td style="text-align:right;">
+28
+</td>
+<td style="text-align:right;">
+97.8
+</td>
+</tr>
+</tbody>
+</table>
 <p>We also checked that the final dataset contained no duplicate service
 request IDs and retained only the intended rodent problem type and four
 residential location types. Approximately 1.2% of final requests
@@ -605,7 +743,71 @@ an annual dataset. Each began with the full list of 197 residential
 NTAs. Starting with the complete NTA list ensured that neighborhoods
 with no complaints remained in the analysis with zero complaints rather
 than disappearing from summaries built only from observed requests.</p>
-<p>INSERT TABLE 2 HERE</p>
+<table class="table table-striped table-hover table-condensed" style="font-size: 13px; width: auto !important; margin-left: auto; margin-right: auto;">
+<caption style="font-size: initial !important;">
+Analytic datasets
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+Dataset
+</th>
+<th style="text-align:left;">
+One row per
+</th>
+<th style="text-align:right;">
+Number of rows
+</th>
+<th style="text-align:left;">
+Used for
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+Period
+</td>
+<td style="text-align:left;">
+NTA, whole study period
+</td>
+<td style="text-align:right;">
+197
+</td>
+<td style="text-align:left;">
+Maps, scatterplot, models
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Monthly
+</td>
+<td style="text-align:left;">
+NTA per month
+</td>
+<td style="text-align:right;">
+6,698 (197 × 34)
+</td>
+<td style="text-align:left;">
+Heatmap, borough trends
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Annual
+</td>
+<td style="text-align:left;">
+NTA per year
+</td>
+<td style="text-align:right;">
+591 (197 × 3)
+</td>
+<td style="text-align:left;">
+Annual summaries
+</td>
+</tr>
+</tbody>
+</table>
 <p>The period dataset contains the primary variables used in the rent
 analysis, including NTA and borough identifiers, total complaints,
 identifiable buildings with complaints, population, average asking rent,
@@ -625,7 +827,175 @@ complaint totals matched across the cleaned and analytic datasets.</p>
 <p>Several aspects of our analysis changed as we worked through the
 available data. The table below summarizes the main decisions and why we
 made them.</p>
-<p>INSERT ACTUAL TABLE 2 HERE</p>
+<table class="table table-striped table-hover table-condensed" style="font-size: 12px; width: auto !important; margin-left: auto; margin-right: auto;">
+<caption style="font-size: initial !important;">
+Table 2. How the data evolved
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+Element
+</th>
+<th style="text-align:left;">
+Original plan
+</th>
+<th style="text-align:left;">
+What we did
+</th>
+<th style="text-align:left;">
+Why
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+Geographic unit
+</td>
+<td style="text-align:left;">
+StreetEasy neighborhoods
+</td>
+<td style="text-align:left;">
+2020 NTAs, linked through a name-based crosswalk
+</td>
+<td style="text-align:left;">
+StreetEasy boundaries unavailable; NTAs allow tract-level ACS population
+estimates
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Population
+</td>
+<td style="text-align:left;">
+Census estimates at final geographic unit
+</td>
+<td style="text-align:left;">
+ACS 2020-2024 tract populations summed to NTAs
+</td>
+<td style="text-align:left;">
+NTAs composed of whole census tracts
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Building measure
+</td>
+<td style="text-align:left;">
+Percentage of residential buildings with a complaint
+</td>
+<td style="text-align:left;">
+Identifiable buildings with a complaint per 1,000 residents
+</td>
+<td style="text-align:left;">
+No denominator for total residential buildings
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Staten Island
+</td>
+<td style="text-align:left;">
+Included in all comparisons
+</td>
+<td style="text-align:left;">
+Included in citywide descriptive analyses but excluded from rent
+comparisons
+</td>
+<td style="text-align:left;">
+No Staten Island NTA matched to StreetEasy neighborhood
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Rent summary
+</td>
+<td style="text-align:left;">
+Monthly median asking rent
+</td>
+<td style="text-align:left;">
+Study-period mean for each StreetEasy neighborhood, then averaged across
+linked neighborhoods
+</td>
+<td style="text-align:left;">
+Consistent period-level rent estimate despite missing monthly
+observations and multiple neighborhood matches
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Study window
+</td>
+<td style="text-align:left;">
+Jan 2024 through latest common month
+</td>
+<td style="text-align:left;">
+Jan 2024 through Oct 2026
+</td>
+<td style="text-align:left;">
+October 2026 last month available in both datasets
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Complaint types
+</td>
+<td style="text-align:left;">
+All rodent complaints
+</td>
+<td style="text-align:left;">
+Four descriptors, excluding one Rodent Bite request
+</td>
+<td style="text-align:left;">
+Single Rodent Bite record too sparse to analyze separately
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Borough trend
+</td>
+<td style="text-align:left;">
+Annual small multiples
+</td>
+<td style="text-align:left;">
+Monthly trends in one panel
+</td>
+<td style="text-align:left;">
+Monthly data easier to examine warm/cold months
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Bivariate map
+</td>
+<td style="text-align:left;">
+Rent and rate categories
+</td>
+<td style="text-align:left;">
+Median-based categories, with additional map showing rent shading and
+complaint-rate circles
+</td>
+<td style="text-align:left;">
+Additional map retains more information about continuous differences
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Rodent inspection data
+</td>
+<td style="text-align:left;">
+Optional supplement
+</td>
+<td style="text-align:left;">
+Excluded from final analysis
+</td>
+<td style="text-align:left;">
+Inspection data reflect where inspections occurred and do not provide
+direct, consistently measured comparison across all neighborhoods
+</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 <div id="exploratory-analysis" class="section level2">
@@ -685,7 +1055,117 @@ categorization, or the underlying conditions could all contribute to the
 observed pattern. The available data cannot distinguish between these
 explanations. We therefore interpret the decline as a change in reported
 complaints rather than a demonstrated change in rat populations.</p>
-<p>INSERT TABLE 3 HERE</p>
+<table class="table table-striped table-hover table-condensed" style="font-size: 13px; width: auto !important; margin-left: auto; margin-right: auto;">
+<caption style="font-size: initial !important;">
+Table 3. Residential rodent complaints by descriptor, January-October
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+Descriptor
+</th>
+<th style="text-align:right;">
+2024
+</th>
+<th style="text-align:right;">
+2025
+</th>
+<th style="text-align:right;">
+2026
+</th>
+<th style="text-align:right;">
+Change 2024 to 2026
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+Rat Sighting
+</td>
+<td style="text-align:right;">
+16,521
+</td>
+<td style="text-align:right;">
+13,716
+</td>
+<td style="text-align:right;">
+11,876
+</td>
+<td style="text-align:right;">
+-28.1%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Condition Attracting Rodents
+</td>
+<td style="text-align:right;">
+4,769
+</td>
+<td style="text-align:right;">
+4,337
+</td>
+<td style="text-align:right;">
+4,311
+</td>
+<td style="text-align:right;">
+-9.6%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Signs of Rodents
+</td>
+<td style="text-align:right;">
+3,986
+</td>
+<td style="text-align:right;">
+3,191
+</td>
+<td style="text-align:right;">
+1,103
+</td>
+<td style="text-align:right;">
+-72.3%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Mouse Sighting
+</td>
+<td style="text-align:right;">
+1,420
+</td>
+<td style="text-align:right;">
+1,096
+</td>
+<td style="text-align:right;">
+596
+</td>
+<td style="text-align:right;">
+-58.0%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+All complaints
+</td>
+<td style="text-align:right;">
+26,696
+</td>
+<td style="text-align:right;">
+22,340
+</td>
+<td style="text-align:right;">
+17,886
+</td>
+<td style="text-align:right;">
+-33.0%
+</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div id="where-rodents-are-reported" class="section level3">
 <h3>5.3 Where rodents are reported</h3>
@@ -819,7 +1299,95 @@ zero (rho = -0.01, p = 0.913), and the adjusted rent coefficient was
 also close to zero and not statistically significant (-0.619, p =
 0.794). Population density remained positively associated with complaint
 rates (coefficient = 2.851, p = 0.006). The model’s R² was 0.248.</p>
-<p>INSERT TABlE 4 HERE</p>
+<table class="table table-striped table-hover table-condensed" style="font-size: 11px; width: auto !important; margin-left: auto; margin-right: auto;">
+<caption style="font-size: initial !important;">
+Table 4. Rent and density estimates across samples
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+Sample
+</th>
+<th style="text-align:right;">
+NTA count
+</th>
+<th style="text-align:right;">
+Spearman rho (p-value)
+</th>
+<th style="text-align:right;">
+Log-rent coefficient (p-value)
+</th>
+<th style="text-align:right;">
+Log-density coefficient (p-value)
+</th>
+<th style="text-align:right;">
+R²
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+All NTAs with rent
+</td>
+<td style="text-align:right;">
+161
+</td>
+<td style="text-align:right;">
+0.10 (0.19)
+</td>
+<td style="text-align:right;">
+-3.78 (0.18)
+</td>
+<td style="text-align:right;">
+3.48 (0.003)
+</td>
+<td style="text-align:right;">
+0.18
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Excluding 3 extreme NTAs
+</td>
+<td style="text-align:right;">
+158
+</td>
+<td style="text-align:right;">
+0.14 (0.09)
+</td>
+<td style="text-align:right;">
++0.71 (0.74)
+</td>
+<td style="text-align:right;">
+3.66 (&lt;0.001)
+</td>
+<td style="text-align:right;">
+0.24
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Excluding shared-rent NTAs
+</td>
+<td style="text-align:right;">
+111
+</td>
+<td style="text-align:right;">
+-0.01 (0.91)
+</td>
+<td style="text-align:right;">
+-0.62 (0.79)
+</td>
+<td style="text-align:right;">
+2.85 (0.006)
+</td>
+<td style="text-align:right;">
+0.25
+</td>
+</tr>
+</tbody>
+</table>
 <p>Across the three samples, the estimated rent association changes
 direction and remains statistically nonsignificant. This suggests that
 the relationship between asking rent and reported complaint rates is not
