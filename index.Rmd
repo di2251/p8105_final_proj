@@ -213,4 +213,8 @@ leaflet() |>
 
 ### Screencast
 
-*Insert video*
+```{r, echo = FALSE}
+knitr::include_url("https://player.vimeo.com/video/1254695201")
+```
+```
+
