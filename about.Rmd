@@ -4,10 +4,54 @@ title: "About"
 
 ### Meet the team!
 
-Dhriti Iyer
+We are four graduating students who want to stay in New York City post-grad and would love a home that is rat-free, or at least rat-light. 
 
-Shaka Ramanathan
+::::: {.row}
 
-Michelle Jerry
+:::: {.col-sm-6}
+::: {.well}
+#### Dhriti Iyer
 
-Anya Jacoby
+**Population and Family Health**
+
+*Epidemiology of Chronic Disease*
+:::
+::::
+
+:::: {.col-sm-6}
+::: {.well}
+#### Shaka Ramanathan
+
+**Population and Family Health**
+
+*Public Health Research Methods*
+:::
+::::
+
+:::::
+
+::::: {.row}
+
+:::: {.col-sm-6}
+::: {.well}
+#### Michelle Jerry
+
+**Epidemiology**
+
+*Comparative Effectiveness Outcomes Research*
+:::
+::::
+
+:::: {.col-sm-6}
+::: {.well}
+#### Anya Jacoby
+
+**Epidemiology**
+
+*Comparative Effectiveness Outcomes Research*
+:::
+::::
+
+:::::
+
+Code and data: [github.com/di2251/p8105_final_proj](https://github.com/di2251/p8105_final_proj)

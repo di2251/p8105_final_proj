@@ -20,16 +20,18 @@ sp = cor.test(rent_dat$avg_asking_rent, rent_dat$complaints_per_1000, method = "
 ```
 
 ::: {.jumbotron .text-center}
-# The NYC Rat Race
+## The NYC Rat Race
 
-## Does higher rent buy you a rat-free NYC?
+### Does higher rent buy you a rat-free NYC?
+:::
 
+::: {.text-center}
 Dhriti Iyer | Shaka Ramanathan | Michelle Jerry | Anya Jacoby
 
 P8105 final project | Fall 2026
 :::
 
-## The question
+### The question
 
 ::: {.well}
 How is neighborhood-level median asking rent associated with reported residential rodent activity across New York City neighborhoods?
@@ -37,7 +39,9 @@ How is neighborhood-level median asking rent associated with reported residentia
 
 Next year, we will be graduating with the intention of staying here in New York City! We hope to find a happy home somewhere amongst the five boroughs and we'd quite like that home to be rat-free (rat-light if needed). Rats are a common NYC reality, but their distribution varies: we want to use public rodent data to see which neighborhoods have the most rat problems, and whether paying more rent actually gets you fewer rats. We combined 311 rodent complaints, StreetEasy asking rents, and Census population data for NYC's residential neighborhoods. 
 
-## What we found
+-----
+
+### What we found
 
 ::::: {.row}
 
@@ -65,7 +69,7 @@ Complaints rise in spring, peak in summer, and fall in winter. Reports have also
 
 :::: {.col-sm-4}
 ::: {.panel .panel-default}
-::: {.panel .panel-heading}
+::: {.panel-heading}
 **No clear link to rent**
 :::
 ::: {.panel-body}
@@ -76,21 +80,27 @@ Across `r nrow(rent_dat)` neighborhoods, rent and complaint rates are not clearl
 
 :::::
 
-Complaints are reports from residents, not a count of rats, and asking rents are not what current tenants pay, so these are associations, not causes. 
+*Note: Complaints are reports from residents, not a count of rats, and asking rents are not what current tenants pay, so these are associations, not causes.* 
+
+-----
 
 [Read the full report](report.html){.btn .btn-primary}
 [Explore the rat data](Rats.html){.btn .btn-default}
 [Rent vs. Rats](Rats_and_Rent.html){.btn .btn-default}
 [GitHub repo](https://github.com/di2251/p8105_final_proj){.btn .btn-default}
 
-## Data and methods in brief
+-----
+
+### Data and methods in brief
 
 - **311 Service Requests (NYC Open Data):** rodent complaints in residential buildings, Jan 2024 to Oct 2026.
 - **StreetEasy Data Dashboard:** monthly median asking rent by neighborhood, matched to NYC Neighborhood Tabulation Areas (NTAs) by name.
 - **American Community Survey 2020-2024:** population census tract, summed to NTAs, so complaints are reported per 1,000 residents. 
 - Complaints were assigned to NTAs with `st_within()` from the `sf` package. Staten Island has no matched rent data, so it is left out of the rent comparison. 
 
-## So...where are the rats?
+-----
+
+### So...where are the rats?
 
 ```{r load_data}
 nta_sf = 
@@ -170,6 +180,8 @@ leaflet() |>
   )
 ```
 
-## Screencast
+-----
+
+### Screencast
 
 *Insert video*
