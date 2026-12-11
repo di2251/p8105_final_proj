@@ -45,117 +45,6 @@
 
 
 
-<style type="text/css">
-  code {
-    white-space: pre;
-  }
-  .sourceCode {
-    overflow: visible;
-  }
-</style>
-<style type="text/css" data-origin="pandoc">
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-    color: #aaaaaa;
-  }
-pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-div.sourceCode
-  {  background-color: #f8f8f8; }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
-code span.al { color: #ef2929; } /* Alert */
-code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
-code span.at { color: #204a87; } /* Attribute */
-code span.bn { color: #0000cf; } /* BaseN */
-code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
-code span.ch { color: #4e9a06; } /* Char */
-code span.cn { color: #8f5902; } /* Constant */
-code span.co { color: #8f5902; font-style: italic; } /* Comment */
-code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
-code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
-code span.dt { color: #204a87; } /* DataType */
-code span.dv { color: #0000cf; } /* DecVal */
-code span.er { color: #a40000; font-weight: bold; } /* Error */
-code span.ex { } /* Extension */
-code span.fl { color: #0000cf; } /* Float */
-code span.fu { color: #204a87; font-weight: bold; } /* Function */
-code span.im { } /* Import */
-code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
-code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
-code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
-code span.ot { color: #8f5902; } /* Other */
-code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
-code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
-code span.ss { color: #4e9a06; } /* SpecialString */
-code span.st { color: #4e9a06; } /* String */
-code span.va { color: #000000; } /* Variable */
-code span.vs { color: #4e9a06; } /* VerbatimString */
-code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
-
-.sourceCode .row {
-  width: 100%;
-}
-.sourceCode {
-  overflow-x: auto;
-}
-.code-folding-btn {
-  margin-right: -30px;
-}
-</style>
-<script>
-// apply pandoc div.sourceCode style to pre.sourceCode instead
-(function() {
-  var sheets = document.styleSheets;
-  for (var i = 0; i < sheets.length; i++) {
-    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
-    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
-    var j = 0;
-    while (j < rules.length) {
-      var rule = rules[j];
-      // check if there is a div.sourceCode rule
-      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
-        j++;
-        continue;
-      }
-      var style = rule.style.cssText;
-      // check if color or background-color is set
-      if (rule.style.color === '' && rule.style.backgroundColor === '') {
-        j++;
-        continue;
-      }
-      // replace div.sourceCode by a pre.sourceCode rule
-      sheets[i].deleteRule(j);
-      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
-    }
-  }
-})();
-</script>
 
 
 
@@ -435,47 +324,6 @@ belongs to, for accurate population sizes by NTA.</p>
 href="https://www.census.gov/data/developers/data-sets/acs-5year.html">American
 Community Survey (ACS)</a> 2020-2024 5-year estimates, downloaded
 through <code>tidycensus</code>.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>rodent_df <span class="ot">=</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/rodent_2024.csv.gz&quot;</span>)</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>     </span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>median_rent <span class="ot">=</span> </span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="fu">read_csv</span>(<span class="st">&quot;data/median_rent.csv&quot;</span>, <span class="at">na =</span> <span class="fu">c</span>(<span class="st">&quot;&quot;</span>, <span class="st">&quot;NA&quot;</span>, <span class="st">&quot;.&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  janitor<span class="sc">::</span><span class="fu">clean_names</span>()</span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>nta_sf <span class="ot">=</span> </span>
-<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>  <span class="fu">st_read</span>(<span class="st">&quot;data/nynta2020.shp&quot;</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>  janitor<span class="sc">::</span><span class="fu">clean_names</span>()</span>
-<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>ct_nta <span class="ot">=</span></span>
-<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>  <span class="fu">st_read</span>(<span class="st">&quot;data/nyct2020wi_26d/nyct2020wi.shp&quot;</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>  janitor<span class="sc">::</span><span class="fu">clean_names</span>() <span class="sc">|&gt;</span> </span>
-<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>  <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span> </span>
-<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">geoid =</span> <span class="fu">as.character</span>(geoid), nta2020)</span>
-<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a></span>
-<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>acs_tract <span class="ot">=</span></span>
-<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a>  <span class="fu">st_read</span>(<span class="st">&quot;data/acs_tract_2024.geojson&quot;</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span> </span>
-<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a>  <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span> </span>
-<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">geoid =</span> GEOID, <span class="at">population =</span> populationE)</span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Download ACS 2020–2024 tract data (ONLY needs one person to use a key and save the data file)</span></span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co"># `eval = FALSE`: does not run when knitting as the data is already saved</span></span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co"># Code chunk included to document analytical process.</span></span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">library</span>(tidycensus)</span>
-<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>acs_tract <span class="ot">=</span> <span class="fu">get_acs</span>(</span>
-<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">geography =</span> <span class="st">&quot;tract&quot;</span>,</span>
-<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">variables =</span> <span class="fu">c</span>(</span>
-<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>    <span class="at">median_rent =</span> <span class="st">&quot;B25064_001&quot;</span>,     <span class="co"># median gross rent ($) (for optional rent check)</span></span>
-<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>    <span class="at">renter_hh   =</span> <span class="st">&quot;B25003_003&quot;</span>,     <span class="co"># renter-occupied households</span></span>
-<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>    <span class="at">population  =</span> <span class="st">&quot;B01003_001&quot;</span>      <span class="co"># total population (per-capita rates)</span></span>
-<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>  ),</span>
-<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>  <span class="at">state =</span> <span class="st">&quot;NY&quot;</span>,</span>
-<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>  <span class="at">county =</span> <span class="fu">c</span>(<span class="st">&quot;Bronx&quot;</span>, <span class="st">&quot;Kings&quot;</span>, <span class="st">&quot;New York&quot;</span>, <span class="st">&quot;Queens&quot;</span>, <span class="st">&quot;Richmond&quot;</span>),</span>
-<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>  <span class="at">year =</span> <span class="dv">2024</span>,</span>
-<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>  <span class="at">output =</span> <span class="st">&quot;wide&quot;</span>,</span>
-<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a>  <span class="at">geometry =</span> <span class="cn">TRUE</span></span>
-<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a>)</span>
-<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a></span>
-<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="fu">st_write</span>(acs_tract, <span class="st">&quot;data/acs_tract_2024.geojson&quot;</span>, <span class="at">delete_dsn =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 </div>
 <div id="cleaning-311-rodent-complaints" class="section level3">
 <h3>2. Cleaning 311 rodent complaints</h3>
@@ -497,43 +345,6 @@ the single “Rodent Bite” record.</li>
 <li>Restricts the data to January 2024–October 2026, the months shared
 by the 311 and StreetEasy data.</li>
 </ol>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>rodent_clean <span class="ot">=</span></span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  rodent_df <span class="sc">|&gt;</span></span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  janitor<span class="sc">::</span><span class="fu">clean_names</span>() <span class="sc">|&gt;</span>                                <span class="co"># standardize col names</span></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="fu">rename</span>(                                                  <span class="co"># rename relabeled 311 col</span></span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>    <span class="at">complaint_type =</span> problem_formerly_complaint_type,</span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>    <span class="at">descriptor =</span> problem_detail_formerly_descriptor</span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="fu">select</span>(<span class="fu">where</span>(<span class="sc">~</span> <span class="sc">!</span><span class="fu">all</span>(<span class="fu">is.na</span>(.x)))) <span class="sc">|&gt;</span>                      <span class="co"># drop empty col</span></span>
-<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>    <span class="at">created_date =</span> <span class="fu">mdy_hms</span>(created_date),                  <span class="co"># text to date-time conversion</span></span>
-<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>    <span class="at">year =</span> <span class="fu">year</span>(created_date),                             <span class="co"># extract year and month</span></span>
-<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>    <span class="at">month =</span> <span class="fu">month</span>(created_date, <span class="at">label =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>    <span class="at">month_date =</span> <span class="fu">floor_date</span>(<span class="fu">as_date</span>(created_date), <span class="st">&quot;month&quot;</span>)</span>
-<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(latitude), <span class="sc">!</span><span class="fu">is.na</span>(longitude)) <span class="sc">|&gt;</span>           <span class="co"># remove complaints with no coords</span></span>
-<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
-<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>    descriptor <span class="sc">%in%</span> <span class="fu">c</span>(                                     <span class="co"># keep selected complaint categories</span></span>
-<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a>      <span class="st">&quot;Rat Sighting&quot;</span>,</span>
-<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a>      <span class="st">&quot;Signs of Rodents&quot;</span>,</span>
-<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a>      <span class="st">&quot;Condition Attracting Rodents&quot;</span>,</span>
-<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a>      <span class="st">&quot;Mouse Sighting&quot;</span></span>
-<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a>    )</span>
-<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a>  <span class="fu">filter</span>(                                                  <span class="co"># Jan 2024 - Oct 2026 filter</span></span>
-<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a>    <span class="fu">as_date</span>(created_date) <span class="sc">&gt;=</span> study_start,</span>
-<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a>    <span class="fu">as_date</span>(created_date) <span class="sc">&lt;=</span> study_end</span>
-<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a>  )</span></code></pre></div>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Check code functionality</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co"># Only 4 residential location types should appear</span></span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>rodent_clean <span class="sc">|&gt;</span> <span class="fu">count</span>(location_type, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co"># Only rodent complaints should appear</span></span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>rodent_clean <span class="sc">|&gt;</span> <span class="fu">count</span>(complaint_type, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co"># Check data coverage</span></span>
-<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="fu">range</span>(<span class="fu">as_date</span>(rodent_clean<span class="sc">$</span>created_date))</span></code></pre></div>
 </div>
 <div id="cleaning-streeteasy-rent-data" class="section level3">
 <h3>3. Cleaning StreetEasy rent data</h3>
@@ -552,27 +363,6 @@ median asking rents, and records how many months had data.</li>
 Averages based on fewer months are unstable, and 4 neighborhoods fall
 below this cutoff.</li>
 </ol>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>rent_long <span class="ot">=</span></span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  median_rent <span class="sc">|&gt;</span></span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="fu">filter</span>(area_type <span class="sc">==</span> <span class="st">&quot;neighborhood&quot;</span>) <span class="sc">|&gt;</span>                  <span class="co"># keep neighborhood-level rows only</span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(                                           <span class="co"># 1 row per neighborhood per month</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">starts_with</span>(<span class="st">&quot;x&quot;</span>),</span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">&quot;month&quot;</span>,</span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>    <span class="at">names_prefix =</span> <span class="st">&quot;x&quot;</span>,</span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">&quot;median_rent&quot;</span></span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">ym</span>(<span class="fu">str_replace</span>(month, <span class="st">&quot;_&quot;</span>, <span class="st">&quot;-&quot;</span>))) <span class="sc">|&gt;</span>     <span class="co"># month label to date</span></span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>  <span class="fu">filter</span>(month <span class="sc">&gt;=</span> study_start, month <span class="sc">&lt;=</span> study_end)        <span class="co"># restrict dates to Jan 2024 - Oct 2026</span></span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a></span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>rent_summary <span class="ot">=</span></span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>  rent_long <span class="sc">|&gt;</span></span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>  <span class="fu">group_by</span>(area_name, borough) <span class="sc">|&gt;</span></span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
-<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>    <span class="at">mean_median_rent =</span> <span class="fu">mean</span>(median_rent, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),   <span class="co"># average of monthly median asking rents</span></span>
-<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>    <span class="at">n_months =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(median_rent)),                  <span class="co"># how many months had data</span></span>
-<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">reliable_rent =</span> n_months <span class="sc">&gt;=</span> <span class="dv">12</span>)                  <span class="co"># flag reliable data</span></span></code></pre></div>
 </div>
 <div id="assigning-complaints-to-neighborhoods" class="section level3">
 <h3>4. Assigning complaints to neighborhoods</h3>
@@ -592,38 +382,6 @@ non-residential NTAs (parks, cemeteries, airports).</li>
 <li>Keeps complaints in residential NTAs only, because non-residential
 areas have no rent to compare against.</li>
 </ol>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Assign each complaint to an NTA, keeping ALL complaints for now</span></span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co"># so we can count how many are lost at each stage.</span></span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>rodent_nta_all <span class="ot">=</span></span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  rodent_clean <span class="sc">|&gt;</span></span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="fu">st_as_sf</span>(<span class="at">coords =</span> <span class="fu">c</span>(<span class="st">&quot;longitude&quot;</span>, <span class="st">&quot;latitude&quot;</span>), <span class="at">crs =</span> <span class="dv">4326</span>, <span class="at">remove =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="fu">st_transform</span>(<span class="fu">st_crs</span>(nta_sf)) <span class="sc">|&gt;</span></span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="fu">st_join</span>(</span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>    nta_sf <span class="sc">|&gt;</span> <span class="fu">select</span>(nta2020, nta_name, boro_name, nta_type),</span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>    <span class="at">join =</span> st_within</span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  <span class="fu">st_drop_geometry</span>()</span>
-<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a></span>
-<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co"># Check: the join should not add or remove any complaints.</span></span>
-<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co"># (If this fails, some points fell inside more than one polygon.)</span></span>
-<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(rodent_nta_all) <span class="sc">==</span> <span class="fu">nrow</span>(rodent_clean))</span>
-<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a></span>
-<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co"># Count how many complaints fall into each category.</span></span>
-<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>rodent_nta_all <span class="sc">|&gt;</span></span>
-<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>    <span class="at">status =</span> <span class="fu">case_when</span>(</span>
-<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a>      <span class="fu">is.na</span>(nta2020)  <span class="sc">~</span> <span class="st">&quot;No polygon match&quot;</span>,</span>
-<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a>      nta_type <span class="sc">!=</span> <span class="st">&quot;0&quot;</span> <span class="sc">~</span> <span class="st">&quot;Non-residential NTA (park, cemetery, airport)&quot;</span>,</span>
-<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a>      <span class="cn">TRUE</span>            <span class="sc">~</span> <span class="st">&quot;Residential NTA (kept)&quot;</span></span>
-<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a>    )</span>
-<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a>  <span class="fu">count</span>(status)</span>
-<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a></span>
-<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a><span class="co"># Keep only complaints in residential NTAs. This is the dataset</span></span>
-<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a><span class="co"># the rest of the analysis uses.</span></span>
-<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a>rodent_nta <span class="ot">=</span></span>
-<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a>  rodent_nta_all <span class="sc">|&gt;</span></span>
-<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a>  <span class="fu">filter</span>(nta_type <span class="sc">==</span> <span class="st">&quot;0&quot;</span>)</span></code></pre></div>
 <p>All 72,286 complaints remaining after cleaning fell inside an NTA
 polygon, so none were lost to the spatial join. Of these, 28 fell in
 non-residential NTAs (parks, cemeteries, and airports) and were excluded
@@ -632,49 +390,6 @@ because these areas have no rent data to compare against. The remaining
 <div id="complaints-remaining-after-each-cleaning-step"
 class="section level4">
 <h4>Complaints remaining after each cleaning step</h4>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>keep_descriptors <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;Rat Sighting&quot;</span>, <span class="st">&quot;Signs of Rodents&quot;</span>, <span class="st">&quot;Condition Attracting Rodents&quot;</span>, <span class="st">&quot;Mouse Sighting&quot;</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>rodent_raw <span class="ot">=</span></span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  rodent_df <span class="sc">|&gt;</span></span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  janitor<span class="sc">::</span><span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="fu">rename</span>(</span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>    <span class="at">complaint_type =</span> problem_formerly_complaint_type,</span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>    <span class="at">descriptor =</span> problem_detail_formerly_descriptor</span>
-<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">created_date =</span> <span class="fu">mdy_hms</span>(created_date))</span>
-<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a></span>
-<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>a1 <span class="ot">=</span> rodent_raw <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(latitude), <span class="sc">!</span><span class="fu">is.na</span>(longitude))</span>
-<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>a2 <span class="ot">=</span> a1 <span class="sc">|&gt;</span> <span class="fu">filter</span>(descriptor <span class="sc">%in%</span> keep_descriptors)</span>
-<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>a3 <span class="ot">=</span> a2 <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="fu">as_date</span>(created_date) <span class="sc">&gt;=</span> study_start,</span>
-<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>                  <span class="fu">as_date</span>(created_date) <span class="sc">&lt;=</span> study_end)</span>
-<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a></span>
-<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(a3) <span class="sc">==</span> <span class="fu">nrow</span>(rodent_clean))</span>
-<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a></span>
-<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>n_in_polygon <span class="ot">=</span> rodent_nta_all <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(nta2020)) <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span>
-<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a></span>
-<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>attrition <span class="ot">=</span></span>
-<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
-<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a>    <span class="at">step =</span> <span class="fu">c</span>(</span>
-<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>      <span class="st">&quot;Raw 311 file (filtered at download to rodent complaints in residential buildings)&quot;</span>,</span>
-<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>      <span class="st">&quot;Has latitude and longitude&quot;</span>,</span>
-<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a>      <span class="st">&quot;One of 4 analysis descriptors&quot;</span>,</span>
-<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a>      <span class="st">&quot;Within study period (Jan 2024 - Oct 2026)&quot;</span>,</span>
-<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a>      <span class="st">&quot;Falls within an NTA polygon&quot;</span>,</span>
-<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a>      <span class="st">&quot;In a residential NTA (analysis dataset)&quot;</span></span>
-<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a>    ),</span>
-<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a>    <span class="at">n_remaining =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(rodent_raw), <span class="fu">nrow</span>(a1), <span class="fu">nrow</span>(a2), <span class="fu">nrow</span>(a3), n_in_polygon, <span class="fu">nrow</span>(rodent_nta))</span>
-<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a>    <span class="at">n_dropped =</span> <span class="fu">lag</span>(n_remaining) <span class="sc">-</span> n_remaining,</span>
-<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a>    <span class="at">pct_of_raw =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> n_remaining <span class="sc">/</span> <span class="fu">first</span>(n_remaining), <span class="dv">1</span>)</span>
-<span id="cb7-36"><a href="#cb7-36" tabindex="-1"></a>  )</span>
-<span id="cb7-37"><a href="#cb7-37" tabindex="-1"></a></span>
-<span id="cb7-38"><a href="#cb7-38" tabindex="-1"></a>attrition <span class="sc">|&gt;</span></span>
-<span id="cb7-39"><a href="#cb7-39" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb7-40"><a href="#cb7-40" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Cleaning step&quot;</span>, <span class="st">&quot;Complaints remaining&quot;</span>, <span class="st">&quot;Dropped at this step&quot;</span>, <span class="st">&quot;% of raw file&quot;</span>),</span>
-<span id="cb7-41"><a href="#cb7-41" tabindex="-1"></a>    <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">&quot;,&quot;</span>),</span>
-<span id="cb7-42"><a href="#cb7-42" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Complaint counts after each cleaning step&quot;</span></span>
-<span id="cb7-43"><a href="#cb7-43" tabindex="-1"></a>  )</span></code></pre></div>
 <table>
 <caption>Complaint counts after each cleaning step</caption>
 <colgroup>
@@ -758,75 +473,8 @@ specific StreetEasy name linked to the same NTA contains it
 Neighborhoods that legitimately share an NTA, like Carroll Gardens,
 Cobble Hill, Gowanus, and Red Hook, are all kept.</li>
 </ol>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>nta_names <span class="ot">=</span></span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  nta_sf <span class="sc">|&gt;</span></span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="fu">filter</span>(nta_type <span class="sc">==</span> <span class="st">&quot;0&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="fu">distinct</span>(nta2020, nta_name, boro_name)</span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a></span>
-<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>se_names <span class="ot">=</span></span>
-<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>  rent_summary <span class="sc">|&gt;</span></span>
-<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>  <span class="fu">filter</span>(reliable_rent) <span class="sc">|&gt;</span></span>
-<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>  <span class="fu">distinct</span>(area_name, borough)</span>
-<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a></span>
-<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>exact_match <span class="ot">=</span></span>
-<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>  se_names <span class="sc">|&gt;</span></span>
-<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>  <span class="fu">inner_join</span>(nta_names, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;area_name&quot;</span> <span class="ot">=</span> <span class="st">&quot;nta_name&quot;</span>, <span class="st">&quot;borough&quot;</span> <span class="ot">=</span> <span class="st">&quot;boro_name&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>  <span class="fu">select</span>(area_name, borough, nta2020) <span class="sc">|&gt;</span></span>
-<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">match_type =</span> <span class="st">&quot;exact&quot;</span>)</span>
-<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a></span>
-<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>se_unmatched <span class="ot">=</span></span>
-<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>  se_names <span class="sc">|&gt;</span></span>
-<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a>  <span class="fu">anti_join</span>(nta_names, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;area_name&quot;</span> <span class="ot">=</span> <span class="st">&quot;nta_name&quot;</span>, <span class="st">&quot;borough&quot;</span> <span class="ot">=</span> <span class="st">&quot;boro_name&quot;</span>))</span>
-<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a></span>
-<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a>substring_match <span class="ot">=</span></span>
-<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a>  se_unmatched <span class="sc">|&gt;</span></span>
-<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a>  <span class="fu">inner_join</span>(nta_names, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;borough&quot;</span> <span class="ot">=</span> <span class="st">&quot;boro_name&quot;</span>), <span class="at">relationship =</span> <span class="st">&quot;many-to-many&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(<span class="fu">str_to_lower</span>(nta_name), <span class="fu">fixed</span>(<span class="fu">str_to_lower</span>(area_name)))) <span class="sc">|&gt;</span></span>
-<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a>  <span class="fu">select</span>(area_name, borough, nta2020) <span class="sc">|&gt;</span></span>
-<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">match_type =</span> <span class="st">&quot;substring&quot;</span>)</span>
-<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a></span>
-<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a>variant_match <span class="ot">=</span></span>
-<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a>  <span class="fu">tribble</span>(</span>
-<span id="cb8-31"><a href="#cb8-31" tabindex="-1"></a>    <span class="sc">~</span>area_name,            <span class="sc">~</span>borough,    <span class="sc">~</span>nta2020,</span>
-<span id="cb8-32"><a href="#cb8-32" tabindex="-1"></a>    <span class="st">&quot;Seagate&quot;</span>,             <span class="st">&quot;Brooklyn&quot;</span>,  <span class="st">&quot;BK1302&quot;</span>,</span>
-<span id="cb8-33"><a href="#cb8-33" tabindex="-1"></a>    <span class="st">&quot;Gramercy Park&quot;</span>,       <span class="st">&quot;Manhattan&quot;</span>, <span class="st">&quot;MN0602&quot;</span>,</span>
-<span id="cb8-34"><a href="#cb8-34" tabindex="-1"></a>    <span class="st">&quot;Stuyvesant Town/PCV&quot;</span>, <span class="st">&quot;Manhattan&quot;</span>, <span class="st">&quot;MN0601&quot;</span>,</span>
-<span id="cb8-35"><a href="#cb8-35" tabindex="-1"></a>    <span class="st">&quot;Central Harlem&quot;</span>,      <span class="st">&quot;Manhattan&quot;</span>, <span class="st">&quot;MN1001&quot;</span>,</span>
-<span id="cb8-36"><a href="#cb8-36" tabindex="-1"></a>    <span class="st">&quot;Central Harlem&quot;</span>,      <span class="st">&quot;Manhattan&quot;</span>, <span class="st">&quot;MN1002&quot;</span>,</span>
-<span id="cb8-37"><a href="#cb8-37" tabindex="-1"></a>    <span class="st">&quot;Midtown East&quot;</span>,        <span class="st">&quot;Manhattan&quot;</span>, <span class="st">&quot;MN0604&quot;</span>,</span>
-<span id="cb8-38"><a href="#cb8-38" tabindex="-1"></a>    <span class="st">&quot;Marble Hill&quot;</span>,         <span class="st">&quot;Manhattan&quot;</span>, <span class="st">&quot;BX0802&quot;</span>,</span>
-<span id="cb8-39"><a href="#cb8-39" tabindex="-1"></a>    <span class="st">&quot;Rockaway All&quot;</span>,        <span class="st">&quot;Queens&quot;</span>,    <span class="st">&quot;QN1401&quot;</span>,</span>
-<span id="cb8-40"><a href="#cb8-40" tabindex="-1"></a>    <span class="st">&quot;Rockaway All&quot;</span>,        <span class="st">&quot;Queens&quot;</span>,    <span class="st">&quot;QN1402&quot;</span>,</span>
-<span id="cb8-41"><a href="#cb8-41" tabindex="-1"></a>    <span class="st">&quot;Rockaway All&quot;</span>,        <span class="st">&quot;Queens&quot;</span>,    <span class="st">&quot;QN1403&quot;</span></span>
-<span id="cb8-42"><a href="#cb8-42" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb8-43"><a href="#cb8-43" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">match_type =</span> <span class="st">&quot;variant&quot;</span>)</span>
-<span id="cb8-44"><a href="#cb8-44" tabindex="-1"></a></span>
-<span id="cb8-45"><a href="#cb8-45" tabindex="-1"></a>se_nta_all <span class="ot">=</span> <span class="fu">bind_rows</span>(exact_match, substring_match, variant_match)</span>
-<span id="cb8-46"><a href="#cb8-46" tabindex="-1"></a></span>
-<span id="cb8-47"><a href="#cb8-47" tabindex="-1"></a>se_nta_lookup <span class="ot">=</span></span>
-<span id="cb8-48"><a href="#cb8-48" tabindex="-1"></a>  se_nta_all <span class="sc">|&gt;</span></span>
-<span id="cb8-49"><a href="#cb8-49" tabindex="-1"></a>  <span class="fu">group_by</span>(nta2020) <span class="sc">|&gt;</span></span>
-<span id="cb8-50"><a href="#cb8-50" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
-<span id="cb8-51"><a href="#cb8-51" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">map_lgl</span>(area_name, \(a) {</span>
-<span id="cb8-52"><a href="#cb8-52" tabindex="-1"></a>      others <span class="ot">=</span> area_name[area_name <span class="sc">!=</span> a]</span>
-<span id="cb8-53"><a href="#cb8-53" tabindex="-1"></a>      <span class="fu">any</span>(<span class="fu">str_detect</span>(<span class="fu">str_to_lower</span>(others), <span class="fu">fixed</span>(<span class="fu">str_to_lower</span>(a))))</span>
-<span id="cb8-54"><a href="#cb8-54" tabindex="-1"></a>    })</span>
-<span id="cb8-55"><a href="#cb8-55" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb8-56"><a href="#cb8-56" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div>
 <div id="ntas-that-share-a-rent-value" class="section level4">
 <h4>NTAs that share a rent value</h4>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Which StreetEasy neighborhoods were matched to MORE than one NTA?</span></span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co"># Those NTAs all receive the same rent value, so they are not</span></span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co"># independent data points in the rent vs. rodent comparison.</span></span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>se_nta_lookup <span class="sc">|&gt;</span></span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  <span class="fu">count</span>(area_name, borough, <span class="at">name =</span> <span class="st">&quot;n_ntas&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>  <span class="fu">filter</span>(n_ntas <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n_ntas)) <span class="sc">|&gt;</span> </span>
-<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;StreetEasy neighborhood&quot;</span>, <span class="st">&quot;Borough&quot;</span>, <span class="st">&quot;NTAs matched&quot;</span>),</span>
-<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;StreetEasy neighborhoods linked to more than one NTA&quot;</span></span>
-<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>  )</span></code></pre></div>
 <table>
 <caption>StreetEasy neighborhoods linked to more than one NTA</caption>
 <thead>
@@ -939,22 +587,6 @@ Cobble Hill, Gowanus, and Red Hook, are all kept.</li>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># How many NTAs are affected in total?</span></span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>se_nta_lookup <span class="sc">|&gt;</span></span>
-<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="fu">group_by</span>(area_name, borough) <span class="sc">|&gt;</span></span>
-<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
-<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
-<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">n_ntas_sharing_rent =</span> <span class="fu">n_distinct</span>(nta2020))</span>
-<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a></span>
-<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co"># Flag NTAs whose rent is shared with at least one other NTA</span></span>
-<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co"># (used later as a sensitivity check on the Rent vs. Rats page)</span></span>
-<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>shared_rent_ntas <span class="ot">=</span></span>
-<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>  se_nta_lookup <span class="sc">|&gt;</span></span>
-<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a>  <span class="fu">group_by</span>(area_name, borough) <span class="sc">|&gt;</span></span>
-<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
-<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
-<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a>  <span class="fu">distinct</span>(nta2020) <span class="sc">|&gt;</span></span>
-<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">shared_rent =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <p>StreetEasy neighborhoods are sometimes larger than NTAs, so 20
 StreetEasy neighborhoods (e.g., Astoria, East Flatbush, Upper East Side)
 were matched to more than one NTA. As a result, 50 of the 161 NTAs with
@@ -969,13 +601,6 @@ href="Rats_and_Rent.html">Rent vs. Rats</a>).</p>
 </div>
 <div id="ntas-with-no-rent-data" class="section level4">
 <h4>NTAs with no rent data</h4>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>nta_names <span class="sc">|&gt;</span></span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="fu">anti_join</span>(se_nta_lookup, <span class="at">by =</span> <span class="st">&quot;nta2020&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="fu">count</span>(boro_name) <span class="sc">|&gt;</span> </span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Borough&quot;</span>, <span class="st">&quot;NTAs with no rent data&quot;</span>),</span>
-<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Residential NTAs with no matching StreetEasy neighborhood&quot;</span></span>
-<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>  )</span></code></pre></div>
 <table>
 <caption>Residential NTAs with no matching StreetEasy
 neighborhood</caption>
@@ -1028,43 +653,6 @@ its linked StreetEasy neighborhoods. Months where none of the linked
 neighborhoods have data are left missing instead of being set to
 zero.</li>
 </ol>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co"># Whole period average rents per NTA</span></span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>rent_nta_period <span class="ot">=</span></span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  se_nta_lookup <span class="sc">|&gt;</span></span>
-<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
-<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>    rent_summary <span class="sc">|&gt;</span>  <span class="fu">select</span>(area_name, borough, mean_median_rent),</span>
-<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;area_name&quot;</span>, <span class="st">&quot;borough&quot;</span>)</span>
-<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>  <span class="fu">group_by</span>(nta2020) <span class="sc">|&gt;</span></span>
-<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
-<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>    <span class="at">avg_asking_rent =</span> <span class="fu">mean</span>(mean_median_rent),</span>
-<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>    <span class="at">n_se_neighborhoods =</span> <span class="fu">n_distinct</span>(area_name),</span>
-<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a>    <span class="at">match_types =</span> <span class="fu">str_c</span>(<span class="fu">sort</span>(<span class="fu">unique</span>(match_type)), <span class="at">collapse =</span> <span class="st">&quot;, &quot;</span>),</span>
-<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a>  )</span>
-<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a></span>
-<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a><span class="co"># Monthly average rents per NTA</span></span>
-<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a>rent_nta_monthly <span class="ot">=</span></span>
-<span id="cb12-18"><a href="#cb12-18" tabindex="-1"></a>  rent_long <span class="sc">|&gt;</span></span>
-<span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
-<span id="cb12-20"><a href="#cb12-20" tabindex="-1"></a>    se_nta_lookup,</span>
-<span id="cb12-21"><a href="#cb12-21" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;area_name&quot;</span>, <span class="st">&quot;borough&quot;</span>),</span>
-<span id="cb12-22"><a href="#cb12-22" tabindex="-1"></a>    <span class="at">relationship =</span> <span class="st">&quot;many-to-many&quot;</span></span>
-<span id="cb12-23"><a href="#cb12-23" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb12-24"><a href="#cb12-24" tabindex="-1"></a>  <span class="fu">group_by</span>(nta2020, <span class="at">month_date =</span> month) <span class="sc">|&gt;</span></span>
-<span id="cb12-25"><a href="#cb12-25" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
-<span id="cb12-26"><a href="#cb12-26" tabindex="-1"></a>    <span class="at">avg_asking_rent =</span> <span class="cf">if</span> (<span class="fu">all</span>(<span class="fu">is.na</span>(median_rent))) <span class="cn">NA_real_</span> <span class="cf">else</span> <span class="fu">mean</span>(median_rent, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb12-27"><a href="#cb12-27" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb12-28"><a href="#cb12-28" tabindex="-1"></a>  )</span></code></pre></div>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co"># NTA-months with no rent</span></span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>no_rent <span class="ot">=</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(rent_nta_monthly<span class="sc">$</span>avg_asking_rent))</span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a></span>
-<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co"># NTAs averaging 2+ StreetEasy neighbourhoods</span></span>
-<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="fu">count</span>(rent_nta_period, n_se_neighborhoods) <span class="sc">|&gt;</span></span>
-<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;StreetEasy neighbourhoods per NTA&quot;</span>, <span class="st">&quot;Number of NTAs&quot;</span>),</span>
-<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Number of StreetEasy neighbourhoods averaged to calculate each NTA&#39;s rent&quot;</span></span>
-<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>  )</span></code></pre></div>
 <table>
 <caption>Number of StreetEasy neighbourhoods averaged to calculate each
 NTA’s rent</caption>
@@ -1115,16 +703,6 @@ top of the page.</li>
 <li>Links the two by census tract code and adds up the population of all
 tracts within each NTA.</li>
 </ol>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>pop_nta <span class="ot">=</span></span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  acs_tract <span class="sc">|&gt;</span></span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="fu">inner_join</span>(ct_nta, <span class="at">by =</span> <span class="st">&quot;geoid&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="fu">group_by</span>(nta2020) <span class="sc">|&gt;</span></span>
-<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
-<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>    <span class="at">population =</span> <span class="fu">sum</span>(population, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>    <span class="at">n_tracts =</span> <span class="fu">n</span>(),</span>
-<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>  <span class="fu">semi_join</span>(nta_names, <span class="at">by =</span> <span class="st">&quot;nta2020&quot;</span>)</span></code></pre></div>
 </div>
 <div id="final-analysis-datasets" class="section level3">
 <h3>7. Final analysis datasets</h3>
@@ -1157,14 +735,6 @@ density.</li>
 October 2026), used to make sure every NTA has a row for every
 month.</li>
 </ol>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>nta_info <span class="ot">=</span></span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  nta_sf <span class="sc">|&gt;</span></span>
-<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="fu">filter</span>(nta_type <span class="sc">==</span> <span class="st">&quot;0&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">area_sq_mi =</span> <span class="fu">as.numeric</span>(<span class="fu">st_area</span>(geometry)) <span class="sc">/</span> <span class="dv">27878400</span>) <span class="sc">|&gt;</span></span>
-<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
-<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>  <span class="fu">select</span>(nta2020, nta_name, boro_name, area_sq_mi)</span>
-<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a></span>
-<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>study_months <span class="ot">=</span> <span class="fu">seq</span>(study_start, <span class="fu">floor_date</span>(study_end, <span class="st">&quot;month&quot;</span>), <span class="at">by =</span> <span class="st">&quot;month&quot;</span>)</span></code></pre></div>
 </div>
 <div id="period-dataset-one-row-per-nta" class="section level4">
 <h4>Period dataset (one row per NTA)</h4>
@@ -1185,29 +755,6 @@ NTA has rent data, which excludes Staten Island and a few others) and
 unstable). No NTA fell below 1,000 residents, so no NTAs were excluded
 for small population.</li>
 </ol>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>master_period <span class="ot">=</span></span>
-<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  nta_info <span class="sc">|&gt;</span></span>
-<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
-<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>    rodent_nta <span class="sc">|&gt;</span></span>
-<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>      <span class="fu">group_by</span>(nta2020) <span class="sc">|&gt;</span></span>
-<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>      <span class="fu">summarize</span>(</span>
-<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>        <span class="at">n_complaints =</span> <span class="fu">n</span>(),</span>
-<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>        <span class="at">n_buildings =</span> <span class="fu">n_distinct</span>(bbl, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a>        <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a>      ),</span>
-<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">&quot;nta2020&quot;</span></span>
-<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a>  <span class="fu">replace_na</span>(<span class="fu">list</span>(<span class="at">n_complaints =</span> <span class="dv">0</span>, <span class="at">n_buildings =</span> <span class="dv">0</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a>  <span class="fu">left_join</span>(pop_nta, <span class="at">by =</span> <span class="st">&quot;nta2020&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a>  <span class="fu">left_join</span>(rent_nta_period, <span class="at">by =</span> <span class="st">&quot;nta2020&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a>    <span class="at">n_months            =</span> <span class="fu">length</span>(study_months),</span>
-<span id="cb16-18"><a href="#cb16-18" tabindex="-1"></a>    <span class="at">complaints_per_1000 =</span> n_complaints <span class="sc">/</span> population <span class="sc">*</span> <span class="dv">1000</span>,</span>
-<span id="cb16-19"><a href="#cb16-19" tabindex="-1"></a>    <span class="at">bldgs_per_1000      =</span> n_buildings <span class="sc">/</span> population <span class="sc">*</span> <span class="dv">1000</span>,</span>
-<span id="cb16-20"><a href="#cb16-20" tabindex="-1"></a>    <span class="at">pop_density         =</span> population <span class="sc">/</span> area_sq_mi,</span>
-<span id="cb16-21"><a href="#cb16-21" tabindex="-1"></a>    <span class="at">has_rent            =</span> <span class="sc">!</span><span class="fu">is.na</span>(avg_asking_rent),</span>
-<span id="cb16-22"><a href="#cb16-22" tabindex="-1"></a>    <span class="at">small_pop           =</span> population <span class="sc">&lt;</span> <span class="dv">1000</span></span>
-<span id="cb16-23"><a href="#cb16-23" tabindex="-1"></a>  )</span></code></pre></div>
 </div>
 <div id="monthly-dataset-one-row-per-nta-per-month"
 class="section level4">
@@ -1226,27 +773,6 @@ residents. Population is a single value per NTA, so it does not change
 over the study period.</li>
 <li>Extracts year and month for the heatmap.</li>
 </ol>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>master_monthly <span class="ot">=</span></span>
-<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  <span class="fu">expand_grid</span>(<span class="at">nta2020 =</span> nta_info<span class="sc">$</span>nta2020, <span class="at">month_date =</span> study_months) <span class="sc">|&gt;</span></span>
-<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="fu">left_join</span>(nta_info <span class="sc">|&gt;</span> <span class="fu">select</span>(nta2020, nta_name, boro_name), <span class="at">by =</span> <span class="st">&quot;nta2020&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
-<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>    rodent_nta <span class="sc">|&gt;</span></span>
-<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>      <span class="fu">group_by</span>(nta2020, month_date) <span class="sc">|&gt;</span></span>
-<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>      <span class="fu">summarize</span>(</span>
-<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a>        <span class="at">n_complaints =</span> <span class="fu">n</span>(),</span>
-<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a>        <span class="at">n_buildings =</span> <span class="fu">n_distinct</span>(bbl, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a>        <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a>      ),</span>
-<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;nta2020&quot;</span>, <span class="st">&quot;month_date&quot;</span>)</span>
-<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a>  <span class="fu">replace_na</span>(<span class="fu">list</span>(<span class="at">n_complaints =</span> <span class="dv">0</span>, <span class="at">n_buildings =</span> <span class="dv">0</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a>  <span class="fu">left_join</span>(rent_nta_monthly, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;nta2020&quot;</span>, <span class="st">&quot;month_date&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a>  <span class="fu">left_join</span>(pop_nta <span class="sc">|&gt;</span> <span class="fu">select</span>(nta2020, population), <span class="at">by =</span> <span class="st">&quot;nta2020&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-17"><a href="#cb17-17" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a>    <span class="at">year  =</span> <span class="fu">year</span>(month_date),</span>
-<span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a>    <span class="at">month =</span> <span class="fu">month</span>(month_date, <span class="at">label =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb17-20"><a href="#cb17-20" tabindex="-1"></a>    <span class="at">complaints_per_1000 =</span> n_complaints <span class="sc">/</span> population <span class="sc">*</span> <span class="dv">1000</span></span>
-<span id="cb17-21"><a href="#cb17-21" tabindex="-1"></a>  )</span></code></pre></div>
 </div>
 <div id="annual-dataset-one-row-per-nta-per-year"
 class="section level4">
@@ -1272,57 +798,12 @@ complaints are set to 0.</li>
 version (annual rate divided by number of months) so that 2026 can be
 compared with full years.</li>
 </ol>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>rodent_annual <span class="ot">=</span></span>
-<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  rodent_nta <span class="sc">|&gt;</span></span>
-<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">year =</span> <span class="fu">year</span>(month_date)) <span class="sc">|&gt;</span></span>
-<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="fu">group_by</span>(nta2020, year) <span class="sc">|&gt;</span></span>
-<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
-<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>    <span class="at">n_complaints =</span> <span class="fu">n</span>(),</span>
-<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>    <span class="at">n_buildings =</span> <span class="fu">n_distinct</span>(bbl, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>  )</span>
-<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a></span>
-<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>rent_annual <span class="ot">=</span></span>
-<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a>  rent_nta_monthly <span class="sc">|&gt;</span></span>
-<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">year =</span> <span class="fu">year</span>(month_date)) <span class="sc">|&gt;</span></span>
-<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a>  <span class="fu">group_by</span>(nta2020, year) <span class="sc">|&gt;</span></span>
-<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
-<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a>    <span class="at">n_rent_months   =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(avg_asking_rent)),</span>
-<span id="cb18-17"><a href="#cb18-17" tabindex="-1"></a>    <span class="at">avg_asking_rent =</span> <span class="cf">if</span> (<span class="fu">all</span>(<span class="fu">is.na</span>(avg_asking_rent))) <span class="cn">NA_real_</span></span>
-<span id="cb18-18"><a href="#cb18-18" tabindex="-1"></a>                      <span class="cf">else</span> <span class="fu">mean</span>(avg_asking_rent, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb18-19"><a href="#cb18-19" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb18-20"><a href="#cb18-20" tabindex="-1"></a>  )</span>
-<span id="cb18-21"><a href="#cb18-21" tabindex="-1"></a></span>
-<span id="cb18-22"><a href="#cb18-22" tabindex="-1"></a>master_annual <span class="ot">=</span></span>
-<span id="cb18-23"><a href="#cb18-23" tabindex="-1"></a>  <span class="fu">expand_grid</span>(<span class="at">nta2020 =</span> nta_info<span class="sc">$</span>nta2020, <span class="at">year =</span> <span class="fu">unique</span>(<span class="fu">year</span>(study_months))) <span class="sc">|&gt;</span></span>
-<span id="cb18-24"><a href="#cb18-24" tabindex="-1"></a>  <span class="fu">left_join</span>(nta_info <span class="sc">|&gt;</span> <span class="fu">select</span>(nta2020, nta_name, boro_name), <span class="at">by =</span> <span class="st">&quot;nta2020&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb18-25"><a href="#cb18-25" tabindex="-1"></a>  <span class="fu">left_join</span>(rodent_annual, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;nta2020&quot;</span>, <span class="st">&quot;year&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb18-26"><a href="#cb18-26" tabindex="-1"></a>  <span class="fu">replace_na</span>(<span class="fu">list</span>(<span class="at">n_complaints =</span> <span class="dv">0</span>, <span class="at">n_buildings =</span> <span class="dv">0</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb18-27"><a href="#cb18-27" tabindex="-1"></a>  <span class="fu">left_join</span>(rent_annual, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;nta2020&quot;</span>, <span class="st">&quot;year&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb18-28"><a href="#cb18-28" tabindex="-1"></a>  <span class="fu">left_join</span>(pop_nta <span class="sc">|&gt;</span> <span class="fu">select</span>(nta2020, population), <span class="at">by =</span> <span class="st">&quot;nta2020&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb18-29"><a href="#cb18-29" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb18-30"><a href="#cb18-30" tabindex="-1"></a>    <span class="at">n_months_in_year =</span> <span class="fu">if_else</span>(year <span class="sc">==</span> <span class="fu">year</span>(study_end), <span class="fu">month</span>(study_end), <span class="dv">12</span><span class="dt">L</span>),</span>
-<span id="cb18-31"><a href="#cb18-31" tabindex="-1"></a>    <span class="at">partial_year =</span> n_months_in_year <span class="sc">&lt;</span> <span class="dv">12</span>,</span>
-<span id="cb18-32"><a href="#cb18-32" tabindex="-1"></a>    <span class="at">complaints_per_1000 =</span> n_complaints <span class="sc">/</span> population <span class="sc">*</span> <span class="dv">1000</span>,</span>
-<span id="cb18-33"><a href="#cb18-33" tabindex="-1"></a>    <span class="at">monthly_rate_per_1000 =</span> complaints_per_1000 <span class="sc">/</span> n_months_in_year</span>
-<span id="cb18-34"><a href="#cb18-34" tabindex="-1"></a>  )</span></code></pre></div>
 </div>
 </div>
 <div id="saving-the-datasets" class="section level3">
 <h3>8. Saving the datasets</h3>
 <p>The other pages of this site load these files instead of rerunning
 the cleaning.</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">&quot;data/clean&quot;</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a></span>
-<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="fu">write_csv</span>(master_period,    <span class="st">&quot;data/clean/master_period.csv&quot;</span>)</span>
-<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="fu">write_csv</span>(master_monthly,   <span class="st">&quot;data/clean/master_monthly.csv&quot;</span>)</span>
-<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="fu">write_csv</span>(master_annual,    <span class="st">&quot;data/clean/master_annual.csv&quot;</span>)</span>
-<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a><span class="fu">write_csv</span>(shared_rent_ntas, <span class="st">&quot;data/clean/shared_rent_ntas.csv&quot;</span>)</span>
-<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a></span>
-<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a><span class="co"># Complaint-level data (only the columns other pages need, to keep the file small)</span></span>
-<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a>rodent_nta <span class="sc">|&gt;</span></span>
-<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a>  <span class="fu">select</span>(unique_key, created_date, month_date, descriptor, bbl, nta2020, nta_name, boro_name) <span class="sc">|&gt;</span></span>
-<span id="cb19-11"><a href="#cb19-11" tabindex="-1"></a>  <span class="fu">write_csv</span>(<span class="st">&quot;data/clean/rodent_nta.csv&quot;</span>)</span></code></pre></div>
 </div>
 <div id="data-checks" class="section level3">
 <h3>9. Data checks</h3>
@@ -1330,14 +811,6 @@ the cleaning.</p>
 <summary>
 Show data checks
 </summary>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="co"># No duplicate complaints</span></span>
-<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">n_distinct</span>(rodent_nta<span class="sc">$</span>unique_key) <span class="sc">==</span> <span class="fu">nrow</span>(rodent_nta))</span>
-<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a></span>
-<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a><span class="co"># Complaints per month</span></span>
-<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>rodent_nta <span class="sc">|&gt;</span></span>
-<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>  <span class="fu">count</span>(month_date) <span class="sc">|&gt;</span></span>
-<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
-<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">n =</span> <span class="cn">Inf</span>)</span></code></pre></div>
 <pre><code>## # A tibble: 34 × 2
 ##    month_date     n
 ##    &lt;date&gt;     &lt;int&gt;
@@ -1375,22 +848,8 @@ Show data checks
 ## 32 2026-08-01  2281
 ## 33 2026-09-01  1850
 ## 34 2026-10-01  1871</code></pre>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="co"># Share of final complaints with no BBL (affects building counts only)</span></span>
-<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">is.na</span>(rodent_nta<span class="sc">$</span>bbl))</span></code></pre></div>
 <pre><code>## [1] 0.01187412</code></pre>
-<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="fu">stopifnot</span>(                                               <span class="co"># Stops document from knitting if any of these are false:</span></span>
-<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>  <span class="fu">nrow</span>(master_period)  <span class="sc">==</span> <span class="dv">197</span>,                           <span class="co"># Period dataset has 197 rows, 1 per residential NTA.</span></span>
-<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>  <span class="fu">nrow</span>(master_monthly) <span class="sc">==</span> <span class="dv">197</span> <span class="sc">*</span> <span class="fu">length</span>(study_months),    <span class="co"># Monthly dataset has 197 x 34 rows (no missing NTA-month)</span></span>
-<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>  <span class="fu">nrow</span>(master_annual)  <span class="sc">==</span> <span class="dv">197</span> <span class="sc">*</span> <span class="dv">3</span>,                       <span class="co"># Annual dataset has 197 x 3 rows (no missing NTA-year)</span></span>
-<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>  <span class="fu">sum</span>(master_period<span class="sc">$</span>n_complaints) <span class="sc">==</span> <span class="fu">nrow</span>(rodent_nta),   <span class="co"># Complaint total in period data = # of complaints in clean data</span></span>
-<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a>  <span class="fu">sum</span>(master_annual<span class="sc">$</span>n_complaints) <span class="sc">==</span> <span class="fu">nrow</span>(rodent_nta)    <span class="co"># Complaint total in annual data = # of complaints in clean data</span></span>
-<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a>)</span>
-<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a></span>
-<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a><span class="fu">sum</span>(master_period<span class="sc">$</span>population, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)              <span class="co"># Total population should be around 8.3-8.5 million</span></span></code></pre></div>
 <pre><code>## [1] 8475754</code></pre>
-<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="fu">count</span>(master_period, boro_name, has_rent) <span class="sc">|&gt;</span>             <span class="co"># Which NTAs have rent data by borough</span></span>
-<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
-<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">n =</span> <span class="cn">Inf</span>)</span></code></pre></div>
 <pre><code>## # A tibble: 9 × 3
 ##   boro_name     has_rent     n
 ##   &lt;chr&gt;         &lt;lgl&gt;    &lt;int&gt;
@@ -1403,45 +862,26 @@ Show data checks
 ## 7 Queens        FALSE        4
 ## 8 Queens        TRUE        55
 ## 9 Staten Island FALSE       16</code></pre>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>master_period <span class="sc">|&gt;</span>                                         <span class="co"># NTAs with missing, zero, or very small populations</span></span>
-<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(population) <span class="sc">|</span> population <span class="sc">==</span> <span class="dv">0</span> <span class="sc">|</span> small_pop) <span class="sc">|&gt;</span></span>
-<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a>  <span class="fu">select</span>(nta_name, boro_name, population, n_complaints) <span class="sc">|&gt;</span></span>
-<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
-<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">n =</span> <span class="cn">Inf</span>)</span></code></pre></div>
 <pre><code>## # A tibble: 0 × 4
-## # ℹ 4 variables: nta_name &lt;chr&gt;, boro_name &lt;chr&gt;, population &lt;dbl&gt;,
-## #   n_complaints &lt;int&gt;</code></pre>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(master_period<span class="sc">$</span>pop_density, master_period<span class="sc">$</span>population <span class="sc">/</span> master_period<span class="sc">$</span>area_sq_mi)))</span>
-<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a></span>
-<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a>master_period <span class="sc">|&gt;</span></span>
-<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(pop_density)) <span class="sc">|&gt;</span></span>
-<span id="cb30-5"><a href="#cb30-5" tabindex="-1"></a>  <span class="fu">select</span>(nta_name, boro_name, population, area_sq_mi, pop_density) <span class="sc">|&gt;</span></span>
-<span id="cb30-6"><a href="#cb30-6" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
-<span id="cb30-7"><a href="#cb30-7" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">5</span>)</span></code></pre></div>
+## # ℹ 4 variables: nta_name &lt;chr&gt;, boro_name &lt;chr&gt;, population &lt;dbl&gt;, n_complaints &lt;int&gt;</code></pre>
 <pre><code>## # A tibble: 197 × 5
-##   nta_name                           boro_name population area_sq_mi pop_density
-##   &lt;chr&gt;                              &lt;chr&gt;          &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;
-## 1 Upper East Side-Yorkville          Manhattan      78549      0.489     160486.
-## 2 Upper West Side-Lincoln Square     Manhattan      69909      0.567     123372.
-## 3 Fordham Heights                    Bronx          30863      0.265     116602.
-## 4 Upper West Side (Central)          Manhattan     101153      0.911     110976.
-## 5 Stuyvesant Town-Peter Cooper Vill… Manhattan      22040      0.200     110202.
+##   nta_name                             boro_name population area_sq_mi pop_density
+##   &lt;chr&gt;                                &lt;chr&gt;          &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;
+## 1 Upper East Side-Yorkville            Manhattan      78549      0.489     160486.
+## 2 Upper West Side-Lincoln Square       Manhattan      69909      0.567     123372.
+## 3 Fordham Heights                      Bronx          30863      0.265     116602.
+## 4 Upper West Side (Central)            Manhattan     101153      0.911     110976.
+## 5 Stuyvesant Town-Peter Cooper Village Manhattan      22040      0.200     110202.
 ## # ℹ 192 more rows</code></pre>
-<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>master_period <span class="sc">|&gt;</span></span>
-<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>  <span class="fu">arrange</span>(pop_density) <span class="sc">|&gt;</span></span>
-<span id="cb32-3"><a href="#cb32-3" tabindex="-1"></a>  <span class="fu">select</span>(nta_name, boro_name, population, area_sq_mi, pop_density) <span class="sc">|&gt;</span></span>
-<span id="cb32-4"><a href="#cb32-4" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
-<span id="cb32-5"><a href="#cb32-5" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">5</span>)</span></code></pre></div>
 <pre><code>## # A tibble: 197 × 5
-##   nta_name                           boro_name population area_sq_mi pop_density
-##   &lt;chr&gt;                              &lt;chr&gt;          &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;
-## 1 Tottenville-Charleston             Staten I…      17425       4.55       3832.
-## 2 Todt Hill-Emerson Hill-Lighthouse… Staten I…      33910       6.68       5074.
-## 3 New Springville-Willowbrook-Bulls… Staten I…      42601       7.51       5672.
-## 4 Annadale-Huguenot-Prince&#39;s Bay-Wo… Staten I…      42159       6.47       6514.
-## 5 Hunts Point                        Bronx          14219       1.62       8802.
+##   nta_name                                             boro_name     population area_sq_mi pop_density
+##   &lt;chr&gt;                                                &lt;chr&gt;              &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;
+## 1 Tottenville-Charleston                               Staten Island      17425       4.55       3832.
+## 2 Todt Hill-Emerson Hill-Lighthouse Hill-Manor Heights Staten Island      33910       6.68       5074.
+## 3 New Springville-Willowbrook-Bulls Head-Travis        Staten Island      42601       7.51       5672.
+## 4 Annadale-Huguenot-Prince&#39;s Bay-Woodrow               Staten Island      42159       6.47       6514.
+## 5 Hunts Point                                          Bronx              14219       1.62       8802.
 ## # ℹ 192 more rows</code></pre>
-<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a><span class="fu">summary</span>(master_period<span class="sc">$</span>pop_density)</span></code></pre></div>
 <pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
 ##    3832   25809   41064   47055   65828  160486</code></pre>
 </details>
