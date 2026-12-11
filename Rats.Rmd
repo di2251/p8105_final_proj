@@ -22,7 +22,7 @@ master_sf =
 ```
 
 ::: {.well .text-center}
-### **Rats**
+### **<span style="display:inline-block; transform:scaleX(-1);">🐀</span> Rats 🐀**
 
 #### The New York rat situation
 :::

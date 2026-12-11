@@ -23,7 +23,7 @@ master_sf =
 
 ::: {.well .text-center}
 
-### **Rats and Rent**
+### **🐭 Rats and Rent 🐭**
 
 #### *A few pressing questions...*
 

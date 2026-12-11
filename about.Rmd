@@ -14,7 +14,7 @@ We are four graduating students who want to stay in New York City post-grad and 
 
 :::: {.col-sm-6}
 ::: {.well}
-#### Dhriti Iyer
+#### Dhriti Iyer 🐭
 
 **Population and Family Health**
 
@@ -24,7 +24,7 @@ We are four graduating students who want to stay in New York City post-grad and 
 
 :::: {.col-sm-6}
 ::: {.well}
-#### Shaka Ramanathan
+#### Shaka Ramanathan 🐭
 
 **Population and Family Health**
 
@@ -38,21 +38,21 @@ We are four graduating students who want to stay in New York City post-grad and 
 
 :::: {.col-sm-6}
 ::: {.well}
-#### Michelle Jerry
+#### Michelle Jerry 🐭
 
 **Epidemiology**
 
-*Comparative Effectiveness Outcomes Research*
+*Comparative Effectiveness and Outcomes Research*
 :::
 ::::
 
 :::: {.col-sm-6}
 ::: {.well}
-#### Anya Jacoby
+#### Anya Jacoby 🐭
 
 **Epidemiology**
 
-*Comparative Effectiveness Outcomes Research*
+*Comparative Effectiveness and Outcomes Research*
 :::
 ::::
 
