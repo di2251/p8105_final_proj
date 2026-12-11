@@ -20,9 +20,9 @@ sp = cor.test(rent_dat$avg_asking_rent, rent_dat$complaints_per_1000, method = "
 ```
 
 ::: {.jumbotron .text-center}
-## The NYC Rat Race
+### The NYC Rat Race
 
-### Does higher rent buy you a rat-free NYC?
+#### Does higher rent buy you a rat-free NYC?
 :::
 
 ::: {.text-center}
@@ -84,10 +84,12 @@ Across `r nrow(rent_dat)` neighborhoods, rent and complaint rates are not clearl
 
 -----
 
+::: {.text-center}
 [Read the full report](report.html){.btn .btn-primary}
 [Explore the rat data](Rats.html){.btn .btn-default}
 [Rent vs. Rats](Rats_and_Rent.html){.btn .btn-default}
 [GitHub repo](https://github.com/di2251/p8105_final_proj){.btn .btn-default}
+:::
 
 -----
 
