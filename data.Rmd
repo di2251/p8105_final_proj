@@ -360,6 +360,10 @@ se_nta_lookup |>
     caption = "StreetEasy neighborhoods linked to more than one NTA"
   )
 
+```
+
+```{r shared_rent_ntas}
+
 # How many NTAs are affected in total?
 se_nta_lookup |>
   group_by(area_name, borough) |>
@@ -376,6 +380,7 @@ shared_rent_ntas =
   ungroup() |>
   distinct(nta2020) |>
   mutate(shared_rent = TRUE)
+
 ```
 
 StreetEasy neighborhoods are sometimes larger than NTAs, so 20 StreetEasy neighborhoods (e.g., Astoria, East Flatbush, Upper East Side) were matched to more than one NTA. As a result, 50 of the 161 NTAs with rent data share an identical rent value with at least one other NTA. (The 161 is the 197 residential NTAs minus the 36 with no StreetEasy match.) These NTAs have different complaint rates but the same rent value, so they are not fully independent observations in the rent comparison. We keep these NTAs in the main analysis, since dropping them would remove nearly a third of the data, and repeat the rent analysis without them as a sensitivity check (see [Rent vs. Rats](Rats_and_Rent.html)).

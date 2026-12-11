@@ -159,6 +159,28 @@ pal = colorFactor(
   levels = c(rent_labels, "No rent data")
 )
 
+size_breaks = c(5, 10, 20, 40)
+max_d = 2 * sqrt(max(size_breaks)) * 1.5
+
+size_legend = str_c(
+  "<strong>Complaints per<br>1,000 residents</strong><br>",
+  str_c(
+    map_chr(size_breaks, \(v) {
+      d = 2 * sqrt(v) * 1.5
+      str_c(
+        "<div style='display:flex;align-items:center;margin:4px 0;'>",
+          "<div style='width:", max_d, "px;display:flex;justify-content:center;margin-right:8px;'>",
+            "<div style='width:", d, "px;height:", d, "px;border-radius:50%;",
+            "background:#e7298a;opacity:0.8;border:1px solid white;'></div>",
+          "</div>",
+          v,
+        "</div>"
+      )
+    }),
+    collapse = ""
+  )
+)
+
 leaflet() |> 
   addProviderTiles(providers$Esri.WorldGrayCanvas) |> 
   addPolygons(
@@ -179,6 +201,11 @@ leaflet() |>
     pal = pal, values = rent_ll$rent_bin,
     title = "Average asking rent",
     position = "bottomright", opacity = 0.9
+  ) |> 
+  addControl(
+    html = size_legend,
+    position = "bottomleft",
+    className = "info legend"
   )
 ```
 

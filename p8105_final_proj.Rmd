@@ -353,14 +353,11 @@ nta_names |>
 
 ### 1.7 Summarizing rodent complaints by neighborhood
 
-After cleaning and spatial assignment, 72,258 complaints remain across the 197 residential NTAs. Each complaint is summarized by neighborhood in three ways, one for each type of analysis.
+After cleaning and spatial assignment, 72,258 complaints remain across the 197 residential NTAs.
 
 The code below:
 
 1. Adds month_date variable: the month and year of each complaint (e.g. March 17, 2025 → March 1, 2025), so complaints can be grouped by month.
-2. Counts complaints and distinct buildings (BBLs) for each NTA and each of the four complaint categories over the whole study period. Categories with no complaints in an NTA are recorded as 0 rather than left missing.
-3. Counts complaints and distinct buildings for each NTA across all four categories. A building is counted once even if it had complaints in several categories, so this is calculated separately rather than by adding up the category totals. 
-4. Counts complaints and distinct buildings for each NTA in each of the 34 study months. Months with no complaints are recorded as 0. Used for the seasonal and borough trend analyses.
 
 ```{r 311_neighborhoods}
 rodent_nta =
