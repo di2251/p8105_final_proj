@@ -816,7 +816,7 @@ ggplot(scatter_data, aes(x = avg_asking_rent, y = complaints_per_1000)) +
   geom_smooth(method = "lm", color = "black") +       # one overall trend line with confidence band
   scale_x_continuous(labels = scales::dollar) +
   labs(
-    title = "Figure 5. Rodent complaint rates vs. median asking rent, by NTA",
+    title = "Figure 1. Rodent complaint rates vs. median asking rent, by NTA",
     x = "Average median asking rent (Jan 2024 - Oct 2026)",
     y = "Rodent complaints per 1,000 residents",
     color = "Borough"
@@ -990,7 +990,7 @@ ggplot(descriptor_counts, aes(x = n, y = descriptor)) +
     expand = expansion(mult = c(0, 0.3))        # Add room for labels
   ) +
   labs(
-    title = "Figure 1. What are New Yorkers reporting?", 
+    title = "Figure 2. What are New Yorkers reporting?", 
     subtitle = "Residential rodent complaints to 311, Jan 2024 - Oct 2026",
     x = "Number of distinct 311 complaints",
     y = NULL, 
@@ -1030,7 +1030,7 @@ ggplot(heatmap_data, aes(x = month, y = year, fill = n_complaints)) +
   ) +
   scale_y_discrete(limits = rev) + 
   labs(
-    title = "Figure 2. When are rats being reported?",
+    title = "Figure 3. When are rats being reported?",
     subtitle = "Citywide residential rodent complaints by month",
     x = NULL, y = NULL,
     caption = "Grey = outside the study period (data ends Oct 2026)."
@@ -1063,7 +1063,7 @@ ggplot() +
   geom_sf(data = map_data, aes(fill = rate_bin), color = "white", linewidth = 0.15) +
   scale_fill_brewer(palette = "RdPu", name = "Complaints per\n1,000 residents") +
     labs(
-    title = "Figure 3. Where are rodent complaints concentrated?",
+    title = "Figure 4. Where are rodent complaints concentrated?",
     subtitle = "Residential rodent complaints to 311 per 1,000 residents, Jan 2024 - Oct 2026",
     caption = "Grey areas are parks, cemeteries, airports, and other non-residential areas.\nRates reflect resident reports, not the number of rats."
   ) +
@@ -1103,7 +1103,7 @@ ggplot(borough_monthly, aes(x = month_date, y = complaints_per_1000, color = bor
     name = NULL
   ) +
   labs(
-    title = "Figure 4. How does the problem differ across boroughs?",
+    title = "Figure 5. How does the problem differ across boroughs?",
     subtitle = "Monthly residential rodent complaints per 1,000 residents, Jan 2024 - Oct 2026",
     x = NULL,
     y = "Complaints per 1,000 residents"

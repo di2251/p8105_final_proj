@@ -1481,7 +1481,7 @@ still use all 197 NTAs.</p>
 <span id="cb57-10"><a href="#cb57-10" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;lm&quot;</span>, <span class="at">color =</span> <span class="st">&quot;black&quot;</span>) <span class="sc">+</span>       <span class="co"># one overall trend line with confidence band</span></span>
 <span id="cb57-11"><a href="#cb57-11" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span>dollar) <span class="sc">+</span></span>
 <span id="cb57-12"><a href="#cb57-12" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb57-13"><a href="#cb57-13" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 5. Rodent complaint rates vs. median asking rent, by NTA&quot;</span>,</span>
+<span id="cb57-13"><a href="#cb57-13" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 1. Rodent complaint rates vs. median asking rent, by NTA&quot;</span>,</span>
 <span id="cb57-14"><a href="#cb57-14" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Average median asking rent (Jan 2024 - Oct 2026)&quot;</span>,</span>
 <span id="cb57-15"><a href="#cb57-15" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Rodent complaints per 1,000 residents&quot;</span>,</span>
 <span id="cb57-16"><a href="#cb57-16" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;Borough&quot;</span></span>
@@ -1745,7 +1745,7 @@ points are NTAs that share one StreetEasy rent value.</p>
 <span id="cb79-18"><a href="#cb79-18" tabindex="-1"></a>    <span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.3</span>))        <span class="co"># Add room for labels</span></span>
 <span id="cb79-19"><a href="#cb79-19" tabindex="-1"></a>  ) <span class="sc">+</span></span>
 <span id="cb79-20"><a href="#cb79-20" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb79-21"><a href="#cb79-21" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 1. What are New Yorkers reporting?&quot;</span>, </span>
+<span id="cb79-21"><a href="#cb79-21" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 2. What are New Yorkers reporting?&quot;</span>, </span>
 <span id="cb79-22"><a href="#cb79-22" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Residential rodent complaints to 311, Jan 2024 - Oct 2026&quot;</span>,</span>
 <span id="cb79-23"><a href="#cb79-23" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Number of distinct 311 complaints&quot;</span>,</span>
 <span id="cb79-24"><a href="#cb79-24" tabindex="-1"></a>    <span class="at">y =</span> <span class="cn">NULL</span>, </span>
@@ -1788,7 +1788,7 @@ rats.</p>
 <span id="cb80-24"><a href="#cb80-24" tabindex="-1"></a>  ) <span class="sc">+</span></span>
 <span id="cb80-25"><a href="#cb80-25" tabindex="-1"></a>  <span class="fu">scale_y_discrete</span>(<span class="at">limits =</span> rev) <span class="sc">+</span> </span>
 <span id="cb80-26"><a href="#cb80-26" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb80-27"><a href="#cb80-27" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 2. When are rats being reported?&quot;</span>,</span>
+<span id="cb80-27"><a href="#cb80-27" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 3. When are rats being reported?&quot;</span>,</span>
 <span id="cb80-28"><a href="#cb80-28" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Citywide residential rodent complaints by month&quot;</span>,</span>
 <span id="cb80-29"><a href="#cb80-29" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>,</span>
 <span id="cb80-30"><a href="#cb80-30" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Grey = outside the study period (data ends Oct 2026).&quot;</span></span>
@@ -1840,7 +1840,7 @@ rats.</p>
 <span id="cb85-13"><a href="#cb85-13" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> map_data, <span class="fu">aes</span>(<span class="at">fill =</span> rate_bin), <span class="at">color =</span> <span class="st">&quot;white&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
 <span id="cb85-14"><a href="#cb85-14" tabindex="-1"></a>  <span class="fu">scale_fill_brewer</span>(<span class="at">palette =</span> <span class="st">&quot;RdPu&quot;</span>, <span class="at">name =</span> <span class="st">&quot;Complaints per</span><span class="sc">\n</span><span class="st">1,000 residents&quot;</span>) <span class="sc">+</span></span>
 <span id="cb85-15"><a href="#cb85-15" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
-<span id="cb85-16"><a href="#cb85-16" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 3. Where are rodent complaints concentrated?&quot;</span>,</span>
+<span id="cb85-16"><a href="#cb85-16" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 4. Where are rodent complaints concentrated?&quot;</span>,</span>
 <span id="cb85-17"><a href="#cb85-17" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Residential rodent complaints to 311 per 1,000 residents, Jan 2024 - Oct 2026&quot;</span>,</span>
 <span id="cb85-18"><a href="#cb85-18" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Grey areas are parks, cemeteries, airports, and other non-residential areas.</span><span class="sc">\n</span><span class="st">Rates reflect resident reports, not the number of rats.&quot;</span></span>
 <span id="cb85-19"><a href="#cb85-19" tabindex="-1"></a>  ) <span class="sc">+</span></span>
@@ -1887,7 +1887,7 @@ parks, cemeteries, airports, and other non-residential areas.</p>
 <span id="cb86-26"><a href="#cb86-26" tabindex="-1"></a>    <span class="at">name =</span> <span class="cn">NULL</span></span>
 <span id="cb86-27"><a href="#cb86-27" tabindex="-1"></a>  ) <span class="sc">+</span></span>
 <span id="cb86-28"><a href="#cb86-28" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb86-29"><a href="#cb86-29" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 4. How does the problem differ across boroughs?&quot;</span>,</span>
+<span id="cb86-29"><a href="#cb86-29" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 5. How does the problem differ across boroughs?&quot;</span>,</span>
 <span id="cb86-30"><a href="#cb86-30" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Monthly residential rodent complaints per 1,000 residents, Jan 2024 - Oct 2026&quot;</span>,</span>
 <span id="cb86-31"><a href="#cb86-31" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
 <span id="cb86-32"><a href="#cb86-32" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Complaints per 1,000 residents&quot;</span></span>
