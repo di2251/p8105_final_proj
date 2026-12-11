@@ -1,5 +1,5 @@
 ---
-title: "Report"
+pagetitle: "Report"
 ---
 
 ```{r setup, include=FALSE}
@@ -8,20 +8,26 @@ library(tidyverse)
 library(sf)
 ```
 
-**Team:** Dhriti Iyer, Shaka Ramanathan, Michelle Jerry, Anya Jacoby
+::: {.well .text-center}
 
-## 1. Motivation
+### **Report**
 
-## 2. Related work
+Dhriti Iyer | Shaka Ramanathan | Michelle Jerry | Anya Jacoby
 
-## 3. Initial questions
+:::
 
-## 4. Data
+### 1. Motivation
 
-## 5. Exploratory analysis
+### 2. Related work
 
-## 6. Additional analysis
+### 3. Initial questions
 
-## 7. Discussion
+### 4. Data
 
-## 8. Limitations
+### 5. Exploratory analysis
+
+### 6. Additional analysis
+
+### 7. Discussion
+
+### 8. Limitations

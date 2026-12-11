@@ -1,5 +1,4 @@
 ---
-title: "Data"
 pagetitle: "Data"
 ---
 
@@ -12,8 +11,13 @@ study_start = ymd("2024-01-01")
 study_end   = ymd("2026-10-31")
 ```
 
+::: {.well .text-center}
+
+### **Data**
+
 *This analysis will only focus on 311 complaints from January 2024 to October 2026.*
 
+:::
 
 ### 1. Data sources
 

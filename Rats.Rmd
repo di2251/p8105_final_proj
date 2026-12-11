@@ -1,5 +1,5 @@
 ---
-title: "Rats"
+pagetitle: "Rats"
 ---
 
 ```{r setup, include=FALSE}
@@ -21,6 +21,11 @@ master_sf =
   left_join(master_period, by = "nta2020")
 ```
 
+::: {.well .text-center}
+
+## **Rats**
+
+:::
 
 ### The New York Rat Situation 
 

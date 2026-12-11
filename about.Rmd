@@ -1,8 +1,14 @@
 ---
-title: "About"
+pagetitle: "About"
 ---
 
-### Meet the team!
+::: {.well .text-center}
+
+### **About**
+
+#### Meet the team!
+
+:::
 
 We are four graduating students who want to stay in New York City post-grad and would love a home that is rat-free, or at least rat-light. 
 
