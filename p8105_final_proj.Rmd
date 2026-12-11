@@ -389,51 +389,6 @@ rodent_nta |>
 mean(is.na(rodent_nta$bbl))
 ```
 
-``` {r}
-# Complaints by category for the whole period
-
-rats_period_cat =
-  rodent_nta |> 
-  group_by(nta2020, nta_name, boro_name, descriptor) |> 
-  summarize(
-    n_complaints = n(),
-    n_buildings = n_distinct(bbl, na.rm = TRUE),
-    .groups = "drop"
-  ) |> 
-  complete(
-    nesting(nta2020, nta_name, boro_name),
-    descriptor,
-    fill = list(n_complaints = 0, n_buildings = 0)
-  )
-
-# Total complaints for the whole period
-
-rats_period =
-  rodent_nta |> 
-  group_by(nta2020, nta_name, boro_name) |> 
-  summarize(
-    n_complaints = n(),
-    n_buildings = n_distinct(bbl, na.rm = TRUE),
-    .groups = "drop"
-  )
-
-# Total complaints monthly
-
-rats_monthly =
-  rodent_nta |> 
-  group_by(nta2020, nta_name, boro_name, month_date) |> 
-  summarize(
-    n_complaints = n(),
-    n_buildings = n_distinct(bbl, na.rm = TRUE),
-    .groups = "drop"
-  ) |> 
-  complete(
-    nesting(nta2020, nta_name, boro_name),
-    month_date = seq(study_start, floor_date(study_end, "month"), by = "month"),
-    fill = list(n_complaints = 0, n_buildings = 0)
-  )
-```
-
 ### 1.8 Summarizing rent by neighborhood
 
 Each NTA's rent is calculated from the StreetEasy neighborhoods linked to it in the lookup.

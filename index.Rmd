@@ -20,7 +20,7 @@ sp = cor.test(rent_dat$avg_asking_rent, rent_dat$complaints_per_1000, method = "
 ```
 
 ::: {.jumbotron .text-center}
-### **The NYC Rat Race**
+### **<span style="display:inline-block; transform:scaleX(-1);">🐀</span> The NYC Rat Race 🐀**
 
 #### Does higher rent buy you a rat-free NYC?
 :::

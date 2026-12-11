@@ -12,7 +12,7 @@ study_end   = ymd("2026-10-31")
 ```
 
 ::: {.well .text-center}
-### **Data**
+### **🐭 Data 🐭**
 
 *This analysis will only focus on 311 complaints from January 2024 to October 2026.*
 :::
