@@ -1,5 +1,5 @@
 ---
-title: "Rats and Rent"
+pagetitle: "Rats and Rent"
 ---
 
 ```{r setup, include=FALSE}
@@ -21,6 +21,13 @@ master_sf =
   left_join(master_period, by = "nta2020")
 ```
 
+::: {.well .text-center}
+
+### **Rats and Rent**
+
+#### *A few pressing questions...*
+
+:::
 
 ### Does paying more rent get you fewer rats?
 

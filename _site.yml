@@ -14,7 +14,7 @@ navbar:
       menu:
         - text: "The Rats"
           href: Rats.html
-        - text: "Rent and Rats"
+        - text: "Rats and Rent"
           href: Rats_and_Rent.html
     - text: "Report"
       href: report.html

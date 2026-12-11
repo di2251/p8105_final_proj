@@ -1,5 +1,5 @@
 ---
-pagetitle: "Rat Race: Does Higher Rent Buy You a Rat-Free NYC?"
+pagetitle: "Rat Race: The Report"
 ---
 
 ```{r setup, include=FALSE}
@@ -33,12 +33,16 @@ make_table <- function(data, caption, align = "l", font_size = 13) {
 
 ::: {.well .text-center}
 
-## Rat Race: Does Higher Rent Buy You a Rat-Free NYC?
-### *The Price of Living Rat-Free: Housing Costs and Reported Rodent Activity Across New York City*
+### **Rat Race: Does Higher Rent Buy You a Rat-Free NYC?**
 
+#### *The Price of Living Rat-Free: Housing Costs and Reported Rodent Activity Across New York City*
 
+:::
+
+::: {.text-center}
 Dhriti Iyer | Shaka Ramanathan | Michelle Jerry | Anya Jacoby
 
+P8105 Data Science | Fall 2026
 :::
 
 <style>

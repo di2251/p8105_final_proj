@@ -22,12 +22,10 @@ master_sf =
 ```
 
 ::: {.well .text-center}
+### **Rats**
 
-## **Rats**
-
+#### The New York rat situation
 :::
-
-### The New York Rat Situation 
 
 Between January 2024 and October 2026, New Yorkers made 72,258 residential rodent complaints to 311 that we could place in one of the city's 197 residential neighborhoods. These are reports from residents, not a count of rats, but they show what people are seeing, when, and where.
 

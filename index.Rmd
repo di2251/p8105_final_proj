@@ -20,7 +20,7 @@ sp = cor.test(rent_dat$avg_asking_rent, rent_dat$complaints_per_1000, method = "
 ```
 
 ::: {.jumbotron .text-center}
-### The NYC Rat Race
+### **The NYC Rat Race**
 
 #### Does higher rent buy you a rat-free NYC?
 :::
@@ -28,7 +28,7 @@ sp = cor.test(rent_dat$avg_asking_rent, rent_dat$complaints_per_1000, method = "
 ::: {.text-center}
 Dhriti Iyer | Shaka Ramanathan | Michelle Jerry | Anya Jacoby
 
-P8105 final project | Fall 2026
+P8105 Data Science | Fall 2026
 :::
 
 ### The question
