@@ -1,5 +1,6 @@
 ---
 title: "Data"
+pagetitle: "Data"
 ---
 
 ```{r setup, include=FALSE}
@@ -11,18 +12,16 @@ study_start = ymd("2024-01-01")
 study_end   = ymd("2026-10-31")
 ```
 
-
-This analysis will only focus on 311 complaints from January 2024 to October 2026.
-
+*This analysis will only focus on 311 complaints from January 2024 to October 2026.*
 
 
-## 1. Data sources
+### 1. Data sources
 
 To compile rodent complaints, we used [NYC 311 Service Requests](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9), downloaded with the following filters:
 
-  1. Restricted created dates to Jan 2024 - Dec 2026
-  2. Restricted location types to 1-2 family dwelling, 1-2 family mixed-use building, 3+ family apt. building, 3+ family mixed-use building
-  3. Restricted problem type to rodent
+1. Restricted created dates to Jan 2024 - Dec 2026
+2. Restricted location types to 1-2 family dwelling, 1-2 family mixed-use building, 3+ family apt. building, 3+ family mixed-use building
+3. Restricted problem type to rodent
 
 For neighborhood median asking rent prices, we used the [StreetEasy Data Dashboard](https://streeteasy.com/blog/data-dashboard/).
 
@@ -31,7 +30,6 @@ To assign every rodent complaint to the proper NTA (Neighborhood Tabulation Area
 We used the [NYC Planning 2020 Census Tracts](https://data.cityofnewyork.us/d/imfq-nf3j) to look up which NTA each census tract belongs to, for accurate population sizes by NTA.
 
 For population by census tract, we used the [American Community Survey (ACS)](https://www.census.gov/data/developers/data-sets/acs-5year.html) 2020-2024 5-year estimates, downloaded through `tidycensus`. 
-
 
 ```{r data_import}
 
@@ -58,7 +56,6 @@ acs_tract =
 
 ```
 
-
 ```{r acs_download, eval = FALSE}
 
 # Download ACS 2020–2024 tract data (ONLY needs one person to use a key and save the data file)
@@ -84,7 +81,7 @@ acs_tract = get_acs(
 st_write(acs_tract, "data/acs_tract_2024.geojson", delete_dsn = TRUE)
 ```
 
-## 2. Cleaning 311 rodent complaints
+### 2. Cleaning 311 rodent complaints
 
 The code below:
 
@@ -126,9 +123,9 @@ rodent_clean =
   )
 ```
 
-**Check:**
-
 ```{r check_311_clean}
+# Check code functionality
+
 # Only 4 residential location types should appear
 rodent_clean |> count(location_type, sort = TRUE)
 
@@ -140,7 +137,7 @@ range(as_date(rodent_clean$created_date))
 ```
 
 
-## 3. Cleaning StreetEasy rent data
+### 3. Cleaning StreetEasy rent data
 
 The code below:
 
@@ -176,7 +173,7 @@ rent_summary =
 ```
 
 
-## 4. Assigning complaints to neighborhoods
+### 4. Assigning complaints to neighborhoods
 
 The code below:
 
@@ -224,7 +221,7 @@ rodent_nta =
 
 All 72,286 complaints remaining after cleaning fell inside an NTA polygon, so none were lost to the spatial join. Of these, 28 fell in non-residential NTAs (parks, cemeteries, and airports) and were excluded because these areas have no rent data to compare against. The remaining 72,258 complaints in residential NTAs make up the analysis dataset.
 
-### Complaints remaining after each cleaning step
+#### Complaints remaining after each cleaning step
 
 ```{r attrition, results = "markup"}
 keep_descriptors = c("Rat Sighting", "Signs of Rodents", "Condition Attracting Rodents", "Mouse Sighting")
@@ -273,7 +270,7 @@ attrition |>
 ```
 
 
-## 5. Linking StreetEasy rents to neighborhoods
+### 5. Linking StreetEasy rents to neighborhoods
 
 StreetEasy neighborhoods and NTAs were drawn by different organizations and don't share boundaries, so each StreetEasy neighborhood is linked to NTAs by name.
 
@@ -344,7 +341,7 @@ se_nta_lookup =
   ungroup()
 ```
 
-### NTAs that share a rent value
+#### NTAs that share a rent value
 
 ```{r shared_rent_check, results = "markup"}
 # Which StreetEasy neighborhoods were matched to MORE than one NTA?
@@ -379,7 +376,7 @@ shared_rent_ntas =
 
 StreetEasy neighborhoods are sometimes larger than NTAs, so 20 StreetEasy neighborhoods (e.g., Astoria, East Flatbush, Upper East Side) were matched to more than one NTA. As a result, 50 of the 161 NTAs with rent data share an identical rent value with at least one other NTA. (The 161 is the 197 residential NTAs minus the 36 with no StreetEasy match.) These NTAs have different complaint rates but the same rent value, so they are not fully independent observations in the rent comparison. We keep these NTAs in the main analysis, since dropping them would remove nearly a third of the data, and repeat the rent analysis without them as a sensitivity check (see [Rent vs. Rats](Rats_and_Rent.html)).
 
-### NTAs with no rent data
+#### NTAs with no rent data
 
 ```{r no_rent, results = "markup"}
 nta_names |>
@@ -393,7 +390,7 @@ nta_names |>
 
 36 residential NTAs have no matching StreetEasy neighborhood: all 16 on Staten Island, plus 7 in the Bronx, 7 in Brooklyn, 4 in Queens, and 2 in Manhattan. Because no Staten Island NTA could be matched, Staten Island is excluded from the rent comparison.
 
-### Rent by NTA
+#### Rent by NTA
 
 Each NTA's rent is calculated from the StreetEasy neighborhoods linked to it in the lookup.
 
@@ -448,7 +445,7 @@ count(rent_nta_period, n_se_neighborhoods) |>
 There are `r no_rent` NTA-months with no rent data, which will stay as missing rather than 0. There are 138 NTAs that use rent data from a single StreetEasy neighborhood, while 17 NTAs average 2 neighborhoods, 5 NTAs average 3 neighborhoods, and 1 NTA averages 4.
 
 
-## 6. Population by neighborhood
+### 6. Population by neighborhood
 
 We need population by neighborhood to calculate complaints per 1,000 residents, so that neighborhoods with more people aren't treated as having worse rodent problems just because they have more residents to report them. Population comes from the 2020–2024 American Community Survey, which reports data by census tract. Because NTAs are built from whole census tracts, tract populations can be added up to get each NTA's population.
 
@@ -471,10 +468,9 @@ pop_nta =
 ```
 
 
-## 7. Final analysis datasets
+### 7. Final analysis datasets
 
 The summaries above each cover only part of what we need: complaints by neighborhood, rent by neighborhood, and population by neighborhood. This section consolidates this information into three datasets:
-
 
 - **Period:** One row per NTA for the whole study period (197) 
 - **Monthly:** One row per NTA per month (197 × 34) 
@@ -482,7 +478,7 @@ The summaries above each cover only part of what we need: complaints by neighbor
 
 Building all three datasets requires us to start from the full list of 197 residential NTAs instead of from the complaint data. This is because an NTA with no complaints would not appear in a summary built from complaints, and would disappear from the analysis instead of being counted as zero.
 
-### Neighborhood list and study months
+#### Neighborhood list and study months
 
 The code below:
 
@@ -501,7 +497,7 @@ nta_info =
 study_months = seq(study_start, floor_date(study_end, "month"), by = "month")
 ```
 
-### Period dataset (one row per NTA)
+#### Period dataset (one row per NTA)
 
 The code below:
 
@@ -537,7 +533,7 @@ master_period =
   )
 ```
 
-### Monthly dataset (one row per NTA per month)
+#### Monthly dataset (one row per NTA per month)
 
 The code below:
 
@@ -572,7 +568,7 @@ master_monthly =
   )
 ```
 
-### Annual dataset (one row per NTA per year)
+#### Annual dataset (one row per NTA per year)
 
 The annual dataset cannot be made by adding up the monthly one. A building with complaints in several months would be counted several times, so distinct buildings are recounted for each year directly from the complaint data. 2026 only has 10 months (January to October), so each year's rate is also converted to a per-month rate that can be compared fairly across years.
 
@@ -622,7 +618,7 @@ master_annual =
 ```
 
 
-## 8. Saving the datasets
+### 8. Saving the datasets
 
 The other pages of this site load these files instead of rerunning the cleaning.
 
@@ -641,7 +637,7 @@ rodent_nta |>
 ```
 
 
-## 9. Data checks
+### 9. Data checks
 
 <details>
 <summary>Show data checks</summary>
@@ -701,4 +697,3 @@ summary(master_period$pop_density)
 ```
 
 </details>
-

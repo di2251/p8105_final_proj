@@ -1,6 +1,6 @@
 /* headings and text */
 h1, h2, h3, h4 { color: #2b2d42; }
-h2 { border-bottom: 3px solid #fa9fb5; padding-bottom: 6px; }
+h3 { border-bottom: 2px solid #fa9fb5; padding-bottom: 6px; }
 
 /* links */
 a { color: #e7298a; }
