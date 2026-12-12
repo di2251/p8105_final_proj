@@ -4,7 +4,7 @@ pagetitle: "Rat Race: The Report"
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
-  echo = FALSE,
+  echo = TRUE,          # was FALSE; needed so code shows (and can be folded)
   message = FALSE,
   warning = FALSE,
   fig.align = "center"
@@ -13,6 +13,10 @@ knitr::opts_chunk$set(
 library(tidyverse)
 library(sf)
 library(kableExtra)
+
+# Study window (used by the cleaning chunks below)
+study_start = ymd("2024-01-01")
+study_end   = ymd("2026-10-31")
 
 make_table <- function(data, caption, align = "l", font_size = 13) {
   knitr::kable(
@@ -30,6 +34,7 @@ make_table <- function(data, caption, align = "l", font_size = 13) {
     )
 }
 ```
+
 
 ::: {.well .text-center}
 
@@ -95,8 +100,195 @@ Our analysis combines four public data sources: NYC 311 service requests, Street
 
 **Population:** We obtained tract-level population estimates from the American Community Survey’s 2020-2024 five-year estimates using the tidycensus package. We then used a NYC Department of City Planning file linking census tracts to NTAs to aggregate tract populations to the NTA level. The resulting dataset included 8,475,754 residents across the 197 residential NTAs. We also retrieved renter household counts and median gross rent from the ACS, but did not use these measures in the final analysis.
 
+```{r data_import}
+rodent_df = read_csv("data/rodent_2024.csv.gz")
+
+# Filters included when downloading data:
+  # (a) Restricted created dates to Jan 2024 - Dec 2026
+  # (b) Restricted location types to 1-2 family dwelling, 1-2 family mixed-use building, 3+ family apt. building, 3+ family mixed-use building
+  # (c) Restricted problem type to rodent
+
+median_rent = 
+  read_csv("data/median_rent.csv", na = c("", "NA", ".")) |>
+  janitor::clean_names()
+
+nta_sf = 
+  st_read("data/nynta2020.shp", quiet = TRUE) |>
+  janitor::clean_names()
+```
+
+```{r acs_download, eval=FALSE}
+# Download ACS 2020–2024 tract data (ONLY needs one person to use a key and save the data file)
+# `eval = FALSE`: does not run when knitting as the data is already saved we do not need to run this chunk
+# Code chunk included to document analytical process.
+
+library(tidycensus)
+
+acs_tract = get_acs(
+  geography = "tract",
+  variables = c(
+    median_rent = "B25064_001",     # median gross rent ($) (for optional rent check)
+    renter_hh   = "B25003_003",     # renter-occupied households
+    population  = "B01003_001"      # total population (per-capita rates)
+  ),
+  state = "NY",
+  county = c("Bronx", "Kings", "New York", "Queens", "Richmond"),
+  year = 2024,
+  output = "wide",
+  geometry = TRUE
+)
+
+st_write(acs_tract, "data/acs_tract_2024.geojson", delete_dsn = TRUE)
+```
+
 #### **4.2 Cleaning the 311 data**
 We first standardized column names, removed columns that were entirely empty, and converted request dates from text to date-time values. We then removed 58 requests without latitude or longitude coordinates, as these could not be assigned to a neighborhood geographically. We excluded one request with the descriptor “Rodent Bite,” leaving four descriptors for analysis: Rat Sighting, Signs of Rodents, Condition Attracting Rodents, and Mouse Sighting. To align the complaint data with the available StreetEasy rental data, we restricted the study period to January 1, 2024 through October 31, 2026. This removed 1,533 requests submitted between November 1 and December 1, 2026. The resulting dataset contained 72,286 requests with valid coordinates and dates within the study period. We converted each request’s coordinates into a spatial point and used a spatial join to assign it to the NTA polygon containing that point. All 72,286 requests fell within an NTA polygon. Of these, 28 were located in non-residential NTAs, such as parks, cemeteries, and airports, and were excluded from the final analysis. This left 72,258 residential requests across 197 NTAs.
+
+```{r 311_clean}
+rodent_clean = 
+  rodent_df |>
+  janitor::clean_names() |>                                # standardize col names
+  rename(                                                  # rename relabeled 311 col
+    complaint_type = problem_formerly_complaint_type,
+    descriptor = problem_detail_formerly_descriptor
+  ) |>
+  select(where(~ !all(is.na(.x)))) |>                      # drop empty col
+  mutate(                                                  
+    created_date = mdy_hms(created_date),                  # text to date-time conversion
+    year = year(created_date),                             # extract year and month
+    month = month(created_date, label = TRUE)
+  ) |>
+  filter(!is.na(latitude), !is.na(longitude)) |>           # remove complaints with no coords
+  filter(
+    descriptor %in% c(                                     # keep selected complaint categories
+      "Rat Sighting",
+      "Signs of Rodents",
+      "Condition Attracting Rodents",
+      "Mouse Sighting"
+    )
+  ) |>
+  filter(                                                  # Jan 2024 - Oct 2026 filter
+    as_date(created_date) >= study_start,
+    as_date(created_date) <= study_end
+  )
+```
+
+```{r check_missing_coords, results="hide"}
+# Confirm how many raw complaints are missing coordinates.
+rodent_df |>
+  janitor::clean_names() |>
+  summarize(
+    raw_rows = n(),
+    missing_coords = sum(is.na(latitude) | is.na(longitude))
+  )
+```
+
+```{r assign_complaints, results="hide"}
+# Assign each complaint to an NTA, keeping ALL complaints for now
+# so we can count how many are lost at each stage.
+rodent_nta_all = 
+  rodent_clean |>
+  st_as_sf(coords = c("longitude", "latitude"), crs = 4326, remove = FALSE) |>
+  st_transform(st_crs(nta_sf)) |>
+  st_join(
+    nta_sf |> select(nta2020, nta_name, boro_name, nta_type),
+    join = st_within
+  ) |>
+  st_drop_geometry()
+
+# Check: the join should not add or remove any complaints.
+stopifnot(nrow(rodent_nta_all) == nrow(rodent_clean))
+
+# Count how many complaints fall into each category.
+rodent_nta_all |>
+  mutate(
+    status = case_when(
+      is.na(nta2020)  ~ "No polygon match",
+      nta_type != "0" ~ "Non-residential NTA (park, cemetery, airport)",
+      TRUE            ~ "Residential NTA (kept)"
+    )
+  ) |>
+  count(status)
+
+# Keep only complaints in residential NTAs.
+rodent_nta = 
+  rodent_nta_all |>
+  filter(nta_type == "0")
+```
+
+```{r attrition, results="hide"}
+keep_descriptors = c("Rat Sighting", "Signs of Rodents", "Condition Attracting Rodents", "Mouse Sighting")
+
+rodent_raw = 
+  rodent_df |>
+  janitor::clean_names() |>
+  rename(
+    complaint_type = problem_formerly_complaint_type,
+    descriptor = problem_detail_formerly_descriptor
+  ) |>
+  mutate(created_date = mdy_hms(created_date))
+
+a1 = rodent_raw |> filter(!is.na(latitude), !is.na(longitude))
+a2 = a1 |> filter(descriptor %in% keep_descriptors)
+a3 = a2 |> filter(as_date(created_date) >= study_start,
+                  as_date(created_date) <= study_end)
+
+stopifnot(nrow(a3) == nrow(rodent_clean))
+
+n_in_polygon = rodent_nta_all |> filter(!is.na(nta2020)) |> nrow()
+
+attrition = 
+  tibble(
+    step = c(
+      "Raw 311 file (filtered at download to rodent complaints in residential buildings)",
+      "Has latitude and longitude",
+      "One of 4 analysis descriptors",
+      "Within study period (Jan 2024 - Oct 2026)",
+      "Falls within an NTA polygon",
+      "In a residential NTA (analysis dataset)"
+    ),
+    n_remaining = c(nrow(rodent_raw), nrow(a1), nrow(a2), nrow(a3), n_in_polygon, nrow(rodent_nta))
+  ) |>
+  mutate(
+    n_dropped = lag(n_remaining) - n_remaining,
+    pct_of_raw = round(100 * n_remaining / first(n_remaining), 1)
+  )
+
+attrition |>
+  knitr::kable(
+    col.names = c("Cleaning step", "Complaints remaining", "Dropped at this step", "% of raw file"),
+    format.args = list(big.mark = ","),
+    caption = "Complaint counts after each cleaning step"
+  )
+```
+
+```{r 311_neighborhoods}
+rodent_nta =
+  rodent_nta |> 
+  mutate(month_date = floor_date(as_date(created_date), "month"))
+```
+
+```{r data_checks, results="hide"}
+# Only 4 residential location types should appear
+rodent_clean |> count(location_type, sort = TRUE)    
+
+# Only rodent complaints should appear
+rodent_clean |> count(complaint_type, sort = TRUE)   
+
+# Check for duplicate complaints
+stopifnot(n_distinct(rodent_nta$unique_key) == nrow(rodent_nta))     
+
+# Check data coverage
+range(as_date(rodent_clean$created_date))     
+
+rodent_nta |>
+  count(month_date) |>
+  as_tibble() |>
+  print(n = Inf)
+
+# Share of final complaints with no BBL (affects building counts only)
+mean(is.na(rodent_nta$bbl))
+```
 
 ```{r table-cleaning}
 table1 <- tibble::tribble(
@@ -123,6 +315,123 @@ Most requests came from larger residential buildings: 73.3% were associated with
 #### **4.3 Linking StreetEasy neighborhoods to NTAs**
 StreetEasy neighborhoods and NTAs were drawn by different organizations and do not share geographic boundaries. Because StreetEasy reports rent by neighborhood while our complaint and population data are organized by NTA, we constructed a crosswalk to link the two geographic systems. We selected NTAs as our primary unit of analysis because they are composed of whole census tracts, making it possible to aggregate ACS population estimates to the same geographic level.
 
+```{r streeteasy_clean}
+rent_long = 
+  median_rent |>
+  filter(area_type == "neighborhood") |>                  # keep neighborhood-level rows only
+  pivot_longer(                                           # 1 row per neighborhood per month
+    cols = starts_with("x"),
+    names_to = "month",
+    names_prefix = "x",
+    values_to = "median_rent"
+  ) |>
+  mutate(month = ym(str_replace(month, "_", "-"))) |>     # month label to date
+  filter(month >= study_start, month <= study_end)        # restrict dates to Jan 2024 - Oct 2026
+
+rent_summary =                                            
+  rent_long |>
+  group_by(area_name, borough) |>
+  summarize(
+    mean_median_rent = mean(median_rent, na.rm = TRUE),   # calculate monthly median asking rents
+    n_months = sum(!is.na(median_rent)),                  # calculate how many months had data
+    .groups = "drop"
+  ) |>
+  mutate(reliable_rent = n_months >= 12)                  # flag reliable data 
+```
+
+```{r streeteasy_NTA}
+nta_names = 
+  nta_sf |>
+  st_drop_geometry() |>
+  filter(nta_type == "0") |>
+  distinct(nta2020, nta_name, boro_name)
+
+se_names = 
+  rent_summary |>
+  filter(reliable_rent) |>
+  distinct(area_name, borough)
+
+exact_match = 
+  se_names |>
+  inner_join(nta_names, by = c("area_name" = "nta_name", "borough" = "boro_name")) |>
+  select(area_name, borough, nta2020) |>
+  mutate(match_type = "exact")
+
+se_unmatched = 
+  se_names |>
+  anti_join(nta_names, by = c("area_name" = "nta_name", "borough" = "boro_name"))
+
+substring_match = 
+  se_unmatched |>
+  inner_join(nta_names, by = c("borough" = "boro_name"), relationship = "many-to-many") |>
+  filter(str_detect(str_to_lower(nta_name), fixed(str_to_lower(area_name)))) |>
+  select(area_name, borough, nta2020) |>
+  mutate(match_type = "substring")
+
+variant_match = 
+  tribble(
+    ~area_name,            ~borough,    ~nta2020,
+    "Seagate",             "Brooklyn",  "BK1302",
+    "Gramercy Park",       "Manhattan", "MN0602",
+    "Stuyvesant Town/PCV", "Manhattan", "MN0601",
+    "Central Harlem",      "Manhattan", "MN1001",
+    "Central Harlem",      "Manhattan", "MN1002",
+    "Midtown East",        "Manhattan", "MN0604",
+    "Marble Hill",         "Manhattan", "BX0802",
+    "Rockaway All",        "Queens",    "QN1401",
+    "Rockaway All",        "Queens",    "QN1402",
+    "Rockaway All",        "Queens",    "QN1403"
+  ) |>
+  mutate(match_type = "variant")
+
+se_nta_all = bind_rows(exact_match, substring_match, variant_match)
+
+se_nta_lookup = 
+  se_nta_all |>
+  group_by(nta2020) |>
+  filter(
+    !map_lgl(area_name, \(a) {
+      others = area_name[area_name != a]
+      any(str_detect(str_to_lower(others), fixed(str_to_lower(a))))
+    })
+  ) |>
+  ungroup()
+```
+
+```{r shared_rent_check, results="hide"}
+# Which StreetEasy neighborhoods were matched to MORE than one NTA?
+se_nta_lookup |>
+  count(area_name, borough, name = "n_ntas") |>
+  filter(n_ntas > 1) |>
+  arrange(desc(n_ntas))
+
+# How many NTAs are affected in total?
+se_nta_lookup |>
+  group_by(area_name, borough) |>
+  filter(n() > 1) |>
+  ungroup() |>
+  summarize(n_ntas_sharing_rent = n_distinct(nta2020))
+```
+
+```{r shared_rent_flag}
+# Flag NTAs whose rent is shared with at least one other NTA
+# (used later as a sensitivity check)
+shared_rent_ntas = 
+  se_nta_lookup |>
+  group_by(area_name, borough) |>
+  filter(n() > 1) |>
+  ungroup() |>
+  distinct(nta2020) |>
+  mutate(shared_rent = TRUE)
+```
+
+```{r no_rent, results="hide"}
+# NTAs with no matching StreetEasy neighborhood, by borough
+nta_names |>
+  anti_join(se_nta_lookup, by = "nta2020") |>
+  count(boro_name)
+```
+
 The crosswalk used 172 StreetEasy neighborhoods with reliable rent data, defined as having at least 12 months of available rent observations during the 34-month study period. Four of the 176 StreetEasy neighborhoods did not meet this threshold and were excluded. We applied four matching rules:
 
 1. **Exact matches:** StreetEasy neighborhoods were matched to NTAs when both the neighborhood name and borough were identical.
@@ -140,6 +449,69 @@ Ultimately, this crosswalk is an approximation rather than a precise geographic 
 
 #### **4.4 Population and rate definitions**
 We calculated NTA population by summing the ACS 2020-2024 tract-level population estimates within each NTA. We used a single population estimate for the entire study period, even though the complaint data extend through October 2026. This provides a consistent denominator across neighborhoods but does not account for population changes during the study period.
+
+```{r rent_by_neighborhood}
+# Whole period average rents per NTA
+rent_nta_period =
+  se_nta_lookup |> 
+  inner_join(
+    rent_summary |>  select(area_name, borough, mean_median_rent),
+    by = c("area_name", "borough")
+  ) |> 
+  group_by(nta2020) |> 
+  summarize(
+    avg_asking_rent = mean(mean_median_rent),
+    n_se_neighborhoods = n_distinct(area_name),
+    match_types = str_c(sort(unique(match_type)), collapse = ", "),
+    .groups = "drop"
+  )
+
+# Monthly average rents per NTA
+rent_nta_monthly =
+  rent_long |> 
+  inner_join(
+    se_nta_lookup,
+    by = c("area_name", "borough"),
+    relationship = "many-to-many"
+  ) |> 
+  group_by(nta2020, month_date = month) |> 
+  summarize(
+    avg_asking_rent = if (all(is.na(median_rent))) NA_real_ else mean(median_rent, na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+
+```{r sanity_check_rent, results="hide"}
+# NTA-months with no rent
+no_rent_months = sum(is.na(rent_nta_monthly$avg_asking_rent)) 
+
+# NTAs averaging 2+ StreetEasy neighborhoods
+count(rent_nta_period, n_se_neighborhoods)
+```
+
+```{r neighborhood_population}
+ct_nta =
+  st_read("data/nyct2020wi_26d/nyct2020wi.shp", quiet = TRUE) |>
+  janitor::clean_names() |> 
+  st_drop_geometry() |> 
+  transmute(geoid = as.character(geoid), nta2020)
+
+acs_tract =
+  st_read("data/acs_tract_2024.geojson", quiet = TRUE) |> 
+  st_drop_geometry() |> 
+  transmute(geoid = GEOID, population = populationE)
+
+pop_nta =
+  acs_tract |> 
+  inner_join(ct_nta, by = "geoid") |> 
+  group_by(nta2020) |> 
+  summarize(
+    population = sum(population, na.rm = TRUE),
+    n_tracts = n(),
+    .groups = "drop"
+  ) |> 
+  semi_join(nta_names, by = "nta2020")
+```
 
 Our primary outcome measure is complaints per 1,000 residents over the full 34-month study period, calculated by dividing each NTA’s total number of complaints by its population and multiplying by 1,000. This is a cumulative rate, not an annual rate. For example, a value of 60 represents approximately 60 reports per 1,000 residents across the entire study period, rather than 60 reports per 1,000 residents in a single year. Across the city, the study-period rate averages approximately 8.5 complaints per 1,000 residents.
 
@@ -163,6 +535,193 @@ make_table(
   "Analytic datasets",
   align = c("l", "l", "r", "l")
 )
+```
+
+```{r neighborhood_list}
+nta_info = 
+  nta_sf |>
+  filter(nta_type == "0") |>
+  mutate(area_sq_mi = as.numeric(st_area(geometry)) / 27878400) |> 
+  st_drop_geometry() |>
+  select(nta2020, nta_name, boro_name, area_sq_mi)
+
+study_months = seq(study_start, floor_date(study_end, "month"), by = "month")
+```
+
+```{r period_dataset}
+master_period = 
+  nta_info |>
+  left_join(
+    rodent_nta |>
+      group_by(nta2020) |>
+      summarize(
+        n_complaints = n(),
+        n_buildings = n_distinct(bbl, na.rm = TRUE),
+        .groups = "drop"
+      ), 
+    by = "nta2020"
+  ) |>
+  replace_na(list(n_complaints = 0, n_buildings = 0)) |>
+  left_join(pop_nta, by = "nta2020") |>
+  left_join(rent_nta_period, by = "nta2020") |>
+  mutate(
+    n_months            = length(study_months),
+    complaints_per_1000 = n_complaints / population * 1000,
+    bldgs_per_1000      = n_buildings / population * 1000,
+    pop_density         = population / area_sq_mi,
+    has_rent            = !is.na(avg_asking_rent),
+    small_pop           = population < 1000
+  )
+```
+
+```{r monthly_dataset}
+master_monthly = 
+  expand_grid(nta2020 = nta_info$nta2020, month_date = study_months) |>
+  left_join(nta_info |> select(nta2020, nta_name, boro_name), by = "nta2020") |>
+  left_join(
+    rodent_nta |>
+      group_by(nta2020, month_date) |>
+      summarize(
+        n_complaints = n(),
+        n_buildings = n_distinct(bbl, na.rm = TRUE),
+        .groups = "drop"
+      ), 
+    by = c("nta2020", "month_date")
+  ) |>
+  replace_na(list(n_complaints = 0, n_buildings = 0)) |>
+  left_join(rent_nta_monthly, by = c("nta2020", "month_date")) |>
+  left_join(pop_nta |> select(nta2020, population), by = "nta2020") |>
+  mutate(
+    year  = year(month_date),
+    month = month(month_date, label = TRUE), 
+    complaints_per_1000 = n_complaints / population * 1000
+  )
+```
+
+```{r annual_dataset}
+rodent_annual = 
+  rodent_nta |>
+  mutate(year = year(month_date)) |>
+  group_by(nta2020, year) |>
+  summarize(
+    n_complaints = n(),
+    n_buildings = n_distinct(bbl, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+rent_annual = 
+  rent_nta_monthly |>
+  mutate(year = year(month_date)) |>
+  group_by(nta2020, year) |>
+  summarize(
+    n_rent_months   = sum(!is.na(avg_asking_rent)),
+    avg_asking_rent = if (all(is.na(avg_asking_rent))) NA_real_
+                      else mean(avg_asking_rent, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+master_annual = 
+  expand_grid(nta2020 = nta_info$nta2020, year = unique(year(study_months))) |>
+  left_join(nta_info |> select(nta2020, nta_name, boro_name), by = "nta2020") |>
+  left_join(rodent_annual, by = c("nta2020", "year")) |>
+  replace_na(list(n_complaints = 0, n_buildings = 0)) |>
+  left_join(rent_annual, by = c("nta2020", "year")) |>
+  left_join(pop_nta |> select(nta2020, population), by = "nta2020") |>
+  mutate(
+    n_months_in_year = if_else(year == year(study_end), month(study_end), 12L),
+    partial_year = n_months_in_year < 12,
+    complaints_per_1000 = n_complaints / population * 1000,
+    monthly_rate_per_1000 = complaints_per_1000 / n_months_in_year
+  )
+```
+
+```{r master_data_save, eval=FALSE}
+# eval = FALSE: does not run when knitting as the data is already saved we do not need to run this chunk
+dir.create("data/clean", showWarnings = FALSE, recursive = TRUE)
+
+write_csv(master_period, "data/clean/master_period.csv")
+write_csv(master_monthly, "data/clean/master_monthly.csv")
+write_csv(master_annual, "data/clean/master_annual.csv")
+```
+
+```{r master_data_load}
+master_period  = read_csv("data/clean/master_period.csv")
+master_monthly = read_csv("data/clean/master_monthly.csv")
+master_annual  = read_csv("data/clean/master_annual.csv")
+```
+
+```{r master_sf_load}
+master_sf = 
+  st_read("data/nynta2020.shp", quiet = TRUE) |>
+  janitor::clean_names() |>
+  filter(nta_type == "0") |>
+  select(nta2020) |>
+  left_join(master_period, by = "nta2020")
+
+stopifnot(nrow(master_sf) == 197)
+```
+
+```{r borough_annual}
+borough_annual = 
+  master_annual |>
+  group_by(boro_name, year, n_months_in_year) |>
+  summarize(
+    n_complaints = sum(n_complaints),
+    population   = sum(population, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(
+    complaints_per_1000   = n_complaints / population * 1000,
+    monthly_rate_per_1000 = complaints_per_1000 / n_months_in_year
+  )
+
+analysis_period = 
+  master_period |>
+  filter(has_rent, !is.na(population), population > 0)
+```
+
+```{r sanity_checks_datasets, results="hide"}
+stopifnot(
+  nrow(master_period)  == 197,
+  nrow(master_monthly) == 197 * length(study_months),
+  nrow(master_annual)  == 197 * 3,
+  sum(master_period$n_complaints) == nrow(rodent_nta),
+  sum(master_annual$n_complaints) == nrow(rodent_nta)
+)
+
+sum(master_period$population, na.rm = TRUE)
+
+count(master_period, boro_name, has_rent) |>
+  as_tibble() |>
+  print(n = Inf)
+
+master_period |>
+  filter(is.na(population) | population == 0 | small_pop) |>
+  select(nta_name, boro_name, population, n_complaints) |>
+  as_tibble() |>
+  print(n = Inf)
+
+master_period |>
+  slice_max(complaints_per_1000, n = 10) |>
+  select(nta_name, boro_name, n_complaints, population, complaints_per_1000)
+```
+
+```{r check_density, results="hide"}
+stopifnot(isTRUE(all.equal(master_period$pop_density, master_period$population / master_period$area_sq_mi)))
+
+master_period |>
+  arrange(desc(pop_density)) |>
+  select(nta_name, boro_name, population, area_sq_mi, pop_density) |>
+  as_tibble() |>
+  print(n = 5)
+
+master_period |>
+  arrange(pop_density) |>
+  select(nta_name, boro_name, population, area_sq_mi, pop_density) |>
+  as_tibble() |>
+  print(n = 5)
+
+summary(master_period$pop_density)
 ```
 
 The period dataset contains the primary variables used in the rent analysis, including NTA and borough identifiers, total complaints, identifiable buildings with complaints, population, average asking rent, complaints per 1,000 residents, buildings with complaints per 1,000 residents, and population density. It also records whether an NTA has rent data and how many StreetEasy neighborhoods contributed to its rent estimate.
@@ -242,10 +801,82 @@ We first examined the 72,258 residential rodent-related 311 requests without con
 #### **5.1 What is being reported**
 Figure 2 shows the distribution of complaints across the four rodent-related descriptors. Rat sightings account for nearly two-thirds of all requests (45,490, or 63.0%). Conditions attracting rodents account for 19.9% (14,400), followed by signs of rodents (12.4%, or 8,956) and mouse sightings (4.7%, or 3,412). The distribution suggests that residents most often submit requests after reporting a rat sighting, rather than reporting conditions that may attract rodents or other signs of rodent activity. Each bar represents distinct 311 service requests, not individual rats or independently verified rodent encounters.
 
+```{r viz1}
+descriptor_counts =
+  rodent_nta |>
+  distinct(unique_key, .keep_all = TRUE) |>
+  count(descriptor, name = "n") |>
+  mutate(
+    pct = n / sum(n),
+    descriptor = fct_reorder(descriptor, n)     # Most frequent at the top
+  )
+
+ggplot(descriptor_counts, aes(x = n, y = descriptor)) +
+  geom_col(fill = "pink", width = 0.7) +
+  geom_text(
+    aes(label = str_c(scales::comma(n), " (", scales::percent(pct, accuracy = 0.1), ")")),
+    hjust = -0.05, size = 3.5
+  ) +
+  scale_x_continuous(
+    labels = scales::comma,
+    expand = expansion(mult = c(0, 0.3))        # Add room for labels
+  ) +
+  labs(
+    title = "Figure 2. What are New Yorkers reporting?", 
+    subtitle = "Residential rodent complaints to 311, Jan 2024 - Oct 2026",
+    x = "Number of distinct 311 complaints",
+    y = NULL, 
+    caption = "Each bar counts distinct 311 service requests. These are reports, not a count of rats." 
+  ) +
+  theme_minimal()
+```
+
 #### **5.2 When rodents are reported**
 Figure 3 shows monthly residential rodent complaint counts across the five boroughs combined. Two patterns stand out: complaints tend to be higher during warmer months, and the overall number of reports declined over the study period.
 
 **Monthly patterns:** Complaints generally rise during spring and summer and fall during colder months. The highest monthly count in 2024 occurred in July (3,197), while the peak months in 2025 and 2026 were June (2,817) and May (2,293), respectively. The lowest months were December 2024 (1,510), December 2025 (902), and February 2026 (955). When averaged across the two complete calendar years, monthly complaint counts were highest from May through August and lowest in November and December. This pattern is consistent with a warm-season increase in reported rodent activity, although the available data do not establish why complaints rise during these months. Warmer weather may influence rodent activity and visibility, while changes in how residents use outdoor spaces may also affect what they notice and report. Because the study includes only two complete calendar years, we describe these patterns as suggestive rather than treating them as a definitive seasonal trend.
+
+```{r viz2}
+heatmap_data = 
+  master_monthly |>
+  mutate(month_date = as_date(month_date)) |>
+  group_by(month_date) |>
+  summarize(n_complaints = sum(n_complaints), .groups = "drop") |>
+  mutate(
+    year  = year(month_date),
+    month = month(month_date, label = TRUE)
+  ) |>
+  complete(year = 2024:2026, month = month(1:12, label = TRUE)) |>     # Adds Nov/Dec 2026 as NA
+  mutate(
+    year = factor(year),
+    text_color = if_else(!is.na(n_complaints) & n_complaints > median(n_complaints, na.rm = TRUE),
+                        "hotpink", "black")
+  )
+
+ggplot(heatmap_data, aes(x = month, y = year, fill = n_complaints)) +
+  geom_tile(color = "pink", linewidth = 0.8) +
+  geom_text(aes(label = scales::comma(n_complaints)), color = "grey40", size = 3, na.rm = TRUE) +
+  scale_fill_gradient(
+    low = "white", high = "pink",
+    na.value = "grey", labels = scales::comma,
+    name = "Complaints"
+  ) +
+  scale_y_discrete(limits = rev) + 
+  labs(
+    title = "Figure 3. When are rats being reported?",
+    subtitle = "Citywide residential rodent complaints by month",
+    x = NULL, y = NULL,
+    caption = "Grey = outside the study period (data ends Oct 2026)."
+  ) + 
+  coord_fixed(ratio = 1) +
+  theme_minimal() +
+  theme(panel.grid = element_blank())
+```
+
+```{r viz2_check, results="hide"}
+heatmap_data |> arrange(desc(n_complaints)) |> head(5)
+heatmap_data |> filter(year != 2026) |> group_by(month) |> summarize(mean = mean(n_complaints))
+```
 
 **Decline in complaints:** Comparing the same ten months (January through October) across each year, total complaints declined from 26,696 in 2024 to 22,340 in 2025 and 17,886 in 2026. This represents a 16% decline from 2024 to 2025, a further 20% decline from 2025 to 2026, and an overall decrease of approximately 33% between 2024 and 2026. The decline was not uniform across months or complaint types. March 2025 and October 2026 each had more complaints than the same month in the preceding year. Changes also differed across descriptors (Table 3): reports of signs of rodents declined by 72.3% between 2024 and 2026, while mouse sightings declined by 58.0%, rat sightings by 28.1%, and conditions attracting rodents by 9.6%. These differences make it difficult to interpret the decline as evidence of a corresponding reduction in rodent activity. Changes in reporting behavior, request categorization, or the underlying conditions could all contribute to the observed pattern. The available data cannot distinguish between these explanations. We therefore interpret the decline as a change in reported complaints rather than a demonstrated change in rat populations.
 
@@ -268,10 +899,73 @@ make_table(
 
 #### **5.3 Where rodents are reported**
 Figure 4 maps residential rodent complaints per 1,000 residents across the city’s 197 residential NTAs. Neighborhoods are grouped into five categories based on their complaint rates. The category cutoffs are 3.5, 4.9, 7.3, and 11.7 complaints per 1,000 residents. The highest category spans a particularly wide range, from 11.7 to 60.5 complaints per 1,000 residents, reflecting substantial variation among neighborhoods with higher reported rates. Higher complaint rates are concentrated in north and central Brooklyn, upper Manhattan, the southwest Bronx, and the north shore of Staten Island. Lower rates appear most frequently in eastern Queens and southern Staten Island. 
+
+```{r viz3_map}
+q = quantile(master_sf$complaints_per_1000, probs = seq(0, 1, 0.2), na.rm = TRUE)
+
+bin_labels = str_c(round(q[-6], 1), " - ", round(q[-1], 1))
+
+map_data = 
+  master_sf |>
+  mutate(
+    rate_bin = cut(complaints_per_1000, breaks = q, labels = bin_labels, include.lowest = TRUE)
+  )
+
+ggplot() +
+  geom_sf(data = nta_sf, fill = "grey75", color = NA) +
+  geom_sf(data = map_data, aes(fill = rate_bin), color = "white", linewidth = 0.15) +
+  scale_fill_brewer(palette = "RdPu", name = "Complaints per\n1,000 residents") +
+    labs(
+    title = "Figure 4. Where are rodent complaints concentrated?",
+    subtitle = "Residential rodent complaints to 311 per 1,000 residents, Jan 2024 - Oct 2026",
+    caption = "Grey areas are parks, cemeteries, airports, and other non-residential areas.\nRates reflect resident reports, not the number of rats."
+  ) +
+  theme_void() +
+  theme(plot.caption = element_text(hjust = 0))
+```
+
 These rates account for differences in population size, but they do not account for differences in the number of residential buildings, housing conditions, or reporting behavior. A neighborhood with a smaller population and repeated reports from a relatively small number of buildings may have a higher rate than a more populous neighborhood with more complaints in absolute terms. Additionally, because the map reflects resident reports, neighborhoods with different patterns of 311 use may appear more or less affected than they actually are. The map should therefore be interpreted as a representation of reported rodent activity, not the geographic distribution of rat populations.
 
 #### **5.4 How boroughs compare over time**
 Figure 5 compares monthly residential rodent complaints per 1,000 residents across the five boroughs. The boroughs generally follow similar temporal patterns: complaint rates rise during spring, peak during warmer months, and decline during winter. This suggests that the broad seasonal pattern is visible across the city rather than being limited to a single borough.
+
+```{r viz5_borough}
+borough_monthly = 
+  master_monthly |> 
+  mutate(month_date = as_date(month_date)) |> 
+  group_by(boro_name, month_date) |> 
+  summarize(
+    n_complaints = sum(n_complaints),
+    population   = sum(population, na.rm = TRUE),
+    .groups = "drop"
+  ) |> 
+  mutate(complaints_per_1000 = n_complaints / population * 1000)
+
+ggplot(borough_monthly, aes(x = month_date, y = complaints_per_1000, color = boro_name)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_date(
+    date_breaks = "6 months", date_labels = "%b %Y",
+    expand = expansion(mult = c(0.01, 0.04))
+  ) +
+  scale_color_manual(
+    values = c(
+      "Bronx"         = "#E69F00",
+      "Brooklyn"      = "#0072B2",
+      "Manhattan"     = "#CC79A7",
+      "Queens"        = "#009E73",
+      "Staten Island" = "#999999"
+    ),
+    name = NULL
+  ) +
+  labs(
+    title = "Figure 5. How does the problem differ across boroughs?",
+    subtitle = "Monthly residential rodent complaints per 1,000 residents, Jan 2024 - Oct 2026",
+    x = NULL,
+    y = "Complaints per 1,000 residents"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
 
 The levels of reported complaints nevertheless differ. Manhattan generally has the highest monthly rate through much of 2024 and 2025, followed by Brooklyn and the Bronx, while Queens and Staten Island tend to have lower rates during those years. In 2026, the differences between boroughs narrowed in several months, with Brooklyn matching or exceeding Manhattan’s rate at points and Staten Island showing greater month-to-month variation.
 
@@ -285,20 +979,128 @@ Our primary research question asks whether neighborhoods with higher asking rent
 #### **6.1 Asking rent and complaint rates**
 Figure 1 plots each NTA’s average asking rent against its complaint rate. The points are widely dispersed across the range of asking rents, with no clear visual relationship between the two measures. A Spearman rank correlation, which assesses whether two variables tend to move together without assuming a linear relationship, showed a weak positive association (rho = 0.10, p = 0.19). This association was not statistically significant.
 
+```{r viz4_scatter, message=FALSE}
+scatter_data = 
+  master_period |>
+  filter(has_rent, !is.na(population), population >= 1000)
+
+ggplot(scatter_data, aes(x = avg_asking_rent, y = complaints_per_1000)) +
+  geom_point(aes(color = boro_name), alpha = 0.7) +   # color points by borough
+  geom_smooth(method = "lm", color = "black") +       # one overall trend line with confidence band
+  scale_x_continuous(labels = scales::dollar) +
+  labs(
+    title = "Figure 1. Rodent complaint rates vs. median asking rent, by NTA",
+    x = "Average median asking rent (Jan 2024 - Oct 2026)",
+    y = "Rodent complaints per 1,000 residents",
+    color = "Borough"
+  ) +
+  geom_text(
+    data = scatter_data |>
+      filter(complaints_per_1000 > 30 | avg_asking_rent > 8000) |>
+      mutate(label_hjust = if_else(avg_asking_rent > 8000, 1, 0.5)),
+    aes(label = nta_name, hjust = label_hjust),
+    size = 3, vjust = -0.8
+  ) +
+  theme_minimal()
+```
+
+```{r viz4_spearman, results="hide"}
+cor.test(
+  scatter_data$avg_asking_rent,
+  scatter_data$complaints_per_1000,
+  method = "spearman",
+  exact = FALSE
+)
+```
+
+```{r viz4_spearman_no_outliers, results="hide"}
+scatter_trimmed = 
+  scatter_data |>
+  filter(complaints_per_1000 <= 30, avg_asking_rent <= 8000)
+
+cor.test(
+  scatter_trimmed$avg_asking_rent,
+  scatter_trimmed$complaints_per_1000,
+  method = "spearman",
+  exact = FALSE
+)
+```
+
 Three neighborhoods stand out from the rest of the distribution and are labeled in the figure. East Harlem (North) had the highest complaint rate, with 3,825 complaints among 63,246 residents, or 60.5 complaints per 1,000 residents. Highbridge in the Bronx had a rate of 32.9 per 1,000 residents and an average asking rent of $2,264. At the other end of the rent distribution, Tribeca-Civic Center had the highest average asking rent ($8,892) and one of the lowest complaint rates, at 1.2 per 1,000 residents.
 
 We reviewed these three neighborhoods to determine whether their values reflected data errors or unusually small population denominators. We found no apparent errors and retained all three in the primary analysis. We also conducted a sensitivity analysis excluding them to assess whether they disproportionately influenced the results.
 
 #### **6.2 Adjusted regression model**
 The unadjusted correlation does not account for differences between boroughs or population density. To examine whether the relationship between asking rent and complaint rates persisted after accounting for these characteristics, we fit a linear regression model with complaints per 1,000 residents as the outcome and log-transformed asking rent, borough, and log-transformed population density as explanatory variables. Rent and density were log-transformed because both variables were right-skewed. The Bronx served as the reference category for borough comparisons. In the full sample of 161 NTAs, the adjusted association between asking rent and complaint rates was negative but not statistically significant (rent coefficient = -3.776, p = 0.177). Interpreted on the original scale, a doubling of asking rent corresponded to an estimated 2.62 fewer complaints per 1,000 residents, holding borough and population density constant. However, the 95% confidence interval ranged from 6.43 fewer to 1.20 more complaints per 1,000 residents. Because this interval includes zero, the analysis does not provide sufficient evidence of an adjusted association between asking rent and complaint rates.
+
 Population density, in contrast, was positively associated with complaint rates (coefficient = 3.480, p = 0.003). A doubling of population density corresponded to approximately 2.41 additional complaints per 1,000 residents, holding asking rent and borough constant. The borough coefficients were not statistically significant in this model. Overall, the model explained approximately 18% of the variation in complaint rates (R² = 0.178).
+
+```{r model_lm, results="hide"}
+model_lm = lm(
+  complaints_per_1000 ~ log(avg_asking_rent) + boro_name + log(pop_density),
+  data = scatter_data
+)
+
+summary(model_lm)
+```
+
+```{r model_interpretation, results="hide"}
+rent_term = "log(avg_asking_rent)"
+
+broom::tidy(model_lm, conf.int = TRUE) |>
+  filter(term == rent_term) |>
+  transmute(
+    term,
+    per_doubling_of_rent = estimate * log(2),
+    ci_low = conf.low   * log(2),
+    ci_high = conf.high * log(2),
+    p.value
+  )
+```
 
 #### **6.3 Sensitivity checks**
 We conducted two sensitivity analyses to evaluate whether the results depended on particular neighborhoods or limitations in the rent crosswalk. In both analyses, we repeated the Spearman correlation and adjusted regression model using an alternative sample.
 
-**Excluding three extreme neighborhoods:** First, we removed East Harlem (North), Highbridge, and Tribeca-Civic Center, the three neighborhoods labeled in Figure 5. The Spearman correlation remained weakly positive (rho = 0.14, p = 0.086), and the adjusted rent coefficient changed direction, becoming slightly positive (0.714, p = 0.742). Population density remained positively associated with complaint rates (coefficient = 3.659, p < 0.001). The model's R² increased to 0.245.
+**Excluding three extreme neighborhoods:** First, we removed East Harlem (North), Highbridge, and Tribeca-Civic Center, the three neighborhoods labeled in Figure 1. The Spearman correlation remained weakly positive (rho = 0.14, p = 0.086), and the adjusted rent coefficient changed direction, becoming slightly positive (0.714, p = 0.742). Population density remained positively associated with complaint rates (coefficient = 3.659, p < 0.001). The model's R² increased to 0.245.
 
 **Excluding NTAs with shared rent observations:** Second, we removed the 50 NTAs that shared an underlying StreetEasy rent observation with at least one other NTA, leaving 111 NTAs. This analysis addressed the concern that multiple NTA records were using the same underlying rent information. The Spearman correlation was effectively zero (rho = -0.01, p = 0.913), and the adjusted rent coefficient was also close to zero and not statistically significant (-0.619, p = 0.794). Population density remained positively associated with complaint rates (coefficient = 2.851, p = 0.006). The model's R² was 0.248.
+
+```{r model_lm_trimmed, results="hide"}
+model_lm_trimmed = lm(
+  complaints_per_1000 ~ log(avg_asking_rent) + boro_name + log(pop_density),
+  data = scatter_trimmed
+)
+
+summary(model_lm_trimmed)
+```
+
+```{r sensitivity_shared_rent, results="hide"}
+scatter_unshared = 
+  scatter_data |>
+  left_join(shared_rent_ntas, by = "nta2020") |>
+  filter(is.na(shared_rent))
+
+nrow(scatter_unshared)   # should be 111 (161 - 50)
+
+cor.test(
+  scatter_unshared$avg_asking_rent,
+  scatter_unshared$complaints_per_1000,
+  method = "spearman",
+  exact = FALSE
+)
+
+summary(lm(
+  complaints_per_1000 ~ log(avg_asking_rent) + boro_name + log(pop_density),
+  data = scatter_unshared
+))
+```
+
+```{r east_harlem_check, results="hide"}
+scatter_data |>
+  filter(str_detect(nta_name, "East Harlem")) |>
+  select(nta_name, avg_asking_rent, n_complaints, population, complaints_per_1000) |>
+  as.data.frame()
+```
 
 ```{r table-sensitivity}
 table5 <- tibble::tribble(
@@ -320,6 +1122,136 @@ Across the three samples, the estimated rent association changes direction and r
 
 #### **6.4 Mapping rent and complaint rates**
 Figure 6 classifies NTAs according to whether their average asking rent and complaint rate fall above or below the respective medians among the 161 neighborhoods with rent data. This produces four groups: lower rent and fewer complaints, lower rent and more complaints, higher rent and fewer complaints, and higher rent and more complaints. The map provides a geographic view of how the two measures overlap, although the median-based categories simplify continuous differences between neighborhoods. Figure 7 presents the same general relationship using a different visual approach. Neighborhood shading represents average asking rent, while circle size represents complaints per 1,000 residents. This allows readers to see variation in both measures without reducing them to above- and below-median categories. Staten Island appears without rent data because none of its residential NTAs could be matched to a StreetEasy neighborhood. Together, the maps illustrate that higher and lower asking rents do not correspond to a simple geographic division in reported rodent complaints. They should be interpreted alongside the scatterplot and statistical analyses rather than as independent evidence of an association.
+
+```{r viz6_bivariate}
+medians_df = 
+  master_period |> 
+  filter(has_rent) |> 
+  summarize(
+    rent_med = median(avg_asking_rent),
+    rate_med = median(complaints_per_1000)
+  )
+
+biv_sf = 
+  master_sf |> 
+  mutate(
+    high_rent = avg_asking_rent >= pull(medians_df, rent_med),
+    high_rate = complaints_per_1000 >= pull(medians_df, rate_med),
+    biv_class = case_when(
+      !has_rent              ~ "No rent data",
+      !high_rent & !high_rate ~ "Lower rent, fewer complaints",
+      high_rent  & !high_rate ~ "Higher rent, fewer complaints",
+      !high_rent & high_rate  ~ "Lower rent, more complaints",
+      high_rent  & high_rate  ~ "Higher rent, more complaints"
+    ),
+    biv_class = fct_relevel(
+      biv_class,
+      "Lower rent, fewer complaints",
+      "Higher rent, fewer complaints",
+      "Lower rent, more complaints",
+      "Higher rent, more complaints",
+      "No rent data"
+    )
+  )
+
+biv_sf |> 
+  ggplot() + 
+  geom_sf(data = nta_sf, fill = "grey75", color = NA) + 
+  geom_sf(aes(fill = biv_class), color = "white", linewidth = 0.15) + 
+  scale_fill_manual(
+    values = c(
+      "Lower rent, fewer complaints"  = "#f2e6b1",
+      "Higher rent, fewer complaints" = "#5ac8c8",
+      "Lower rent, more complaints"   = "#be64ac",
+      "Higher rent, more complaints"  = "#3b4994",
+      "No rent data"                  = "grey95"
+    ),
+    name = NULL
+  ) + 
+  labs(
+    title = "Figure 6. What does the relationship look like on the map?",
+    subtitle = "Rent and rodent complaint rates by NTA, Jan 2024 - Oct 2026",
+    caption = "Higher/lower = above/below the median of NTAs with rent data.\nDarker grey = parks, cemeteries, airports, and other non-residential areas."
+  ) + 
+  theme_void() + 
+  theme(plot.caption = element_text(hjust = 0))
+```
+
+```{r viz_interactive_map, eval=FALSE}
+rate_map_int = 
+  ggplot() +
+  geom_sf(data = nta_sf, fill = "grey75", color = NA) +
+  geom_sf(
+    data = map_data,
+    aes(
+      fill = rate_bin,
+      text = str_c(
+        nta_name, "<br>",
+        boro_name, "<br>",
+        "Complaints per 1,000 residents: ", round(complaints_per_1000, 1), "<br>",
+        "Average asking rent: ",
+        if_else(has_rent, scales::dollar(avg_asking_rent, accuracy = 1), "No rent data")
+      )
+    ),
+    color = "white", linewidth = 0.15
+  ) +
+  scale_fill_brewer(palette = "RdPu", name = "Complaints per\n1,000 residents") +
+  theme_void()
+
+plotly::ggplotly(rate_map_int, tooltip = "text")
+```
+
+```{r viz7_rent_rat_map}
+rent_q = 
+  master_sf |> 
+  filter(has_rent) |> 
+  pull(avg_asking_rent) |> 
+  quantile(probs = seq(0, 1, 0.2))
+
+rent_labels = str_c(
+  scales::dollar(rent_q[-6], accuracy = 1), " - ",
+  scales::dollar(rent_q[-1], accuracy = 1)
+)
+
+rent_rat_sf = 
+  master_sf |> 
+  mutate(
+    rent_bin = cut(avg_asking_rent, breaks = rent_q, labels = rent_labels, include.lowest = TRUE),
+    rent_bin = fct_na_value_to_level(rent_bin, level = "No rent data")
+  )
+
+rat_points = 
+  rent_rat_sf |> 
+  st_point_on_surface()
+
+ggplot() + 
+  geom_sf(data = nta_sf, fill = "grey75", color = NA) + 
+  geom_sf(data = rent_rat_sf, aes(fill = rent_bin), color = "white", linewidth = 0.15) + 
+  geom_sf(
+    data = rat_points,
+    aes(size = complaints_per_1000),
+    shape = 21, fill = "#e7298a", color = "white", alpha = 0.8, stroke = 0.3
+  ) + 
+  scale_fill_manual(
+    values = c(
+      setNames(scales::brewer_pal(palette = "Blues")(5), rent_labels),
+      "No rent data" = "grey95"
+    ),
+    name = "Average asking rent"
+  ) + 
+  scale_size_area(
+    max_size = 5,
+    breaks = c(5, 10, 20, 40),
+    name = "Complaints per\n1,000 residents"
+  ) + 
+  labs(
+    title = "Figure 7. Rent and rodent complaints by neighborhood",
+    subtitle = "Average asking rent (shading) and complaint rate (circles), Jan 2024 - Oct 2026",
+    caption = "Larger circles = higher complaint rates. Darker grey = parks, cemeteries, airports, and other non-residential areas."
+  ) + 
+  theme_void() + 
+  theme(plot.caption = element_text(hjust = 0))
+```
 
 #### **6.5 Summary of the rent analysis**
 Across the primary analysis and both sensitivity checks, we did not find a statistically significant or consistent association between neighborhood asking rent and reported residential rodent complaints. The direction of the estimated rent relationship changed depending on which neighborhoods were included, suggesting that the apparent association was sensitive to the composition of the sample. Population density was the only explanatory variable consistently associated with complaint rates across all three adjusted models. Neighborhoods with higher population density tended to have higher reported complaint rates, even after accounting for asking rent and borough. However, this association does not establish that population density causes greater rodent activity. It may reflect differences in the number of buildings and shared spaces, waste generation, housing conditions, or residents’ likelihood of reporting problems. Overall, the results do not support a simple relationship in which higher asking rents correspond to fewer reported rodent problems. They instead point to a more complicated relationship between neighborhood characteristics and the complaints residents submit to 311.
@@ -372,8 +1304,8 @@ Our analysis was conducted in R using the tidyverse, sf, janitor, and tidycensus
 
 ### References
 
-Boxer, K. S., Hong, B., Kontokosta, C. E., & Neill, D. B. (2025). Estimating reporting bias in 311 complaint data. The Annals of Applied Statistics, 19(2), 1691–1713. https://doi.org/10.1214/24-AOAS2003
+Boxer, K. S., Hong, B., Kontokosta, C. E., & Neill, D. B. (2025). Estimating reporting bias in 311 complaint data. *The Annals of Applied Statistics, 19*(2), 1691–1713. https://doi.org/10.1214/24-AOAS2003
 
-Kontokosta, C. E., Hong, B., & Korsberg, K. (2017). Equity in 311 reporting: Understanding socio-spatial differentials in the propensity to complain. arXiv. https://arxiv.org/abs/1710.02452
+Kontokosta, C. E., Hong, B., & Korsberg, K. (2017). Equity in 311 reporting: Understanding socio-spatial differentials in the propensity to complain. *arXiv.* https://arxiv.org/abs/1710.02452
 
-Walsh, M. G. (2014). Rat sightings in New York City are associated with neighborhood sociodemographics, housing characteristics, and proximity to open public space. PeerJ, 2, Article e533. https://doi.org/10.7717/peerj.533
+Walsh, M. G. (2014). Rat sightings in New York City are associated with neighborhood sociodemographics, housing characteristics, and proximity to open public space. *PeerJ, 2,* Article e533. https://doi.org/10.7717/peerj.533
