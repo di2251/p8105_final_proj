@@ -784,7 +784,7 @@ table3 <- tibble::tribble(
   "Study window",
   "Jan 2024 through latest common month",
   "Jan 2024 through Oct 2026",
-  "October 2026 last month available in both datasets",
+  "October 2026 was the last month available in the StreetEasy data",
 
   "Complaint types",
   "All rodent complaints",

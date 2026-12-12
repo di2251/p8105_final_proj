@@ -87,7 +87,7 @@ Across `r nrow(rent_dat)` neighborhoods, rent and complaint rates are not clearl
 ::: {.text-center}
 [Read the full report](report.html){.btn .btn-primary}
 [Explore the rat data](Rats.html){.btn .btn-default}
-[Rent vs. Rats](Rats_and_Rent.html){.btn .btn-default}
+[Rats vs. Rent](Rats_and_Rent.html){.btn .btn-default}
 [GitHub repo](https://github.com/di2251/p8105_final_proj){.btn .btn-default}
 :::
 
