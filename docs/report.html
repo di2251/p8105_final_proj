@@ -29,6 +29,9 @@
        h6 {font-size: 12px;}
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
 <script src="site_libs/navigation-1.1/codefolding.js"></script>
 <script src="site_libs/kePrint-0.0.1/kePrint.js"></script>
@@ -327,6 +330,69 @@ $(document).ready(function () {
 
 
 
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
 
 </head>
 
@@ -334,6 +400,16 @@ $(document).ready(function () {
 
 
 <div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
 
 
 
@@ -507,20 +583,22 @@ measure of rat prevalence.</p>
 <div id="research-questions" class="section level3">
 <h3>3. Research Questions</h3>
 <div id="primary-research-question" class="section level4">
-<h4><strong>Primary research question:</strong></h4>
+<h4><strong>3.1 Primary research question:</strong></h4>
 <p>How is neighborhood-level median asking rent associated with reported
 residential rodent activity across New York City neighborhoods?</p>
+<hr />
 </div>
 <div id="secondary-research-questions" class="section level4">
-<h4><strong>Secondary research questions:</strong></h4>
+<h4><strong>3.2 Secondary research questions:</strong></h4>
 <p>How does reported residential rodent activity vary across NYC
 neighborhoods and boroughs, when measured as complaints per 1,000
 residents?</p>
 <p>How does reported rodent activity change over time, and what monthly
 or seasonal patterns emerge across the study period?</p>
+<hr />
 </div>
 <div id="how-the-questions-changed" class="section level4">
-<h4><strong>How the questions changed:</strong></h4>
+<h4><strong>3.3 How the questions changed:</strong></h4>
 <p>As the project developed, our original focus on the relationship
 between rent and rodent complaints expanded to include a closer
 examination of geographic and temporal patterns in reporting. Our final
@@ -551,6 +629,7 @@ population estimates from the American Community Survey (ACS). We use
 primary explanatory variable, and ACS population estimates to account
 for differences in neighborhood population. NTA boundaries provide a
 common geographic unit for linking these sources.</p>
+<hr />
 <div id="sources" class="section level4">
 <h4><strong>4.1 Sources</strong></h4>
 <p><strong>311 service requests:</strong> We used NYC Open Data’s
@@ -625,6 +704,7 @@ these measures in the final analysis.</p>
 <span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a>)</span>
 <span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a></span>
 <span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="fu">st_write</span>(acs_tract, <span class="st">&quot;data/acs_tract_2024.geojson&quot;</span>, <span class="at">delete_dsn =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<hr />
 </div>
 <div id="cleaning-the-311-data" class="section level4">
 <h4><strong>4.2 Cleaning the 311 data</strong></h4>
@@ -907,6 +987,7 @@ associated with buildings containing three or more units, including
 65.4% from 3+ family apartment buildings and 7.9% from 3+ family
 mixed-use buildings. The remaining requests came from 1–2 family
 dwellings (24.7%) and 1–2 family mixed-use buildings (1.9%).</p>
+<hr />
 </div>
 <div id="linking-streeteasy-neighborhoods-to-ntas"
 class="section level4">
@@ -1074,6 +1155,7 @@ describes a larger or somewhat different area. For example,
 Tribeca-Civic Center is assigned the StreetEasy rent estimate for
 Tribeca. These limitations should be considered when interpreting the
 rent comparisons.</p>
+<hr />
 </div>
 <div id="population-and-rate-definitions" class="section level4">
 <h4><strong>4.4 Population and rate definitions</strong></h4>
@@ -1157,6 +1239,7 @@ number of residential buildings in each NTA.</p>
 per square mile, using each NTA’s polygon area. This measure was
 included in the adjusted models to account for differences in how
 densely populated neighborhoods are.</p>
+<hr />
 </div>
 <div id="analytic-datasets" class="section level4">
 <h4><strong>4.5 Analytic datasets</strong></h4>
@@ -1413,6 +1496,7 @@ across monthly datasets. This avoids counting the same building multiple
 times if it received complaints in more than one month. We also included
 automated checks to verify expected dataset row counts and confirm that
 complaint totals matched across the cleaned and analytic datasets.</p>
+<hr />
 </div>
 <div id="how-the-plan-changed" class="section level4">
 <h4><strong>4.6 How the plan changed</strong></h4>
@@ -1656,6 +1740,7 @@ direct, consistently measured comparison across all neighborhoods
 without considering rent. This exploratory analysis describes what
 residents reported, when complaints occurred, and how reported activity
 varied across neighborhoods and boroughs.</p>
+<hr />
 <div id="what-is-being-reported" class="section level4">
 <h4><strong>5.1 What is being reported</strong></h4>
 <p>Figure 2 shows the distribution of complaints across the four
@@ -1696,6 +1781,7 @@ encounters.</p>
 <span id="cb30-26"><a href="#cb30-26" tabindex="-1"></a>  ) <span class="sc">+</span></span>
 <span id="cb30-27"><a href="#cb30-27" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div>
 <p><img src="report_files/figure-html/viz1-1.png" alt="" width="672" style="display: block; margin: auto;" /></p>
+<hr />
 </div>
 <div id="when-rodents-are-reported" class="section level4">
 <h4><strong>5.2 When rodents are reported</strong></h4>
@@ -1897,6 +1983,7 @@ All complaints
 </tr>
 </tbody>
 </table>
+<hr />
 </div>
 <div id="where-rodents-are-reported" class="section level4">
 <h4><strong>5.3 Where rodents are reported</strong></h4>
@@ -1942,6 +2029,7 @@ reflects resident reports, neighborhoods with different patterns of 311
 use may appear more or less affected than they actually are. The map
 should therefore be interpreted as a representation of reported rodent
 activity, not the geographic distribution of rat populations.</p>
+<hr />
 </div>
 <div id="how-boroughs-compare-over-time" class="section level4">
 <h4><strong>5.4 How boroughs compare over time</strong></h4>
@@ -2016,6 +2104,7 @@ from $1,956 to $8,892. The outcome for all analyses was complaints per
 associations between neighborhood asking rents and resident reports;
 they do not establish causal relationships or directly measure rat
 populations.</p>
+<hr />
 <div id="asking-rent-and-complaint-rates" class="section level4">
 <h4><strong>6.1 Asking rent and complaint rates</strong></h4>
 <p>Figure 1 plots each NTA’s average asking rent against its complaint
@@ -2077,6 +2166,7 @@ values reflected data errors or unusually small population denominators.
 We found no apparent errors and retained all three in the primary
 analysis. We also conducted a sensitivity analysis excluding them to
 assess whether they disproportionately influenced the results.</p>
+<hr />
 </div>
 <div id="adjusted-regression-model" class="section level4">
 <h4><strong>6.2 Adjusted regression model</strong></h4>
@@ -2122,6 +2212,7 @@ variation in complaint rates (R² = 0.178).</p>
 <span id="cb40-9"><a href="#cb40-9" tabindex="-1"></a>    <span class="at">ci_high =</span> conf.high <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">2</span>),</span>
 <span id="cb40-10"><a href="#cb40-10" tabindex="-1"></a>    p.value</span>
 <span id="cb40-11"><a href="#cb40-11" tabindex="-1"></a>  )</span></code></pre></div>
+<hr />
 </div>
 <div id="sensitivity-checks" class="section level4">
 <h4><strong>6.3 Sensitivity checks</strong></h4>
@@ -2287,6 +2378,7 @@ of consistent borough-level effects. Notably, excluding the 50 NTAs with
 shared rent observations also removes East Harlem (North), because its
 rent value is shared with East Harlem (South). Highbridge and
 Tribeca-Civic Center remain in this sample.</p>
+<hr />
 </div>
 <div id="mapping-rent-and-complaint-rates" class="section level4">
 <h4><strong>6.4 Mapping rent and complaint rates</strong></h4>
@@ -2431,6 +2523,7 @@ independent evidence of an association.</p>
 <span id="cb47-48"><a href="#cb47-48" tabindex="-1"></a>  <span class="fu">theme_void</span>() <span class="sc">+</span> </span>
 <span id="cb47-49"><a href="#cb47-49" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="dv">0</span>))</span></code></pre></div>
 <p><img src="report_files/figure-html/viz7_rent_rat_map-1.png" alt="" width="672" style="display: block; margin: auto;" /></p>
+<hr />
 </div>
 <div id="summary-of-the-rent-analysis" class="section level4">
 <h4><strong>6.5 Summary of the rent analysis</strong></h4>
@@ -2503,6 +2596,7 @@ about one-third between 2024 and 2026. Although these patterns show when
 and where residents reported rodent activity, our analysis cannot
 explain what drove the differences between neighborhoods or the decline
 in complaints over time.</p>
+<hr />
 </div>
 <div id="understanding-what-311-complaints-measure"
 class="section level4">
@@ -2532,6 +2626,7 @@ but they also cannot establish whether more expensive neighborhoods have
 fewer, more, or similar levels of actual rodent activity. The analysis
 is ultimately about the relationship between two neighborhood-level
 measures, which each capture part of a larger picture.</p>
+<hr />
 </div>
 <div id="limitations" class="section level4">
 <h4><strong>7.3 Limitations</strong></h4>
@@ -2577,6 +2672,7 @@ neighborhoods. The models also explain a relatively modest share of the
 variation in complaint rates. These results should therefore be
 interpreted as exploratory associations rather than a comprehensive
 explanation of neighborhood-level differences.</p>
+<hr />
 </div>
 <div id="future-directions" class="section level4">
 <h4><strong>7.4 Future directions</strong></h4>
@@ -2652,6 +2748,7 @@ Section 4. The ACS download code is included for reference but is not
 evaluated when knitting, since the retrieved data are saved locally.
 Reproducing the analysis requires the project data files and the R
 packages listed above.</p>
+<p><br></p>
 </div>
 <div id="references" class="section level3">
 <h3>References</h3>
@@ -2673,6 +2770,8 @@ class="uri">https://doi.org/10.7717/peerj.533</a></p>
 
 
 
+</div>
+</div>
 
 </div>
 
@@ -2710,6 +2809,35 @@ $(document).ready(function () {
 });
 </script>
 
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3,h4",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
 
 <!-- dynamically load mathjax for compatibility with self-contained -->
 <script>

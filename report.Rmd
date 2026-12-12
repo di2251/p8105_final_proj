@@ -1,5 +1,12 @@
 ---
 pagetitle: "Rat Race: The Report"
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: true
+      smooth_scroll: true
+    toc_depth: 4
 ---
 
 ```{r setup, include=FALSE}
@@ -72,16 +79,19 @@ Research focused specifically on rats in New York City provides additional conte
 <br>
 
 ### 3. Research Questions
-
-#### **Primary research question:**
+#### **3.1 Primary research question:**
 How is neighborhood-level median asking rent associated with reported residential rodent activity across New York City neighborhoods?
 
-#### **Secondary research questions:**
+-----
+
+#### **3.2 Secondary research questions:**
 How does reported residential rodent activity vary across NYC neighborhoods and boroughs, when measured as complaints per 1,000 residents?
 
 How does reported rodent activity change over time, and what monthly or seasonal patterns emerge across the study period?
 
-#### **How the questions changed:**
+-----
+
+#### **3.3 How the questions changed:**
 As the project developed, our original focus on the relationship between rent and rodent complaints expanded to include a closer examination of geographic and temporal patterns in reporting. Our final study period, January 2024 through October 2026, provided two complete calendar years and ten additional months of data. This allowed us to describe recurring patterns across the warmer and colder months, as well as a longer-term decline in complaints, although the available time series was not sufficient to formally model seasonality or explain the decline.
 
 The analysis also introduced additional questions about the robustness of our rent findings. In particular, we examined whether the results changed when we excluded three neighborhoods with unusually high complaint rates and when we excluded neighborhoods that shared underlying StreetEasy rent observations. These sensitivity analyses helped us assess how much the relationship between rent and reported rodent activity depended on particular neighborhoods or limitations in the geographic matching process.
@@ -90,6 +100,8 @@ The analysis also introduced additional questions about the robustness of our re
 
 ### 4. Data
 Our analysis combines four public data sources: NYC 311 service requests, StreetEasy median asking rents, Neighborhood Tabulation Area (NTA) boundaries from the NYC Department of City Planning, and population estimates from the American Community Survey (ACS). We use 311 requests as our outcome measure, StreetEasy asking rents as our primary explanatory variable, and ACS population estimates to account for differences in neighborhood population. NTA boundaries provide a common geographic unit for linking these sources.
+
+-----
 
 #### **4.1 Sources**
 **311 service requests:** We used NYC Open Data’s *311 Service Requests from 2020 to Present*, which records individual service requests submitted by residents. At download, we filtered the data to rodent-related requests in four residential location types: 1-2 family dwellings, 1-2 family mixed-use buildings, 3+ family apartment buildings, and 3+ family mixed-use buildings. The initial file contained 73,878 requests and 44 columns, covering January 1, 2024 through December 1, 2026. We downloaded the data on December 2, 2026. A 311 request represents a resident’s report of a problem, not confirmation that a rat was present. Throughout this report, we use “complaints” to refer to these reports; we do not have a direct measure of rat populations.
@@ -140,6 +152,8 @@ acs_tract = get_acs(
 
 st_write(acs_tract, "data/acs_tract_2024.geojson", delete_dsn = TRUE)
 ```
+
+-----
 
 #### **4.2 Cleaning the 311 data**
 We first standardized column names, removed columns that were entirely empty, and converted request dates from text to date-time values. We then removed 58 requests without latitude or longitude coordinates, as these could not be assigned to a neighborhood geographically. We excluded one request with the descriptor “Rodent Bite,” leaving four descriptors for analysis: Rat Sighting, Signs of Rodents, Condition Attracting Rodents, and Mouse Sighting. To align the complaint data with the available StreetEasy rental data, we restricted the study period to January 1, 2024 through October 31, 2026. This removed 1,533 requests submitted between November 1 and December 1, 2026. The resulting dataset contained 72,286 requests with valid coordinates and dates within the study period. We converted each request’s coordinates into a spatial point and used a spatial join to assign it to the NTA polygon containing that point. All 72,286 requests fell within an NTA polygon. Of these, 28 were located in non-residential NTAs, such as parks, cemeteries, and airports, and were excluded from the final analysis. This left 72,258 residential requests across 197 NTAs.
@@ -312,6 +326,8 @@ We also checked that the final dataset contained no duplicate service request ID
 
 Most requests came from larger residential buildings: 73.3% were associated with buildings containing three or more units, including 65.4% from 3+ family apartment buildings and 7.9% from 3+ family mixed-use buildings. The remaining requests came from 1–2 family dwellings (24.7%) and 1–2 family mixed-use buildings (1.9%).
 
+-----
+
 #### **4.3 Linking StreetEasy neighborhoods to NTAs**
 StreetEasy neighborhoods and NTAs were drawn by different organizations and do not share geographic boundaries. Because StreetEasy reports rent by neighborhood while our complaint and population data are organized by NTA, we constructed a crosswalk to link the two geographic systems. We selected NTAs as our primary unit of analysis because they are composed of whole census tracts, making it possible to aggregate ACS population estimates to the same geographic level.
 
@@ -447,6 +463,8 @@ In addition, some StreetEasy neighborhoods link to more than one NTA. Twenty Str
 
 Ultimately, this crosswalk is an approximation rather than a precise geographic match. Because neighborhoods are linked by name rather than by overlapping geographic area, an NTA may inherit a rent estimate that describes a larger or somewhat different area. For example, Tribeca-Civic Center is assigned the StreetEasy rent estimate for Tribeca. These limitations should be considered when interpreting the rent comparisons.
 
+-----
+
 #### **4.4 Population and rate definitions**
 We calculated NTA population by summing the ACS 2020-2024 tract-level population estimates within each NTA. We used a single population estimate for the entire study period, even though the complaint data extend through October 2026. This provides a consistent denominator across neighborhoods but does not account for population changes during the study period.
 
@@ -518,6 +536,8 @@ Our primary outcome measure is complaints per 1,000 residents over the full 34-m
 For the borough-level monthly trend analysis (Figure 5), we calculated monthly complaint rates per 1,000 residents using each borough's total monthly complaints and population. We also calculated a supplementary measure of identifiable buildings with at least one complaint per 1,000 residents, using unique BBL identifiers. This measure does not represent the percentage of residential buildings affected, because we did not have a denominator containing the total number of residential buildings in each NTA.
 
 Finally, we calculated population density as the number of residents per square mile, using each NTA's polygon area. This measure was included in the adjusted models to account for differences in how densely populated neighborhoods are.
+
+-----
 
 #### **4.5 Analytic datasets**
 After cleaning and linking the individual sources, we constructed three analytic datasets: a period-level dataset, a monthly dataset, and an annual dataset. Each began with the full list of 197 residential NTAs. Starting with the complete NTA list ensured that neighborhoods with no complaints remained in the analysis with zero complaints rather than disappearing from summaries built only from observed requests.
@@ -728,6 +748,8 @@ The period dataset contains the primary variables used in the rent analysis, inc
 
 For annual summaries, distinct buildings with at least one complaint were counted directly from the complaint records rather than summed across monthly datasets. This avoids counting the same building multiple times if it received complaints in more than one month. We also included automated checks to verify expected dataset row counts and confirm that complaint totals matched across the cleaned and analytic datasets.
 
+-----
+
 #### **4.6 How the plan changed** 
 Several aspects of our analysis changed as we worked through the available data. The table below summarizes the main decisions and why we made them.
 
@@ -798,6 +820,8 @@ make_table(
 ### 5. Exploratory Analysis
 We first examined the 72,258 residential rodent-related 311 requests without considering rent. This exploratory analysis describes what residents reported, when complaints occurred, and how reported activity varied across neighborhoods and boroughs.
 
+-----
+
 #### **5.1 What is being reported**
 Figure 2 shows the distribution of complaints across the four rodent-related descriptors. Rat sightings account for nearly two-thirds of all requests (45,490, or 63.0%). Conditions attracting rodents account for 19.9% (14,400), followed by signs of rodents (12.4%, or 8,956) and mouse sightings (4.7%, or 3,412). The distribution suggests that residents most often submit requests after reporting a rat sighting, rather than reporting conditions that may attract rodents or other signs of rodent activity. Each bar represents distinct 311 service requests, not individual rats or independently verified rodent encounters.
 
@@ -830,6 +854,8 @@ ggplot(descriptor_counts, aes(x = n, y = descriptor)) +
   ) +
   theme_minimal()
 ```
+
+-----
 
 #### **5.2 When rodents are reported**
 Figure 3 shows monthly residential rodent complaint counts across the five boroughs combined. Two patterns stand out: complaints tend to be higher during warmer months, and the overall number of reports declined over the study period.
@@ -897,6 +923,8 @@ make_table(
 )
 ```
 
+-----
+
 #### **5.3 Where rodents are reported**
 Figure 4 maps residential rodent complaints per 1,000 residents across the city’s 197 residential NTAs. Neighborhoods are grouped into five categories based on their complaint rates. The category cutoffs are 3.5, 4.9, 7.3, and 11.7 complaints per 1,000 residents. The highest category spans a particularly wide range, from 11.7 to 60.5 complaints per 1,000 residents, reflecting substantial variation among neighborhoods with higher reported rates. Higher complaint rates are concentrated in north and central Brooklyn, upper Manhattan, the southwest Bronx, and the north shore of Staten Island. Lower rates appear most frequently in eastern Queens and southern Staten Island. 
 
@@ -925,6 +953,8 @@ ggplot() +
 ```
 
 These rates account for differences in population size, but they do not account for differences in the number of residential buildings, housing conditions, or reporting behavior. A neighborhood with a smaller population and repeated reports from a relatively small number of buildings may have a higher rate than a more populous neighborhood with more complaints in absolute terms. Additionally, because the map reflects resident reports, neighborhoods with different patterns of 311 use may appear more or less affected than they actually are. The map should therefore be interpreted as a representation of reported rodent activity, not the geographic distribution of rat populations.
+
+-----
 
 #### **5.4 How boroughs compare over time**
 Figure 5 compares monthly residential rodent complaints per 1,000 residents across the five boroughs. The boroughs generally follow similar temporal patterns: complaint rates rise during spring, peak during warmer months, and decline during winter. This suggests that the broad seasonal pattern is visible across the city rather than being limited to a single borough.
@@ -975,6 +1005,8 @@ Monthly rates in 2026 were generally lower than those observed during the same m
 
 ### 6. Rent and Reported Rodent Activity
 Our primary research question asks whether neighborhoods with higher asking rents have lower rates of reported residential rodent activity. We examined this relationship across the 161 NTAs with matched StreetEasy rent data. These included 30 NTAs in the Bronx, 46 in Brooklyn, 30 in Manhattan, and 55 in Queens. Average asking rents ranged from $1,956 to $8,892. The outcome for all analyses was complaints per 1,000 residents over the full study period. The results describe associations between neighborhood asking rents and resident reports; they do not establish causal relationships or directly measure rat populations.
+
+-----
 
 #### **6.1 Asking rent and complaint rates**
 Figure 1 plots each NTA’s average asking rent against its complaint rate. The points are widely dispersed across the range of asking rents, with no clear visual relationship between the two measures. A Spearman rank correlation, which assesses whether two variables tend to move together without assuming a linear relationship, showed a weak positive association (rho = 0.10, p = 0.19). This association was not statistically significant.
@@ -1030,6 +1062,8 @@ Three neighborhoods stand out from the rest of the distribution and are labeled 
 
 We reviewed these three neighborhoods to determine whether their values reflected data errors or unusually small population denominators. We found no apparent errors and retained all three in the primary analysis. We also conducted a sensitivity analysis excluding them to assess whether they disproportionately influenced the results.
 
+-----
+
 #### **6.2 Adjusted regression model**
 The unadjusted correlation does not account for differences between boroughs or population density. To examine whether the relationship between asking rent and complaint rates persisted after accounting for these characteristics, we fit a linear regression model with complaints per 1,000 residents as the outcome and log-transformed asking rent, borough, and log-transformed population density as explanatory variables. Rent and density were log-transformed because both variables were right-skewed. The Bronx served as the reference category for borough comparisons. In the full sample of 161 NTAs, the adjusted association between asking rent and complaint rates was negative but not statistically significant (rent coefficient = -3.776, p = 0.177). Interpreted on the original scale, a doubling of asking rent corresponded to an estimated 2.62 fewer complaints per 1,000 residents, holding borough and population density constant. However, the 95% confidence interval ranged from 6.43 fewer to 1.20 more complaints per 1,000 residents. Because this interval includes zero, the analysis does not provide sufficient evidence of an adjusted association between asking rent and complaint rates.
 
@@ -1057,6 +1091,8 @@ broom::tidy(model_lm, conf.int = TRUE) |>
     p.value
   )
 ```
+
+-----
 
 #### **6.3 Sensitivity checks**
 We conducted two sensitivity analyses to evaluate whether the results depended on particular neighborhoods or limitations in the rent crosswalk. In both analyses, we repeated the Spearman correlation and adjusted regression model using an alternative sample.
@@ -1119,6 +1155,8 @@ make_table(
 ``` 
 
 Across the three samples, the estimated rent association changes direction and remains statistically nonsignificant. This suggests that the relationship between asking rent and reported complaint rates is not robust to changes in the analytical sample. Population density, on the other hand, is positively associated with complaint rates in all three adjusted models. Although some borough coefficients differ across the sensitivity analyses, we do not interpret these differences as evidence of consistent borough-level effects. Notably, excluding the 50 NTAs with shared rent observations also removes East Harlem (North), because its rent value is shared with East Harlem (South). Highbridge and Tribeca-Civic Center remain in this sample.
+
+-----
 
 #### **6.4 Mapping rent and complaint rates**
 Figure 6 classifies NTAs according to whether their average asking rent and complaint rate fall above or below the respective medians among the 161 neighborhoods with rent data. This produces four groups: lower rent and fewer complaints, lower rent and more complaints, higher rent and fewer complaints, and higher rent and more complaints. The map provides a geographic view of how the two measures overlap, although the median-based categories simplify continuous differences between neighborhoods. Figure 7 presents the same general relationship using a different visual approach. Neighborhood shading represents average asking rent, while circle size represents complaints per 1,000 residents. This allows readers to see variation in both measures without reducing them to above- and below-median categories. Staten Island appears without rent data because none of its residential NTAs could be matched to a StreetEasy neighborhood. Together, the maps illustrate that higher and lower asking rents do not correspond to a simple geographic division in reported rodent complaints. They should be interpreted alongside the scatterplot and statistical analyses rather than as independent evidence of an association.
@@ -1253,13 +1291,14 @@ ggplot() +
   theme(plot.caption = element_text(hjust = 0))
 ```
 
+-----
+
 #### **6.5 Summary of the rent analysis**
 Across the primary analysis and both sensitivity checks, we did not find a statistically significant or consistent association between neighborhood asking rent and reported residential rodent complaints. The direction of the estimated rent relationship changed depending on which neighborhoods were included, suggesting that the apparent association was sensitive to the composition of the sample. Population density was the only explanatory variable consistently associated with complaint rates across all three adjusted models. Neighborhoods with higher population density tended to have higher reported complaint rates, even after accounting for asking rent and borough. However, this association does not establish that population density causes greater rodent activity. It may reflect differences in the number of buildings and shared spaces, waste generation, housing conditions, or residents’ likelihood of reporting problems. Overall, the results do not support a simple relationship in which higher asking rents correspond to fewer reported rodent problems. They instead point to a more complicated relationship between neighborhood characteristics and the complaints residents submit to 311.
 
 <br>
 
 ### 7. Discussion
-
 #### **7.1 Interpreting the findings** 
 Our analysis found substantial variation in reported rodent activity across New York City neighborhoods, but no consistent association between asking rent and complaint rates. Across the 161 NTAs with matched rent data, the relationship between average asking rent and complaints per 1,000 residents was weak and not statistically significant. Further, the result did not become more convincing after excluding the three most extreme neighborhoods or the 50 NTAs that shared rent observations. In the adjusted models, the rent coefficient changed direction across samples and was never statistically significant. Ultimately, these findings do not provide evidence that higher-rent neighborhoods consistently have fewer reported rodent complaints.
 
@@ -1269,10 +1308,14 @@ Population density was the one variable that showed a consistent association wit
 
 Beyond the rent analysis, we found that reported rodent activity varied substantially across neighborhoods. Complaint rates were particularly high in parts of upper Manhattan, Brooklyn, and the Bronx. Residents also submitted more complaints during warmer months, while the total number of complaints from January through October decreased by about one-third between 2024 and 2026. Although these patterns show when and where residents reported rodent activity, our analysis cannot explain what drove the differences between neighborhoods or the decline in complaints over time.
 
+-----
+
 #### **7.2 Understanding what 311 complaints measure** 
 An important consideration in interpreting these findings is that a 311 request reflects more than the presence of a rodent. It also reflects whether someone notices a problem, decides to report it, and has the ability and willingness to use the city’s reporting system. As a result, differences in complaint rates may reflect differences in reporting behavior as well as differences in underlying conditions. This especially matters for our question about rent. If residents in different neighborhoods have different levels of awareness of, access to, or willingness to use 311, those differences could obscure a relationship between housing costs and actual rodent activity. A neighborhood with fewer complaints may not necessarily have fewer rodents; it may have fewer reports. Similarly, a neighborhood with a high complaint rate may have more rodent activity, more frequent reporting, or some combination of the two. The NYC Health Department has also cautioned that complaint counts do not provide a complete picture of rodent activity and identifies inspection results as a more reliable basis for comparing neighborhood conditions.
 
 The distinction matters because it impacts what we can conclude from our rent analysis. We initially explored whether paying more for housing corresponds with fewer reported rodent problems. Our findings do not identify a consistent relationship between asking rent and reporting, but they also cannot establish whether more expensive neighborhoods have fewer, more, or similar levels of actual rodent activity. The analysis is ultimately about the relationship between two neighborhood-level measures, which each capture part of a larger picture.
+
+-----
 
 #### **7.3 Limitations**
 Several limitations should be considered when interpreting the results. First, the outcome measure relies on 311 service requests rather than direct observations of rodent populations. Although the dataset provides a large number of reports across the city, it does not capture unreported encounters or independently verify the presence of rodents. We also did not incorporate inspection outcomes, which could have helped distinguish resident reporting patterns from observed property conditions.
@@ -1282,6 +1325,8 @@ Second, our rent measure has important geographic and conceptual limitations. St
 Third, the analysis uses a single ACS population estimate for each NTA across the study period, even though neighborhood populations and housing costs can change over time. Our primary outcome is a cumulative complaint rate across 34 months, which allows neighborhoods to be compared over the same period but does not account for changes in population during those months. The monthly and seasonal analyses are also limited by the study window: we have two complete calendar years and only the first ten months of 2026. This is enough to describe recurring patterns, but not to establish a long-term seasonal trend or explain the decline in complaints.
 
 Finally, our adjusted models include asking rent, borough, and population density, but do not account for other neighborhood characteristics that may be relevant to rodent activity. Housing age, building size, property conditions, waste management practices, and access to public space could all contribute to differences between neighborhoods. The models also explain a relatively modest share of the variation in complaint rates. These results should therefore be interpreted as exploratory associations rather than a comprehensive explanation of neighborhood-level differences.
+
+-----
 
 #### **7.4 Future directions**
 Future research could build on this analysis by using measures that more closely reflect residents’ housing costs and observed rodent conditions. For example, ACS median gross rent could provide a rent measure across all 197 residential NTAs, including Staten Island, and would better represent what existing residents pay than asking rents for new listings. Using renter households as the denominator could also make the comparison more directly relevant to the population described by the rent measure. Additional housing and building-level data would help investigate the mechanisms that may underlie neighborhood differences. Incorporating building age, number of units, property conditions, or inspection outcomes could help determine whether the relationship between density and complaints reflects the built environment, reporting behavior, or both. A closer examination of East Harlem (North), which had a substantially higher complaint rate than other NTAs, could also establish whether its unusually high rate is distributed across many buildings or concentrated in a smaller number of properties with repeated complaints.
@@ -1302,8 +1347,9 @@ All code and project materials are available in the project repository: https://
 
 Our analysis was conducted in R using the tidyverse, sf, janitor, and tidycensus packages. Data sources and download dates are documented in Section 4. The ACS download code is included for reference but is not evaluated when knitting, since the retrieved data are saved locally. Reproducing the analysis requires the project data files and the R packages listed above.
 
-### References
+<br>
 
+### References
 Boxer, K. S., Hong, B., Kontokosta, C. E., & Neill, D. B. (2025). Estimating reporting bias in 311 complaint data. *The Annals of Applied Statistics, 19*(2), 1691–1713. https://doi.org/10.1214/24-AOAS2003
 
 Kontokosta, C. E., Hong, B., & Korsberg, K. (2017). Equity in 311 reporting: Understanding socio-spatial differentials in the propensity to complain. *arXiv.* https://arxiv.org/abs/1710.02452
