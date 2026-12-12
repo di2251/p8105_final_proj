@@ -836,7 +836,7 @@ descriptor_counts =
   )
 
 ggplot(descriptor_counts, aes(x = n, y = descriptor)) +
-  geom_col(fill = "pink", width = 0.7) +
+  geom_col(fill = "#fa9fb5", width = 0.7) +
   geom_text(
     aes(label = str_c(scales::comma(n), " (", scales::percent(pct, accuracy = 0.1), ")")),
     hjust = -0.05, size = 3.5
@@ -880,16 +880,20 @@ heatmap_data =
   )
 
 ggplot(heatmap_data, aes(x = month, y = year, fill = n_complaints)) +
-  geom_tile(color = "pink", linewidth = 0.8) +
-  geom_text(aes(label = scales::comma(n_complaints)), color = "grey40", size = 3, na.rm = TRUE) +
-  scale_fill_gradient(
-    low = "white", high = "pink",
-    na.value = "grey", labels = scales::comma,
+  geom_tile(color = "white", linewidth = 0.8) +
+  geom_text(
+    aes(label = scales::comma(n_complaints),
+        color = n_complaints > 2500),
+    size = 3, na.rm = TRUE, show.legend = FALSE
+  ) + 
+  scale_color_manual(values = c(`FALSE` = "black", `TRUE` = "white")) +
+    scale_fill_distiller(
+    palette = "RdPu", direction = 1,
+    na.value = "grey85", labels = scales::comma,
     name = "Complaints"
   ) +
   scale_y_discrete(limits = rev) + 
   labs(
-    title = "Figure 3. When are rats being reported?",
     subtitle = "Citywide residential rodent complaints by month",
     x = NULL, y = NULL,
     caption = "Grey = outside the study period (data ends Oct 2026)."
@@ -979,11 +983,11 @@ ggplot(borough_monthly, aes(x = month_date, y = complaints_per_1000, color = bor
   ) +
   scale_color_manual(
     values = c(
-      "Bronx"         = "#E69F00",
-      "Brooklyn"      = "#0072B2",
-      "Manhattan"     = "#CC79A7",
-      "Queens"        = "#009E73",
-      "Staten Island" = "#999999"
+      "Bronx"         = "#f768a1",  
+      "Brooklyn"      = "#2171b5",   
+      "Manhattan"     = "#ae017e",   
+      "Queens"        = "#6a51a3",   
+      "Staten Island" = "#9e9e9e"   
     ),
     name = NULL
   ) +
@@ -1020,6 +1024,14 @@ ggplot(scatter_data, aes(x = avg_asking_rent, y = complaints_per_1000)) +
   geom_point(aes(color = boro_name), alpha = 0.7) +   # color points by borough
   geom_smooth(method = "lm", color = "black") +       # one overall trend line with confidence band
   scale_x_continuous(labels = scales::dollar) +
+  scale_color_manual(
+    values = c(
+      "Bronx"     = "#f768a1",
+      "Brooklyn"  = "#2171b5",
+      "Manhattan" = "#ae017e",
+      "Queens"    = "#6a51a3"
+    )
+  ) +
   labs(
     title = "Figure 1. Rodent complaint rates vs. median asking rent, by NTA",
     x = "Average median asking rent (Jan 2024 - Oct 2026)",
@@ -1161,82 +1173,57 @@ Across the three samples, the estimated rent association changes direction and r
 #### **6.4 Mapping rent and complaint rates**
 Figure 6 classifies NTAs according to whether their average asking rent and complaint rate fall above or below the respective medians among the 161 neighborhoods with rent data. This produces four groups: lower rent and fewer complaints, lower rent and more complaints, higher rent and fewer complaints, and higher rent and more complaints. The map provides a geographic view of how the two measures overlap, although the median-based categories simplify continuous differences between neighborhoods. Figure 7 presents the same general relationship using a different visual approach. Neighborhood shading represents average asking rent, while circle size represents complaints per 1,000 residents. This allows readers to see variation in both measures without reducing them to above- and below-median categories. Staten Island appears without rent data because none of its residential NTAs could be matched to a StreetEasy neighborhood. Together, the maps illustrate that higher and lower asking rents do not correspond to a simple geographic division in reported rodent complaints. They should be interpreted alongside the scatterplot and statistical analyses rather than as independent evidence of an association.
 
-```{r viz6_bivariate}
-medians_df = 
-  master_period |> 
-  filter(has_rent) |> 
-  summarize(
-    rent_med = median(avg_asking_rent),
-    rate_med = median(complaints_per_1000)
-  )
-
-biv_sf = 
+```{r viz6_bivariate, fig.width = 7, fig.height = 7}
+biv_static_sf = 
   master_sf |> 
-  mutate(
-    high_rent = avg_asking_rent >= pull(medians_df, rent_med),
-    high_rate = complaints_per_1000 >= pull(medians_df, rate_med),
-    biv_class = case_when(
-      !has_rent              ~ "No rent data",
-      !high_rent & !high_rate ~ "Lower rent, fewer complaints",
-      high_rent  & !high_rate ~ "Higher rent, fewer complaints",
-      !high_rent & high_rate  ~ "Lower rent, more complaints",
-      high_rent  & high_rate  ~ "Higher rent, more complaints"
-    ),
-    biv_class = fct_relevel(
-      biv_class,
-      "Lower rent, fewer complaints",
-      "Higher rent, fewer complaints",
-      "Lower rent, more complaints",
-      "Higher rent, more complaints",
-      "No rent data"
-    )
-  )
+  left_join(tertiles_df |> select(nta2020, biv), by = "nta2020") |> 
+  mutate(biv = replace_na(biv, "No rent data"))
 
-biv_sf |> 
+biv_map = 
   ggplot() + 
-  geom_sf(data = nta_sf, fill = "grey75", color = NA) + 
-  geom_sf(aes(fill = biv_class), color = "white", linewidth = 0.15) + 
-  scale_fill_manual(
-    values = c(
-      "Lower rent, fewer complaints"  = "#f2e6b1",
-      "Higher rent, fewer complaints" = "#5ac8c8",
-      "Lower rent, more complaints"   = "#be64ac",
-      "Higher rent, more complaints"  = "#3b4994",
-      "No rent data"                  = "grey95"
-    ),
-    name = NULL
-  ) + 
+  geom_sf(data = nta_sf, fill = "grey75", color = NA) +                       # non-residential areas
+  geom_sf(data = biv_static_sf, aes(fill = biv), color = "white", linewidth = 0.15) + 
+  scale_fill_manual(values = c(biv_pal, "No rent data" = "#eeeeee"), guide = "none") + 
   labs(
-    title = "Figure 6. What does the relationship look like on the map?",
-    subtitle = "Rent and rodent complaint rates by NTA, Jan 2024 - Oct 2026",
-    caption = "Higher/lower = above/below the median of NTAs with rent data.\nDarker grey = parks, cemeteries, airports, and other non-residential areas."
+    title = "Figure 6: Where do rent and rats overlap?",
+    subtitle = "NTAs grouped into thirds by average asking rent and\ncomplaints per 1,000 residents, Jan 2024 - Oct 2026",
+    caption = "Light grey = no rent data. Darker grey = parks, cemeteries, airports, and other non-residential areas."
   ) + 
   theme_void() + 
-  theme(plot.caption = element_text(hjust = 0))
+  theme(
+    plot.caption = element_text(hjust = 0),
+    plot.title.position = "plot"
+  )
+
+biv_map + 
+  patchwork::inset_element(biv_legend_plot, left = 0.02, bottom = 0.62, right = 0.27, top = 0.92)
 ```
 
-```{r viz_interactive_map, eval=FALSE}
-rate_map_int = 
-  ggplot() +
-  geom_sf(data = nta_sf, fill = "grey75", color = NA) +
-  geom_sf(
-    data = map_data,
-    aes(
-      fill = rate_bin,
-      text = str_c(
-        nta_name, "<br>",
-        boro_name, "<br>",
-        "Complaints per 1,000 residents: ", round(complaints_per_1000, 1), "<br>",
-        "Average asking rent: ",
-        if_else(has_rent, scales::dollar(avg_asking_rent, accuracy = 1), "No rent data")
-      )
-    ),
-    color = "white", linewidth = 0.15
-  ) +
-  scale_fill_brewer(palette = "RdPu", name = "Complaints per\n1,000 residents") +
-  theme_void()
+```{r borough_box, fig.width = 9, fig.height = 4}
+borough_rent = 
+  scatter_data |> 
+  group_by(boro_name) |> 
+  mutate(
+    rent_group = ntile(avg_asking_rent, 3),
+    rent_group = factor(rent_group, labels = c("Lower", "Middle", "Higher"))
+  ) |> 
+  ungroup()
 
-plotly::ggplotly(rate_map_int, tooltip = "text")
+borough_rent |> 
+  ggplot(aes(x = rent_group, y = complaints_per_1000, fill = boro_name)) + 
+  geom_boxplot(alpha = 0.8, outlier.shape = NA) + 
+  geom_jitter(width = 0.15, size = 1, alpha = 0.5) + 
+  facet_grid(. ~ boro_name) + 
+  scale_fill_manual(
+    values = c("Bronx" = "#f768a1", "Brooklyn" = "#2171b5", "Manhattan" = "#ae017e", "Queens" = "#6a51a3"),
+    guide = "none"
+  ) + 
+  labs(
+    title = "Figure 6.1. Does the relationship differ by borough?",
+    x = "Rent within borough",
+    y = "Rodent complaints per 1,000 residents"
+  ) + 
+  theme_minimal()
 ```
 
 ```{r viz7_rent_rat_map}
