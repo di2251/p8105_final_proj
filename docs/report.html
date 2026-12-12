@@ -1763,7 +1763,7 @@ encounters.</p>
 <span id="cb30-8"><a href="#cb30-8" tabindex="-1"></a>  )</span>
 <span id="cb30-9"><a href="#cb30-9" tabindex="-1"></a></span>
 <span id="cb30-10"><a href="#cb30-10" tabindex="-1"></a><span class="fu">ggplot</span>(descriptor_counts, <span class="fu">aes</span>(<span class="at">x =</span> n, <span class="at">y =</span> descriptor)) <span class="sc">+</span></span>
-<span id="cb30-11"><a href="#cb30-11" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">&quot;pink&quot;</span>, <span class="at">width =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb30-11"><a href="#cb30-11" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">&quot;#fa9fb5&quot;</span>, <span class="at">width =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
 <span id="cb30-12"><a href="#cb30-12" tabindex="-1"></a>  <span class="fu">geom_text</span>(</span>
 <span id="cb30-13"><a href="#cb30-13" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">str_c</span>(scales<span class="sc">::</span><span class="fu">comma</span>(n), <span class="st">&quot; (&quot;</span>, scales<span class="sc">::</span><span class="fu">percent</span>(pct, <span class="at">accuracy =</span> <span class="fl">0.1</span>), <span class="st">&quot;)&quot;</span>)),</span>
 <span id="cb30-14"><a href="#cb30-14" tabindex="-1"></a>    <span class="at">hjust =</span> <span class="sc">-</span><span class="fl">0.05</span>, <span class="at">size =</span> <span class="fl">3.5</span></span>
@@ -1821,23 +1821,27 @@ seasonal trend.</p>
 <span id="cb31-15"><a href="#cb31-15" tabindex="-1"></a>  )</span>
 <span id="cb31-16"><a href="#cb31-16" tabindex="-1"></a></span>
 <span id="cb31-17"><a href="#cb31-17" tabindex="-1"></a><span class="fu">ggplot</span>(heatmap_data, <span class="fu">aes</span>(<span class="at">x =</span> month, <span class="at">y =</span> year, <span class="at">fill =</span> n_complaints)) <span class="sc">+</span></span>
-<span id="cb31-18"><a href="#cb31-18" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">color =</span> <span class="st">&quot;pink&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
-<span id="cb31-19"><a href="#cb31-19" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> scales<span class="sc">::</span><span class="fu">comma</span>(n_complaints)), <span class="at">color =</span> <span class="st">&quot;grey40&quot;</span>, <span class="at">size =</span> <span class="dv">3</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb31-20"><a href="#cb31-20" tabindex="-1"></a>  <span class="fu">scale_fill_gradient</span>(</span>
-<span id="cb31-21"><a href="#cb31-21" tabindex="-1"></a>    <span class="at">low =</span> <span class="st">&quot;white&quot;</span>, <span class="at">high =</span> <span class="st">&quot;pink&quot;</span>,</span>
-<span id="cb31-22"><a href="#cb31-22" tabindex="-1"></a>    <span class="at">na.value =</span> <span class="st">&quot;grey&quot;</span>, <span class="at">labels =</span> scales<span class="sc">::</span>comma,</span>
-<span id="cb31-23"><a href="#cb31-23" tabindex="-1"></a>    <span class="at">name =</span> <span class="st">&quot;Complaints&quot;</span></span>
-<span id="cb31-24"><a href="#cb31-24" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb31-25"><a href="#cb31-25" tabindex="-1"></a>  <span class="fu">scale_y_discrete</span>(<span class="at">limits =</span> rev) <span class="sc">+</span> </span>
-<span id="cb31-26"><a href="#cb31-26" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb31-27"><a href="#cb31-27" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 3. When are rats being reported?&quot;</span>,</span>
-<span id="cb31-28"><a href="#cb31-28" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Citywide residential rodent complaints by month&quot;</span>,</span>
-<span id="cb31-29"><a href="#cb31-29" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>,</span>
-<span id="cb31-30"><a href="#cb31-30" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Grey = outside the study period (data ends Oct 2026).&quot;</span></span>
-<span id="cb31-31"><a href="#cb31-31" tabindex="-1"></a>  ) <span class="sc">+</span> </span>
-<span id="cb31-32"><a href="#cb31-32" tabindex="-1"></a>  <span class="fu">coord_fixed</span>(<span class="at">ratio =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb31-33"><a href="#cb31-33" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb31-34"><a href="#cb31-34" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.grid =</span> <span class="fu">element_blank</span>())</span></code></pre></div>
+<span id="cb31-18"><a href="#cb31-18" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">color =</span> <span class="st">&quot;white&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb31-19"><a href="#cb31-19" tabindex="-1"></a>  <span class="fu">geom_text</span>(</span>
+<span id="cb31-20"><a href="#cb31-20" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">label =</span> scales<span class="sc">::</span><span class="fu">comma</span>(n_complaints),</span>
+<span id="cb31-21"><a href="#cb31-21" tabindex="-1"></a>        <span class="at">color =</span> n_complaints <span class="sc">&gt;</span> <span class="dv">2500</span>),</span>
+<span id="cb31-22"><a href="#cb31-22" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">3</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span></span>
+<span id="cb31-23"><a href="#cb31-23" tabindex="-1"></a>  ) <span class="sc">+</span> </span>
+<span id="cb31-24"><a href="#cb31-24" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;black&quot;</span>, <span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;white&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb31-25"><a href="#cb31-25" tabindex="-1"></a>    <span class="fu">scale_fill_distiller</span>(</span>
+<span id="cb31-26"><a href="#cb31-26" tabindex="-1"></a>    <span class="at">palette =</span> <span class="st">&quot;RdPu&quot;</span>, <span class="at">direction =</span> <span class="dv">1</span>,</span>
+<span id="cb31-27"><a href="#cb31-27" tabindex="-1"></a>    <span class="at">na.value =</span> <span class="st">&quot;grey85&quot;</span>, <span class="at">labels =</span> scales<span class="sc">::</span>comma,</span>
+<span id="cb31-28"><a href="#cb31-28" tabindex="-1"></a>    <span class="at">name =</span> <span class="st">&quot;Complaints&quot;</span></span>
+<span id="cb31-29"><a href="#cb31-29" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb31-30"><a href="#cb31-30" tabindex="-1"></a>  <span class="fu">scale_y_discrete</span>(<span class="at">limits =</span> rev) <span class="sc">+</span> </span>
+<span id="cb31-31"><a href="#cb31-31" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb31-32"><a href="#cb31-32" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Citywide residential rodent complaints by month&quot;</span>,</span>
+<span id="cb31-33"><a href="#cb31-33" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>,</span>
+<span id="cb31-34"><a href="#cb31-34" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Grey = outside the study period (data ends Oct 2026).&quot;</span></span>
+<span id="cb31-35"><a href="#cb31-35" tabindex="-1"></a>  ) <span class="sc">+</span> </span>
+<span id="cb31-36"><a href="#cb31-36" tabindex="-1"></a>  <span class="fu">coord_fixed</span>(<span class="at">ratio =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb31-37"><a href="#cb31-37" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb31-38"><a href="#cb31-38" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.grid =</span> <span class="fu">element_blank</span>())</span></code></pre></div>
 <p><img src="report_files/figure-html/viz2-1.png" alt="" width="672" style="display: block; margin: auto;" /></p>
 <div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>heatmap_data <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(n_complaints)) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">5</span>)</span>
 <span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>heatmap_data <span class="sc">|&gt;</span> <span class="fu">filter</span>(year <span class="sc">!=</span> <span class="dv">2026</span>) <span class="sc">|&gt;</span> <span class="fu">group_by</span>(month) <span class="sc">|&gt;</span> <span class="fu">summarize</span>(<span class="at">mean =</span> <span class="fu">mean</span>(n_complaints))</span></code></pre></div>
@@ -2058,11 +2062,11 @@ limited to a single borough.</p>
 <span id="cb35-17"><a href="#cb35-17" tabindex="-1"></a>  ) <span class="sc">+</span></span>
 <span id="cb35-18"><a href="#cb35-18" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(</span>
 <span id="cb35-19"><a href="#cb35-19" tabindex="-1"></a>    <span class="at">values =</span> <span class="fu">c</span>(</span>
-<span id="cb35-20"><a href="#cb35-20" tabindex="-1"></a>      <span class="st">&quot;Bronx&quot;</span>         <span class="ot">=</span> <span class="st">&quot;#E69F00&quot;</span>,</span>
-<span id="cb35-21"><a href="#cb35-21" tabindex="-1"></a>      <span class="st">&quot;Brooklyn&quot;</span>      <span class="ot">=</span> <span class="st">&quot;#0072B2&quot;</span>,</span>
-<span id="cb35-22"><a href="#cb35-22" tabindex="-1"></a>      <span class="st">&quot;Manhattan&quot;</span>     <span class="ot">=</span> <span class="st">&quot;#CC79A7&quot;</span>,</span>
-<span id="cb35-23"><a href="#cb35-23" tabindex="-1"></a>      <span class="st">&quot;Queens&quot;</span>        <span class="ot">=</span> <span class="st">&quot;#009E73&quot;</span>,</span>
-<span id="cb35-24"><a href="#cb35-24" tabindex="-1"></a>      <span class="st">&quot;Staten Island&quot;</span> <span class="ot">=</span> <span class="st">&quot;#999999&quot;</span></span>
+<span id="cb35-20"><a href="#cb35-20" tabindex="-1"></a>      <span class="st">&quot;Bronx&quot;</span>         <span class="ot">=</span> <span class="st">&quot;#f768a1&quot;</span>,  </span>
+<span id="cb35-21"><a href="#cb35-21" tabindex="-1"></a>      <span class="st">&quot;Brooklyn&quot;</span>      <span class="ot">=</span> <span class="st">&quot;#2171b5&quot;</span>,   </span>
+<span id="cb35-22"><a href="#cb35-22" tabindex="-1"></a>      <span class="st">&quot;Manhattan&quot;</span>     <span class="ot">=</span> <span class="st">&quot;#ae017e&quot;</span>,   </span>
+<span id="cb35-23"><a href="#cb35-23" tabindex="-1"></a>      <span class="st">&quot;Queens&quot;</span>        <span class="ot">=</span> <span class="st">&quot;#6a51a3&quot;</span>,   </span>
+<span id="cb35-24"><a href="#cb35-24" tabindex="-1"></a>      <span class="st">&quot;Staten Island&quot;</span> <span class="ot">=</span> <span class="st">&quot;#9e9e9e&quot;</span>   </span>
 <span id="cb35-25"><a href="#cb35-25" tabindex="-1"></a>    ),</span>
 <span id="cb35-26"><a href="#cb35-26" tabindex="-1"></a>    <span class="at">name =</span> <span class="cn">NULL</span></span>
 <span id="cb35-27"><a href="#cb35-27" tabindex="-1"></a>  ) <span class="sc">+</span></span>
@@ -2122,20 +2126,28 @@ statistically significant.</p>
 <span id="cb36-6"><a href="#cb36-6" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> boro_name), <span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span>   <span class="co"># color points by borough</span></span>
 <span id="cb36-7"><a href="#cb36-7" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;lm&quot;</span>, <span class="at">color =</span> <span class="st">&quot;black&quot;</span>) <span class="sc">+</span>       <span class="co"># one overall trend line with confidence band</span></span>
 <span id="cb36-8"><a href="#cb36-8" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span>dollar) <span class="sc">+</span></span>
-<span id="cb36-9"><a href="#cb36-9" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb36-10"><a href="#cb36-10" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 1. Rodent complaint rates vs. median asking rent, by NTA&quot;</span>,</span>
-<span id="cb36-11"><a href="#cb36-11" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Average median asking rent (Jan 2024 - Oct 2026)&quot;</span>,</span>
-<span id="cb36-12"><a href="#cb36-12" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Rodent complaints per 1,000 residents&quot;</span>,</span>
-<span id="cb36-13"><a href="#cb36-13" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;Borough&quot;</span></span>
-<span id="cb36-14"><a href="#cb36-14" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb36-15"><a href="#cb36-15" tabindex="-1"></a>  <span class="fu">geom_text</span>(</span>
-<span id="cb36-16"><a href="#cb36-16" tabindex="-1"></a>    <span class="at">data =</span> scatter_data <span class="sc">|&gt;</span></span>
-<span id="cb36-17"><a href="#cb36-17" tabindex="-1"></a>      <span class="fu">filter</span>(complaints_per_1000 <span class="sc">&gt;</span> <span class="dv">30</span> <span class="sc">|</span> avg_asking_rent <span class="sc">&gt;</span> <span class="dv">8000</span>) <span class="sc">|&gt;</span></span>
-<span id="cb36-18"><a href="#cb36-18" tabindex="-1"></a>      <span class="fu">mutate</span>(<span class="at">label_hjust =</span> <span class="fu">if_else</span>(avg_asking_rent <span class="sc">&gt;</span> <span class="dv">8000</span>, <span class="dv">1</span>, <span class="fl">0.5</span>)),</span>
-<span id="cb36-19"><a href="#cb36-19" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">label =</span> nta_name, <span class="at">hjust =</span> label_hjust),</span>
-<span id="cb36-20"><a href="#cb36-20" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">3</span>, <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.8</span></span>
-<span id="cb36-21"><a href="#cb36-21" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb36-22"><a href="#cb36-22" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div>
+<span id="cb36-9"><a href="#cb36-9" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(</span>
+<span id="cb36-10"><a href="#cb36-10" tabindex="-1"></a>    <span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb36-11"><a href="#cb36-11" tabindex="-1"></a>      <span class="st">&quot;Bronx&quot;</span>     <span class="ot">=</span> <span class="st">&quot;#f768a1&quot;</span>,</span>
+<span id="cb36-12"><a href="#cb36-12" tabindex="-1"></a>      <span class="st">&quot;Brooklyn&quot;</span>  <span class="ot">=</span> <span class="st">&quot;#2171b5&quot;</span>,</span>
+<span id="cb36-13"><a href="#cb36-13" tabindex="-1"></a>      <span class="st">&quot;Manhattan&quot;</span> <span class="ot">=</span> <span class="st">&quot;#ae017e&quot;</span>,</span>
+<span id="cb36-14"><a href="#cb36-14" tabindex="-1"></a>      <span class="st">&quot;Queens&quot;</span>    <span class="ot">=</span> <span class="st">&quot;#6a51a3&quot;</span></span>
+<span id="cb36-15"><a href="#cb36-15" tabindex="-1"></a>    )</span>
+<span id="cb36-16"><a href="#cb36-16" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb36-17"><a href="#cb36-17" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb36-18"><a href="#cb36-18" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 1. Rodent complaint rates vs. median asking rent, by NTA&quot;</span>,</span>
+<span id="cb36-19"><a href="#cb36-19" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Average median asking rent (Jan 2024 - Oct 2026)&quot;</span>,</span>
+<span id="cb36-20"><a href="#cb36-20" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Rodent complaints per 1,000 residents&quot;</span>,</span>
+<span id="cb36-21"><a href="#cb36-21" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;Borough&quot;</span></span>
+<span id="cb36-22"><a href="#cb36-22" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb36-23"><a href="#cb36-23" tabindex="-1"></a>  <span class="fu">geom_text</span>(</span>
+<span id="cb36-24"><a href="#cb36-24" tabindex="-1"></a>    <span class="at">data =</span> scatter_data <span class="sc">|&gt;</span></span>
+<span id="cb36-25"><a href="#cb36-25" tabindex="-1"></a>      <span class="fu">filter</span>(complaints_per_1000 <span class="sc">&gt;</span> <span class="dv">30</span> <span class="sc">|</span> avg_asking_rent <span class="sc">&gt;</span> <span class="dv">8000</span>) <span class="sc">|&gt;</span></span>
+<span id="cb36-26"><a href="#cb36-26" tabindex="-1"></a>      <span class="fu">mutate</span>(<span class="at">label_hjust =</span> <span class="fu">if_else</span>(avg_asking_rent <span class="sc">&gt;</span> <span class="dv">8000</span>, <span class="dv">1</span>, <span class="fl">0.5</span>)),</span>
+<span id="cb36-27"><a href="#cb36-27" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">label =</span> nta_name, <span class="at">hjust =</span> label_hjust),</span>
+<span id="cb36-28"><a href="#cb36-28" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">3</span>, <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.8</span></span>
+<span id="cb36-29"><a href="#cb36-29" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb36-30"><a href="#cb36-30" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div>
 <p><img src="report_files/figure-html/viz4_scatter-1.png" alt="" width="672" style="display: block; margin: auto;" /></p>
 <div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a><span class="fu">cor.test</span>(</span>
 <span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a>  scatter_data<span class="sc">$</span>avg_asking_rent,</span>
@@ -2400,79 +2412,55 @@ higher and lower asking rents do not correspond to a simple geographic
 division in reported rodent complaints. They should be interpreted
 alongside the scatterplot and statistical analyses rather than as
 independent evidence of an association.</p>
-<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" tabindex="-1"></a>medians_df <span class="ot">=</span> </span>
-<span id="cb45-2"><a href="#cb45-2" tabindex="-1"></a>  master_period <span class="sc">|&gt;</span> </span>
-<span id="cb45-3"><a href="#cb45-3" tabindex="-1"></a>  <span class="fu">filter</span>(has_rent) <span class="sc">|&gt;</span> </span>
-<span id="cb45-4"><a href="#cb45-4" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
-<span id="cb45-5"><a href="#cb45-5" tabindex="-1"></a>    <span class="at">rent_med =</span> <span class="fu">median</span>(avg_asking_rent),</span>
-<span id="cb45-6"><a href="#cb45-6" tabindex="-1"></a>    <span class="at">rate_med =</span> <span class="fu">median</span>(complaints_per_1000)</span>
-<span id="cb45-7"><a href="#cb45-7" tabindex="-1"></a>  )</span>
-<span id="cb45-8"><a href="#cb45-8" tabindex="-1"></a></span>
-<span id="cb45-9"><a href="#cb45-9" tabindex="-1"></a>biv_sf <span class="ot">=</span> </span>
-<span id="cb45-10"><a href="#cb45-10" tabindex="-1"></a>  master_sf <span class="sc">|&gt;</span> </span>
-<span id="cb45-11"><a href="#cb45-11" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb45-12"><a href="#cb45-12" tabindex="-1"></a>    <span class="at">high_rent =</span> avg_asking_rent <span class="sc">&gt;=</span> <span class="fu">pull</span>(medians_df, rent_med),</span>
-<span id="cb45-13"><a href="#cb45-13" tabindex="-1"></a>    <span class="at">high_rate =</span> complaints_per_1000 <span class="sc">&gt;=</span> <span class="fu">pull</span>(medians_df, rate_med),</span>
-<span id="cb45-14"><a href="#cb45-14" tabindex="-1"></a>    <span class="at">biv_class =</span> <span class="fu">case_when</span>(</span>
-<span id="cb45-15"><a href="#cb45-15" tabindex="-1"></a>      <span class="sc">!</span>has_rent              <span class="sc">~</span> <span class="st">&quot;No rent data&quot;</span>,</span>
-<span id="cb45-16"><a href="#cb45-16" tabindex="-1"></a>      <span class="sc">!</span>high_rent <span class="sc">&amp;</span> <span class="sc">!</span>high_rate <span class="sc">~</span> <span class="st">&quot;Lower rent, fewer complaints&quot;</span>,</span>
-<span id="cb45-17"><a href="#cb45-17" tabindex="-1"></a>      high_rent  <span class="sc">&amp;</span> <span class="sc">!</span>high_rate <span class="sc">~</span> <span class="st">&quot;Higher rent, fewer complaints&quot;</span>,</span>
-<span id="cb45-18"><a href="#cb45-18" tabindex="-1"></a>      <span class="sc">!</span>high_rent <span class="sc">&amp;</span> high_rate  <span class="sc">~</span> <span class="st">&quot;Lower rent, more complaints&quot;</span>,</span>
-<span id="cb45-19"><a href="#cb45-19" tabindex="-1"></a>      high_rent  <span class="sc">&amp;</span> high_rate  <span class="sc">~</span> <span class="st">&quot;Higher rent, more complaints&quot;</span></span>
-<span id="cb45-20"><a href="#cb45-20" tabindex="-1"></a>    ),</span>
-<span id="cb45-21"><a href="#cb45-21" tabindex="-1"></a>    <span class="at">biv_class =</span> <span class="fu">fct_relevel</span>(</span>
-<span id="cb45-22"><a href="#cb45-22" tabindex="-1"></a>      biv_class,</span>
-<span id="cb45-23"><a href="#cb45-23" tabindex="-1"></a>      <span class="st">&quot;Lower rent, fewer complaints&quot;</span>,</span>
-<span id="cb45-24"><a href="#cb45-24" tabindex="-1"></a>      <span class="st">&quot;Higher rent, fewer complaints&quot;</span>,</span>
-<span id="cb45-25"><a href="#cb45-25" tabindex="-1"></a>      <span class="st">&quot;Lower rent, more complaints&quot;</span>,</span>
-<span id="cb45-26"><a href="#cb45-26" tabindex="-1"></a>      <span class="st">&quot;Higher rent, more complaints&quot;</span>,</span>
-<span id="cb45-27"><a href="#cb45-27" tabindex="-1"></a>      <span class="st">&quot;No rent data&quot;</span></span>
-<span id="cb45-28"><a href="#cb45-28" tabindex="-1"></a>    )</span>
-<span id="cb45-29"><a href="#cb45-29" tabindex="-1"></a>  )</span>
-<span id="cb45-30"><a href="#cb45-30" tabindex="-1"></a></span>
-<span id="cb45-31"><a href="#cb45-31" tabindex="-1"></a>biv_sf <span class="sc">|&gt;</span> </span>
-<span id="cb45-32"><a href="#cb45-32" tabindex="-1"></a>  <span class="fu">ggplot</span>() <span class="sc">+</span> </span>
-<span id="cb45-33"><a href="#cb45-33" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> nta_sf, <span class="at">fill =</span> <span class="st">&quot;grey75&quot;</span>, <span class="at">color =</span> <span class="cn">NA</span>) <span class="sc">+</span> </span>
-<span id="cb45-34"><a href="#cb45-34" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="fu">aes</span>(<span class="at">fill =</span> biv_class), <span class="at">color =</span> <span class="st">&quot;white&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.15</span>) <span class="sc">+</span> </span>
-<span id="cb45-35"><a href="#cb45-35" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(</span>
-<span id="cb45-36"><a href="#cb45-36" tabindex="-1"></a>    <span class="at">values =</span> <span class="fu">c</span>(</span>
-<span id="cb45-37"><a href="#cb45-37" tabindex="-1"></a>      <span class="st">&quot;Lower rent, fewer complaints&quot;</span>  <span class="ot">=</span> <span class="st">&quot;#f2e6b1&quot;</span>,</span>
-<span id="cb45-38"><a href="#cb45-38" tabindex="-1"></a>      <span class="st">&quot;Higher rent, fewer complaints&quot;</span> <span class="ot">=</span> <span class="st">&quot;#5ac8c8&quot;</span>,</span>
-<span id="cb45-39"><a href="#cb45-39" tabindex="-1"></a>      <span class="st">&quot;Lower rent, more complaints&quot;</span>   <span class="ot">=</span> <span class="st">&quot;#be64ac&quot;</span>,</span>
-<span id="cb45-40"><a href="#cb45-40" tabindex="-1"></a>      <span class="st">&quot;Higher rent, more complaints&quot;</span>  <span class="ot">=</span> <span class="st">&quot;#3b4994&quot;</span>,</span>
-<span id="cb45-41"><a href="#cb45-41" tabindex="-1"></a>      <span class="st">&quot;No rent data&quot;</span>                  <span class="ot">=</span> <span class="st">&quot;grey95&quot;</span></span>
-<span id="cb45-42"><a href="#cb45-42" tabindex="-1"></a>    ),</span>
-<span id="cb45-43"><a href="#cb45-43" tabindex="-1"></a>    <span class="at">name =</span> <span class="cn">NULL</span></span>
-<span id="cb45-44"><a href="#cb45-44" tabindex="-1"></a>  ) <span class="sc">+</span> </span>
-<span id="cb45-45"><a href="#cb45-45" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb45-46"><a href="#cb45-46" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 6. What does the relationship look like on the map?&quot;</span>,</span>
-<span id="cb45-47"><a href="#cb45-47" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Rent and rodent complaint rates by NTA, Jan 2024 - Oct 2026&quot;</span>,</span>
-<span id="cb45-48"><a href="#cb45-48" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Higher/lower = above/below the median of NTAs with rent data.</span><span class="sc">\n</span><span class="st">Darker grey = parks, cemeteries, airports, and other non-residential areas.&quot;</span></span>
-<span id="cb45-49"><a href="#cb45-49" tabindex="-1"></a>  ) <span class="sc">+</span> </span>
-<span id="cb45-50"><a href="#cb45-50" tabindex="-1"></a>  <span class="fu">theme_void</span>() <span class="sc">+</span> </span>
-<span id="cb45-51"><a href="#cb45-51" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="dv">0</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" tabindex="-1"></a>biv_static_sf <span class="ot">=</span> </span>
+<span id="cb45-2"><a href="#cb45-2" tabindex="-1"></a>  master_sf <span class="sc">|&gt;</span> </span>
+<span id="cb45-3"><a href="#cb45-3" tabindex="-1"></a>  <span class="fu">left_join</span>(tertiles_df <span class="sc">|&gt;</span> <span class="fu">select</span>(nta2020, biv), <span class="at">by =</span> <span class="st">&quot;nta2020&quot;</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb45-4"><a href="#cb45-4" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">biv =</span> <span class="fu">replace_na</span>(biv, <span class="st">&quot;No rent data&quot;</span>))</span>
+<span id="cb45-5"><a href="#cb45-5" tabindex="-1"></a></span>
+<span id="cb45-6"><a href="#cb45-6" tabindex="-1"></a>biv_map <span class="ot">=</span> </span>
+<span id="cb45-7"><a href="#cb45-7" tabindex="-1"></a>  <span class="fu">ggplot</span>() <span class="sc">+</span> </span>
+<span id="cb45-8"><a href="#cb45-8" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> nta_sf, <span class="at">fill =</span> <span class="st">&quot;grey75&quot;</span>, <span class="at">color =</span> <span class="cn">NA</span>) <span class="sc">+</span>                       <span class="co"># non-residential areas</span></span>
+<span id="cb45-9"><a href="#cb45-9" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> biv_static_sf, <span class="fu">aes</span>(<span class="at">fill =</span> biv), <span class="at">color =</span> <span class="st">&quot;white&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.15</span>) <span class="sc">+</span> </span>
+<span id="cb45-10"><a href="#cb45-10" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(biv_pal, <span class="st">&quot;No rent data&quot;</span> <span class="ot">=</span> <span class="st">&quot;#eeeeee&quot;</span>), <span class="at">guide =</span> <span class="st">&quot;none&quot;</span>) <span class="sc">+</span> </span>
+<span id="cb45-11"><a href="#cb45-11" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb45-12"><a href="#cb45-12" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 6: Where do rent and rats overlap?&quot;</span>,</span>
+<span id="cb45-13"><a href="#cb45-13" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;NTAs grouped into thirds by average asking rent and</span><span class="sc">\n</span><span class="st">complaints per 1,000 residents, Jan 2024 - Oct 2026&quot;</span>,</span>
+<span id="cb45-14"><a href="#cb45-14" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Light grey = no rent data. Darker grey = parks, cemeteries, airports, and other non-residential areas.&quot;</span></span>
+<span id="cb45-15"><a href="#cb45-15" tabindex="-1"></a>  ) <span class="sc">+</span> </span>
+<span id="cb45-16"><a href="#cb45-16" tabindex="-1"></a>  <span class="fu">theme_void</span>() <span class="sc">+</span> </span>
+<span id="cb45-17"><a href="#cb45-17" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb45-18"><a href="#cb45-18" tabindex="-1"></a>    <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="dv">0</span>),</span>
+<span id="cb45-19"><a href="#cb45-19" tabindex="-1"></a>    <span class="at">plot.title.position =</span> <span class="st">&quot;plot&quot;</span></span>
+<span id="cb45-20"><a href="#cb45-20" tabindex="-1"></a>  )</span>
+<span id="cb45-21"><a href="#cb45-21" tabindex="-1"></a></span>
+<span id="cb45-22"><a href="#cb45-22" tabindex="-1"></a>biv_map <span class="sc">+</span> </span>
+<span id="cb45-23"><a href="#cb45-23" tabindex="-1"></a>  patchwork<span class="sc">::</span><span class="fu">inset_element</span>(biv_legend_plot, <span class="at">left =</span> <span class="fl">0.02</span>, <span class="at">bottom =</span> <span class="fl">0.62</span>, <span class="at">right =</span> <span class="fl">0.27</span>, <span class="at">top =</span> <span class="fl">0.92</span>)</span></code></pre></div>
 <p><img src="report_files/figure-html/viz6_bivariate-1.png" alt="" width="672" style="display: block; margin: auto;" /></p>
-<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" tabindex="-1"></a>rate_map_int <span class="ot">=</span> </span>
-<span id="cb46-2"><a href="#cb46-2" tabindex="-1"></a>  <span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb46-3"><a href="#cb46-3" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> nta_sf, <span class="at">fill =</span> <span class="st">&quot;grey75&quot;</span>, <span class="at">color =</span> <span class="cn">NA</span>) <span class="sc">+</span></span>
-<span id="cb46-4"><a href="#cb46-4" tabindex="-1"></a>  <span class="fu">geom_sf</span>(</span>
-<span id="cb46-5"><a href="#cb46-5" tabindex="-1"></a>    <span class="at">data =</span> map_data,</span>
-<span id="cb46-6"><a href="#cb46-6" tabindex="-1"></a>    <span class="fu">aes</span>(</span>
-<span id="cb46-7"><a href="#cb46-7" tabindex="-1"></a>      <span class="at">fill =</span> rate_bin,</span>
-<span id="cb46-8"><a href="#cb46-8" tabindex="-1"></a>      <span class="at">text =</span> <span class="fu">str_c</span>(</span>
-<span id="cb46-9"><a href="#cb46-9" tabindex="-1"></a>        nta_name, <span class="st">&quot;&lt;br&gt;&quot;</span>,</span>
-<span id="cb46-10"><a href="#cb46-10" tabindex="-1"></a>        boro_name, <span class="st">&quot;&lt;br&gt;&quot;</span>,</span>
-<span id="cb46-11"><a href="#cb46-11" tabindex="-1"></a>        <span class="st">&quot;Complaints per 1,000 residents: &quot;</span>, <span class="fu">round</span>(complaints_per_1000, <span class="dv">1</span>), <span class="st">&quot;&lt;br&gt;&quot;</span>,</span>
-<span id="cb46-12"><a href="#cb46-12" tabindex="-1"></a>        <span class="st">&quot;Average asking rent: &quot;</span>,</span>
-<span id="cb46-13"><a href="#cb46-13" tabindex="-1"></a>        <span class="fu">if_else</span>(has_rent, scales<span class="sc">::</span><span class="fu">dollar</span>(avg_asking_rent, <span class="at">accuracy =</span> <span class="dv">1</span>), <span class="st">&quot;No rent data&quot;</span>)</span>
-<span id="cb46-14"><a href="#cb46-14" tabindex="-1"></a>      )</span>
-<span id="cb46-15"><a href="#cb46-15" tabindex="-1"></a>    ),</span>
-<span id="cb46-16"><a href="#cb46-16" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;white&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.15</span></span>
-<span id="cb46-17"><a href="#cb46-17" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb46-18"><a href="#cb46-18" tabindex="-1"></a>  <span class="fu">scale_fill_brewer</span>(<span class="at">palette =</span> <span class="st">&quot;RdPu&quot;</span>, <span class="at">name =</span> <span class="st">&quot;Complaints per</span><span class="sc">\n</span><span class="st">1,000 residents&quot;</span>) <span class="sc">+</span></span>
-<span id="cb46-19"><a href="#cb46-19" tabindex="-1"></a>  <span class="fu">theme_void</span>()</span>
-<span id="cb46-20"><a href="#cb46-20" tabindex="-1"></a></span>
-<span id="cb46-21"><a href="#cb46-21" tabindex="-1"></a>plotly<span class="sc">::</span><span class="fu">ggplotly</span>(rate_map_int, <span class="at">tooltip =</span> <span class="st">&quot;text&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" tabindex="-1"></a>borough_rent <span class="ot">=</span> </span>
+<span id="cb46-2"><a href="#cb46-2" tabindex="-1"></a>  scatter_data <span class="sc">|&gt;</span> </span>
+<span id="cb46-3"><a href="#cb46-3" tabindex="-1"></a>  <span class="fu">group_by</span>(boro_name) <span class="sc">|&gt;</span> </span>
+<span id="cb46-4"><a href="#cb46-4" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb46-5"><a href="#cb46-5" tabindex="-1"></a>    <span class="at">rent_group =</span> <span class="fu">ntile</span>(avg_asking_rent, <span class="dv">3</span>),</span>
+<span id="cb46-6"><a href="#cb46-6" tabindex="-1"></a>    <span class="at">rent_group =</span> <span class="fu">factor</span>(rent_group, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;Lower&quot;</span>, <span class="st">&quot;Middle&quot;</span>, <span class="st">&quot;Higher&quot;</span>))</span>
+<span id="cb46-7"><a href="#cb46-7" tabindex="-1"></a>  ) <span class="sc">|&gt;</span> </span>
+<span id="cb46-8"><a href="#cb46-8" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb46-9"><a href="#cb46-9" tabindex="-1"></a></span>
+<span id="cb46-10"><a href="#cb46-10" tabindex="-1"></a>borough_rent <span class="sc">|&gt;</span> </span>
+<span id="cb46-11"><a href="#cb46-11" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> rent_group, <span class="at">y =</span> complaints_per_1000, <span class="at">fill =</span> boro_name)) <span class="sc">+</span> </span>
+<span id="cb46-12"><a href="#cb46-12" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">alpha =</span> <span class="fl">0.8</span>, <span class="at">outlier.shape =</span> <span class="cn">NA</span>) <span class="sc">+</span> </span>
+<span id="cb46-13"><a href="#cb46-13" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.15</span>, <span class="at">size =</span> <span class="dv">1</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span> </span>
+<span id="cb46-14"><a href="#cb46-14" tabindex="-1"></a>  <span class="fu">facet_grid</span>(. <span class="sc">~</span> boro_name) <span class="sc">+</span> </span>
+<span id="cb46-15"><a href="#cb46-15" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(</span>
+<span id="cb46-16"><a href="#cb46-16" tabindex="-1"></a>    <span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;Bronx&quot;</span> <span class="ot">=</span> <span class="st">&quot;#f768a1&quot;</span>, <span class="st">&quot;Brooklyn&quot;</span> <span class="ot">=</span> <span class="st">&quot;#2171b5&quot;</span>, <span class="st">&quot;Manhattan&quot;</span> <span class="ot">=</span> <span class="st">&quot;#ae017e&quot;</span>, <span class="st">&quot;Queens&quot;</span> <span class="ot">=</span> <span class="st">&quot;#6a51a3&quot;</span>),</span>
+<span id="cb46-17"><a href="#cb46-17" tabindex="-1"></a>    <span class="at">guide =</span> <span class="st">&quot;none&quot;</span></span>
+<span id="cb46-18"><a href="#cb46-18" tabindex="-1"></a>  ) <span class="sc">+</span> </span>
+<span id="cb46-19"><a href="#cb46-19" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb46-20"><a href="#cb46-20" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Figure 6.1. Does the relationship differ by borough?&quot;</span>,</span>
+<span id="cb46-21"><a href="#cb46-21" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Rent within borough&quot;</span>,</span>
+<span id="cb46-22"><a href="#cb46-22" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Rodent complaints per 1,000 residents&quot;</span></span>
+<span id="cb46-23"><a href="#cb46-23" tabindex="-1"></a>  ) <span class="sc">+</span> </span>
+<span id="cb46-24"><a href="#cb46-24" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div>
+<p><img src="report_files/figure-html/borough_box-1.png" alt="" width="864" style="display: block; margin: auto;" /></p>
 <div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" tabindex="-1"></a>rent_q <span class="ot">=</span> </span>
 <span id="cb47-2"><a href="#cb47-2" tabindex="-1"></a>  master_sf <span class="sc">|&gt;</span> </span>
 <span id="cb47-3"><a href="#cb47-3" tabindex="-1"></a>  <span class="fu">filter</span>(has_rent) <span class="sc">|&gt;</span> </span>
